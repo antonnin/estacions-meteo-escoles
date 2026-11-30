@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Com donar d'alta l'adreça MAC de les plaques a la xarxa Wi-Fi gencat_ENS_EDU_LAB perquè puguin connectar-se a internet"
+    />
+    <title>Wi-Fi del centre: alta de la MAC | Estacions Meteorològiques en Xarxa</title>
+
+    <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <div class="animated-bg"></div>
+    <div class="clouds"><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div></div>
+    <div id="site-header"></div>
+
+    <main class="dashboard">
+      <div class="container" style="max-width: 900px">
+        <p class="guia-migas"><a href="recursos.html">← Recursos didàctics</a></p>
+        <div class="section-title section-title--left">
+          <h2>Wi-Fi del centre: alta de la MAC</h2>
+          <p>
+            Abans de connectar una placa a internet, cal donar d'alta la seva
+            adreça MAC a la xarxa del Departament.
+          </p>
+        </div>
+
+        <div class="guia-resum">
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span>Necessites: les adreces MAC de les plaques i accés al portal ATOM amb les credencials de direcció o coordinació digital</span>
+        </div>
+
+        <ol class="guia-passos">
+          <li>
+            <h3>Entén què cal fer</h3>
+            <p>Les plaques de robòtica i d'IoT (micro:bit amb IoT:bit, ESP32…) no es poden connectar a la xarxa <code>gencat_ENS_EDU</code>. Per això existeix <strong>gencat_ENS_EDU_LAB</strong>, una xarxa Wi-Fi WPA2-PSK (amb contrasenya) pensada per a equips educatius. Aquesta xarxa <strong>valida l'adreça MAC</strong> de cada equip: només es poden connectar els que s'hagin donat d'alta abans.</p>
+            <p>L'alta es fa una sola vegada per placa, via ATOM, i la fa la direcció o la coordinació digital del centre. <strong>Fes-la abans de muntar l'estació</strong>: la validació pot trigar.</p>
+          </li>
+          <li>
+            <h3>Localitza l'adreça MAC de cada placa</h3>
+            <p>L'adreça MAC són sis parelles de caràcters, com <code>A0:BB:22:3D:E4:5F</code>. A vegades el separador és un guió (<code>A0-B1-C2-D3-E4-F5</code>) o un punt, o no n'hi ha cap. Cal consultar-la a l'equip.</p>
+            <p class="guia-av"><strong>Important:</strong> si l'equip té l'opció de connectar-se amb <em>MAC aleatòria</em>, s'ha de desactivar; si no, l'adreça canvia i la placa deixa de ser reconeguda.</p>
+            <p class="guia-concepte"><strong>Aviat:</strong> afegirem com es llegeix l'adreça MAC a l'IoT:bit i a l'ESP32.</p>
+          </li>
+          <li>
+            <h3>Entra al portal ATOM</h3>
+            <p>Accedeix a <a href="https://atomgencat.onbmc.com" target="_blank" rel="noopener">atomgencat.onbmc.com</a> amb les credencials de direcció o coordinació digital. Ves a <strong>Catàleg</strong> → <strong>Navega per les categories</strong> → <strong>NUS</strong> → <strong>Aplicacions</strong> → <strong>Sol·licitar alta, baixa o modificació</strong>.</p>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/01-atom-cataleg.png" alt="Portal Àtom amb el Catàleg, Navega per les categories, NUS, Aplicacions i Sol·licitar alta, baixa o modificació marcats del 1 al 5" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Tria «Gestió i control de dispositius d'accés a la xarxa»</h3>
+            <p>Entre les opcions que surten, clica la que té la icona del Wi-Fi.</p>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/02-gestio-dispositius.png" alt="Pàgina Sol·licitar alta, baixa o modificació amb l'opció Gestió i control de dispositius d'accés a la xarxa marcada en vermell" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Descarrega el formulari</h3>
+            <p>Dins la sol·licitud, clica l'enllaç <strong>formulari</strong> de la línia «Adjunta formulari emplenat (Departament d'Educació)». Es descarrega un full de càlcul que has d'omplir.</p>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/03-formulari.png" alt="Sol·licitud d'ATOM amb l'enllaç formulari de la línia Adjunta formulari emplenat (Departament d'Educació) marcat en vermell" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Omple el full de càlcul</h3>
+            <p>Primer, les <strong>dades generals</strong> del centre: número de seu CTTI (si el coneixes), codi i nom del centre, identificació de l'edifici si n'hi ha més d'un i persona de contacte per fer proves de connexió.</p>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/04-full-dades-generals.png" alt="Full de càlcul Perfilat o connexió de nous dispositius Educació amb les dades generals del centre" loading="lazy" /></figure>
+            <p>Més avall, les <strong>dades de cada dispositiu</strong>, una fila per placa:</p><ul><li><strong>SSID:</strong> tria al desplegable <code>gencat_ENS_EDU_LAB</code>.</li><li><strong>Host @MAC:</strong> l'adreça MAC de la placa.</li><li><strong>Marca/model equip:</strong> per exemple, <em>micro:bit amb IoT:bit</em> o <em>ESP32</em>.</li><li><strong>Equip:</strong> el tipus de dispositiu, per exemple <em>placa de programació per al treball de robòtica</em>.</li><li><strong>Funció de l'equip:</strong> <em>equip educatiu</em> (estació meteorològica).</li></ul>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/05-full-dispositius.png" alt="Full de càlcul amb les columnes SSID, Host @MAC, Marca/model equip, Equip, Funció de l'equip i Informació addicional dispositius IOT" loading="lazy" /></figure>
+            <p>Desa el full i tanca'l.</p>
+          </li>
+          <li>
+            <h3>Envia la sol·licitud</h3>
+            <p>Torna a ATOM i acaba d'omplir la sol·licitud:</p><ol class="guia-llista"><li>A <strong>Tipus de gestió</strong> tria <strong>Alta</strong>.</li><li>A <strong>Observacions</strong> demana la contrasenya de la wifi, per exemple: «Necessitaríem poder disposar també de la contrasenya per accedir a la wifi».</li><li>A <strong>Dades addicionals de contacte</strong> posa un telèfon i l'horari preferent.</li><li>A <strong>Attachments</strong> adjunta el full de càlcul que has omplert.</li><li>Prem <strong>Enviar sol·licitud</strong>.</li></ol>
+            <figure class="guia-fig"><img src="assets/guies/wifi-centre/06-sollicitud.png" alt="Formulari d'ATOM amb Tipus de gestió Alta, el camp Observacions, les dades addicionals de contacte, l'adjunció del fitxer i el botó Enviar sol·licitud, numerats de l'1 al 5" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Configura la placa quan l'alta estigui validada</h3>
+            <p>Quan t'hagin confirmat l'alta, afegeix la xarxa a la placa <strong>manualment</strong>: <code>gencat_ENS_EDU_LAB</code> és un <strong>SSID ocult</strong>, no apareix a la llista i cal escriure'l respectant majúscules i minúscules, amb la contrasenya. A les guies de micro:bit i ESP32 és el valor que va a <code>xarxa_internet</code> i <code>contrasenya_internet</code>.</p>
+            <p>Si no coneixes la contrasenya, el centre la pot demanar per ATOM o al gestor TIC de territori.</p>
+            <p class="guia-av"><strong>La contrasenya de la wifi no es comparteix:</strong> no la publiquis, no la pugis a git i no comparteixis el fitxer <code>.hex</code> un cop hi has posat la contrasenya.</p>
+          </li>
+        </ol>
+
+        <div class="chart-card" style="margin-top: 2rem">
+          <h3>Documentació externa i crèdits</h3>
+          <ul style="line-height: 1.8">
+            <li>
+              <a href="https://projectes.xtec.cat/digital/equipaments-i-infraestructures/infraestructures-digitals/wifi-gencat_ens_edu_lab/" target="_blank" rel="noopener">WIFI gencat_ENS_EDU_LAB (Tecnologia educativa i Digitalització responsable, Departament d'Educació)</a>
+            </li>
+            <li>
+              <a href="https://docs.google.com/document/d/1uPnRFhL4TKEi0RiFZEv2kwoy268u_yPw6zpJhDMOZio/edit?usp=sharing" target="_blank" rel="noopener">Guia per fer les peticions d'alta de connectivitat de nous equipaments</a>
+            </li>
+          </ul>
+          <p>
+            Aquesta guia és una adaptació del document «Obrir petició connexió
+            Wi-Fi robòtica / edifici», de Marc A. Torres i Baix (Àrea TIC /
+            Cultura Digital, Serveis Territorials a Girona, Departament
+            d'Educació i Formació Professional), publicat amb llicència
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+            Les captures són les del document original; aquesta guia es
+            comparteix amb la mateixa llicència.
+          </p>
+        </div>
+
+        <p class="guia-seguent">
+          Següent pas: <a href="guia-thingspeak.html">crea el teu canal de ThingSpeak</a>.
+        </p>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+  </body>
+</html>

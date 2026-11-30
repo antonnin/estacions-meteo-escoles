@@ -102,7 +102,7 @@
           </li>
           <li>
             <h3>Posa nom al canal i activa els camps</h3>
-            <p>A <strong>Name</strong> posa el nom de l'estació (per exemple, <em>Estació Meteorològica Escola Exemple</em>). Activa un camp per a cada mesura, <strong>en aquest ordre</strong>, perquè és el que espera el web:</p>
+            <p>A <strong>Name</strong> posa el nom de l'estació (per exemple, <em>Estació Meteorològica Escola Exemple</em>). No cal tenir tots els sensors: <strong>activa només els camps dels sensors que tens</strong>. Però cada mesura té sempre el seu número de camp, <strong>sense canviar-lo</strong>, perquè és el que espera el web (és el mateix per a la micro:bit i l'ESP32):</p>
             <table class="guia-taula">
               <thead><tr><th>Camp</th><th>Nom suggerit</th></tr></thead>
               <tbody>
@@ -111,9 +111,12 @@
                 <tr><td>Field 3</td><td>Lluminositat (%)</td></tr>
                 <tr><td>Field 4</td><td>Pressió (hPa)</td></tr>
                 <tr><td>Field 5</td><td>Vent (km/h)</td></tr>
+                <tr><td>Field 6</td><td>Pluja (mm)</td></tr>
+                <tr><td>Field 7</td><td>Pols (µg/m³)</td></tr>
+                <tr><td>Field 8</td><td>Senyal Wi-Fi (dBm)</td></tr>
               </tbody>
             </table>
-            <p>Un canal de ThingSpeak admet <strong>fins a 8 camps</strong>: per a la micro:bit en fem servir 5 i la resta es poden deixar lliures (l'estació ESP32 els aprofita per a pluja, pols i senyal Wi-Fi). Si no fas servir algun sensor, deixa aquest camp sense activar, però no canviïs l'ordre dels altres. Fes scroll avall fins al final del formulari i prem <strong>Save Channel</strong>.</p>
+            <p>Un canal de ThingSpeak admet <strong>fins a 8 camps</strong>. Els camps 6, 7 i 8 només els fan servir les estacions amb sensor de pluja, de partícules o que envien la potència del Wi-Fi (p. ex. l'ESP32). Els camps dels sensors que no tinguis, deixa'ls sense activar: el web només mostra les mesures que arriben. Fes scroll avall fins al final del formulari i prem <strong>Save Channel</strong>.</p>
             <figure class="guia-fig">
               <img src="assets/guies/thingspeak/06-nou-canal.png" alt="Formulari New Channel amb el nom de l'estació i els camps Temperatura, Humitat, Lluminositat, Pressió i Vent activats" loading="lazy" />
             </figure>

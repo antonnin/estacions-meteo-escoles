@@ -11,8 +11,26 @@
   ],
   "guides": [
     {
-      "id": "thingspeak",
+      "id": "wifi",
       "num": "1",
+      "board": null,
+      "title": "Wi-Fi del centre: alta de la MAC",
+      "description": "Dona d'alta l'adreça MAC de les plaques a la xarxa gencat_ENS_EDU_LAB perquè puguin connectar-se a internet.",
+      "parts": [
+        {
+          "title": "Alta de la MAC a ATOM",
+          "description": "Petició pas a pas al portal ATOM i configuració de la placa.",
+          "audience": [
+            "docent"
+          ],
+          "url": "guia-wifi-centre.html",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "id": "thingspeak",
+      "num": "2",
       "board": null,
       "title": "Alta a ThingSpeak i connexió de la placa",
       "description": "Crea el compte i el canal públic, copia la Write API Key i comprova que arriben dades.",
@@ -30,7 +48,7 @@
     },
     {
       "id": "microbit",
-      "num": "2",
+      "num": "3",
       "board": "microbit-iot",
       "title": "micro:bit + IoT:bit",
       "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
@@ -68,7 +86,7 @@
     },
     {
       "id": "esp32",
-      "num": "3",
+      "num": "4",
       "board": "esp32",
       "title": "ESP32",
       "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
@@ -94,7 +112,7 @@
     },
     {
       "id": "alta",
-      "num": "4",
+      "num": "5",
       "board": null,
       "title": "Formulari d'alta",
       "description": "Comprova el canal i dona d'alta l'estació perquè surti al mapa.",
@@ -112,7 +130,7 @@
     },
     {
       "id": "dades",
-      "num": "5",
+      "num": "6",
       "board": null,
       "title": "Treballa amb les dades",
       "description": "Propostes d'aula amb les dades reals de la xarxa d'escoles.",
