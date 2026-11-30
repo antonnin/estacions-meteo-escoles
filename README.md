@@ -44,9 +44,10 @@ js/dashboard.js, charts.js, catalonia-map.js, alta.js, demo-data.js, data-storag
 apps-script/            Backend de Google (Code.gs + guia d'instal·lació)
 data/stations.json      Estacions locals (mode local; buit per defecte)
 data/recursos.json      Llista de recursos addicionals de la pàgina de recursos
+data/congressos.json    Pòsters i esdeveniments de la pàgina «Congressos i pòsters»
+assets/posters/         PDF i imatges dels pòsters
 assets/logos/           Logos del peu de pàgina
 data/catalunya-map.svg  Mapa base
-docs/VALORACIO_ESP32.md Valoració de plaques ESP32
 tools/mapa/             Eines per generar el mapa (no es fan servir en execució)
 ```
 
@@ -55,7 +56,7 @@ tools/mapa/             Eines per generar el mapa (no es fan servir en execució
 ### 1. Web (GitHub Pages)
 1. Puja aquest repositori a GitHub.
 2. **Settings → Pages → Branch: `main`, carpeta `/ (root)`**.
-3. La web queda a `https://<usuari>.github.io/<repositori>/`.
+3. La web de producció és a **https://meteoescoles.cat** (el fitxer `CNAME` fixa el domini; cal tenir marcat **Enforce HTTPS** a *Settings → Pages*). Si es copia el projecte, la web queda a `https://<usuari>.github.io/<repositori>/`.
 
 Sense res més, funciona en **mode local**: llegeix `data/stations.json` i ThingSpeak, sense històric ni altes.
 
@@ -88,7 +89,7 @@ Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal
 | Perfil | Camps | Notes |
 |---|---|---|
 | `microbit-iot` | field1 temperatura, 2 humitat, 3 llum (%), 4 pressió, 5 vent | El kit envia el vent en **cm/h**; el web el passa a km/h (`scale: 0.01`). |
-| `esp32` | field1–8: temperatura, humitat, llum (lux), pressió, vent (km/h), pluja, pols, senyal Wi-Fi | Mapa estàndard proposat a `docs/VALORACIO_ESP32.md`. |
+| `esp32` | field1–8: temperatura, humitat, llum (lux), pressió, vent (km/h), pluja, pols, senyal Wi-Fi | Mapa estàndard de 8 camps (veure `js/boards.js`). |
 | `personalitzat` | Es dedueixen dels **noms** dels camps de ThingSpeak | P. ex. «Temperatura», «Humitat», «Pluja». |
 
 **Afegir un perfil nou** (Arduino, Pico W…): afegeix-lo a `PROFILES` a `js/boards.js` (i al desplegable del formulari). Una magnitud nova va a `FIELD_TYPES`.
@@ -118,10 +119,9 @@ Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal
 ## Documentació relacionada
 
 - [`apps-script/README.md`](apps-script/README.md) — instal·lació del backend de Google.
-- [`docs/VALORACIO_ESP32.md`](docs/VALORACIO_ESP32.md) — valoració de plaques ESP32 i pla de pilot.
 
 ## Llicència i crèdits
 
-Pendent d'unificar: el fitxer `LICENSE` diu MIT i el peu de pàgina indica CC BY-NC-ND 4.0. Cal decidir-ne una abans de la publicació.
+Autoria compartida d'**Anton Nin Nin** i **Paula Pacho**, publicada sota llicència [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ca): cal reconèixer l'autoria, no es pot fer un ús comercial i no es poden distribuir obres derivades. El text complet és al fitxer [`LICENSE`](LICENSE).
 
 Fet amb ❤️ per al Projecte mentoria 4.0 a Catalunya. Gràcies a l'alumnat i al professorat participant, a [micro:bit](https://microbit.org/), [ThingSpeak](https://thingspeak.com/) i [Chart.js](https://www.chartjs.org/).

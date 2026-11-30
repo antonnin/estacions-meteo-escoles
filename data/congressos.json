@@ -1,0 +1,46 @@
+{
+  "posters": [
+    {
+      "id": "stem-2026",
+      "title": "Pòster del II Congrés de Professorat STEM",
+      "description": "Projecte intercentres amb alumnat de cicle superior d'escoles del Penedès i el Moianès que programa una estació meteorològica amb micro:bit i placa IoT i en publica les dades a Internet en temps real. Pòster presentat a al II Congrés de Professorat STEM (Castelldefels, 2 i 3 de juliol de 2026).",
+      "format": "DIN A0",
+      "pdf": "assets/posters/poster-meteoescoles_UPC.pdf",
+      "preview": "assets/posters/poster-meteoescoles_UPC_preview.png",
+      "canva": ""
+    },
+    {
+      "id": "jpre-2026",
+      "title": "Pòster de la XVIII Jornada de Programació i Robòtica Educatives",
+      "description": "Projecte intercentres amb alumnat de cicle superior d'escoles del Penedès i el Moianès que programa una estació meteorològica amb micro:bit i placa IoT i en publica les dades a Internet en temps real. Pòster presentat a a la XVIII Jornada de Programació i Robòtica Educatives (Citilab, 16 de maig de 2026).",
+      "format": "DIN A0",
+      "pdf": "assets/posters/poster-meteoescoles_JPRE.pdf",
+      "preview": "assets/posters/poster-meteoescoles_JPRE_preview.png",
+      "canva": ""
+    }
+  ],
+  "events": [
+    {
+      "id": "stem-2026",
+      "name": "II Congrés de Professorat STEM: Compartim Experiències, Multipliquem Aprenentatges",
+      "dateLabel": "2 i 3 de juliol de 2026",
+      "place": "Castelldefels",
+      "url": "https://esdeveniments.upc.edu/145707/detail/ii-congres-de-professorat-stem.html",
+      "description": "Trobada de professorat STEM de primària, secundària i formació professional per compartir experiències d'aula, amb comunicacions orals, pòsters i mostra d'experiències.",
+      "posters": [
+        "stem-2026"
+      ]
+    },
+    {
+      "id": "jpre-2026",
+      "name": "XVIII Jornada de Programació i Robòtica Educatives",
+      "dateLabel": "16 de maig de 2026",
+      "place": "Citilab, Cornellà de Llobregat",
+      "url": "https://projectes.xtec.cat/pensament-computacional/formacio/principal-jpre26/",
+      "description": "Jornada de tallers, pòsters i intercanvi d'experiències sobre programació, robòtica, pensament computacional i fabricació digital per a infantil, primària i secundària.",
+      "posters": [
+        "jpre-2026"
+      ]
+    }
+  ]
+}

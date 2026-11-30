@@ -1,7 +1,7 @@
 /**
  * Capçalera i peu de pàgina compartits per totes les pàgines.
  * Cada pàgina posa <div id="site-header"></div> i <div id="site-footer"></div>
- * i indica la secció activa amb <body data-page="inici|recursos|alta|contacte">.
+ * i indica la secció activa amb <body data-page="inici|recursos|alta|congressos|contacte">.
  */
 const SITE = {
     title: 'Estacions Meteorològiques en Xarxa',
@@ -11,6 +11,7 @@ const SITE = {
         { id: 'inici',    label: 'Inici',                 href: 'index.html' },
         { id: 'recursos', label: 'Recursos didàctics',    href: 'recursos.html' },
         { id: 'alta',     label: 'Afegeix la teva placa', href: 'alta.html' },
+        { id: 'congressos', label: 'Congressos i pòsters', href: 'congressos.html' },
         { id: 'contacte', label: 'Contacte',              href: 'contacte.html' },
     ],
 };
