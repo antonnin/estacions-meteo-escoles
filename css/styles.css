@@ -1996,3 +1996,36 @@ body {
     .nav { gap: 0; }
     .nav-link { padding: 8px 12px; font-size: 0.92rem; }
 }
+
+/* Títol de secció alineat a l'esquerra (pàgines interiors): el subtítol no es centra */
+.section-title--left { text-align: left; margin-bottom: 32px; }
+.section-title--left p { max-width: none; margin: 0; }
+
+/* ===== Recursos didàctics: fases, targetes i filtre de placa ===== */
+.res-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 2rem; }
+.res-filter-label { font-weight: 600; color: var(--gray-700); margin-right: .25rem; }
+.res-chip { font: inherit; font-size: .95rem; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--gray-300); background: var(--white); color: var(--gray-700); cursor: pointer; }
+.res-chip:hover { border-color: var(--sky-primary); }
+.res-chip.is-active { background: var(--sky-deep); border-color: var(--sky-deep); color: var(--white); }
+.res-chip:focus-visible, .res-card:focus-visible { outline: 3px solid var(--sky-primary); outline-offset: 2px; }
+.res-phase { margin-bottom: 2.25rem; }
+.res-phase h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; color: var(--gray-900); }
+.res-num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--sky-deep); color: var(--white); font-size: .95rem; font-weight: 700; }
+.res-phase-desc { margin: 0 0 1rem; color: var(--gray-600); }
+.res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.res-card { display: flex; flex-direction: column; gap: .4rem; padding: 1.1rem; border-radius: var(--radius); background: var(--white); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; }
+a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md); }
+.res-card h4 { margin: 0; color: var(--gray-900); font-size: 1.05rem; }
+.res-card p { margin: 0; color: var(--gray-600); font-size: .95rem; flex: 1; }
+.res-card--soon { background: var(--gray-50); border-style: dashed; }
+.res-badges { display: flex; flex-wrap: wrap; gap: .3rem; }
+.res-badge { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: var(--gray-100); color: var(--gray-700); }
+.res-badge--docent { background: #DBEAFE; color: var(--sky-dark); }
+.res-badge--alumnat { background: #D1FAE5; color: #065F46; }
+.res-badge--board { background: #FEF3C7; color: #92400E; }
+.res-action { font-weight: 600; color: var(--sky-deep); font-size: .95rem; }
+.res-card--soon .res-action { color: var(--gray-500); font-weight: 500; }
+.guia { margin-bottom: 1rem; }
+.guia > summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; color: var(--gray-900); }
+.guia[open] > summary { margin-bottom: .75rem; }
+.guies-rapides-title { margin: 2.5rem 0 .25rem; }
