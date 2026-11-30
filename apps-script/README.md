@@ -54,7 +54,7 @@ La web només **llegeix** d'aquí; les plaques continuen enviant a ThingSpeak (c
 `id, name, location, comarca, lat, lng, website, profile, channelId, readApiKey, fields, estat, contacte, dataAlta, ultimaRecollida, notes`
 
 - `estat`: `pendent` → `aprovada` (visible a la web), `rebutjada` o `inactiva`. `error` = canal no validat (mira `notes`).
-- `profile`: `microbit-iot`, `esp32` o `personalitzat` (vegeu `js/boards.js`).
+- `profile`: `estandard` o `personalitzat` (`microbit-iot` i `esp32` són identificadors antics equivalents a `estandard`) (vegeu `js/boards.js`).
 - `fields`: només perfil personalitzat; JSON amb el tipus de cada camp detectat pels noms de ThingSpeak. Es pot editar a mà.
 - `contacte` i `notes` **no** surten mai per l'API.
 

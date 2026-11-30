@@ -1,36 +1,139 @@
 {
   "boards": [
-    { "id": "microbit-iot", "label": "micro:bit + IoT:bit" },
-    { "id": "esp32", "label": "ESP32" }
+    {
+      "id": "microbit-iot",
+      "label": "micro:bit + IoT:bit"
+    },
+    {
+      "id": "esp32",
+      "label": "ESP32"
+    }
   ],
-  "phases": [
-    { "id": "prepara", "num": "1", "title": "Prepara l'estació", "description": "Compte i canal de ThingSpeak, igual per a totes les plaques." },
-    { "id": "munta", "num": "2", "title": "Munta i programa", "description": "Un manual per a cada placa." },
-    { "id": "prova", "num": "3", "title": "Prova els sensors", "description": "Fitxes curtes perquè l'alumnat comprovi cada sensor per separat." },
-    { "id": "alta", "num": "4", "title": "Dona-la d'alta al mapa", "description": "Comprova el canal i omple el formulari." },
-    { "id": "dades", "num": "5", "title": "Treballa amb les dades", "description": "Propostes d'aula amb les dades reals de la xarxa." },
-    { "id": "annex", "num": "", "title": "Annex", "description": "Guies completes, ajuda i documentació externa." }
-  ],
-  "resources": [
-    { "phase": "prepara", "title": "Compte i canal de ThingSpeak", "description": "Crea el compte, el canal públic i copia la Write API Key.", "audience": ["docent"], "board": null, "url": "#guia-thingspeak", "status": "available", "note": "Guia ràpida" },
-
-    { "phase": "munta", "title": "micro:bit amb IoT:bit", "description": "Muntatge, programació a MakeCode i enviament a ThingSpeak.", "audience": ["docent", "alumnat"], "board": "microbit-iot", "url": "#guia-microbit", "status": "available", "note": "Guia ràpida" },
-    { "phase": "munta", "title": "ESP32 amb Arduino IDE", "description": "Connexió del BME280, codi d'exemple i camps.", "audience": ["docent"], "board": "esp32", "url": "#guia-esp32", "status": "available", "note": "Guia ràpida" },
-    { "phase": "munta", "title": "Consells de muntatge a l'exterior", "description": "Ombra, ventilació i caixa estanca.", "audience": ["docent"], "board": null, "url": "#guia-exterior", "status": "available" },
-
-    { "phase": "prova", "title": "Prova els sensors: micro:bit + IoT:bit", "description": "BME280, llum i anemòmetre, un a un i amb la pantalla OLED.", "audience": ["alumnat"], "board": "microbit-iot", "status": "soon" },
-    { "phase": "prova", "title": "Prova els sensors: ESP32", "description": "Comprovació de cada sensor pel monitor sèrie.", "audience": ["alumnat"], "board": "esp32", "status": "soon" },
-
-    { "phase": "alta", "title": "Pàgina d'alta d'estacions", "description": "Comprovador de canal i formulari d'alta.", "audience": ["docent"], "board": null, "url": "alta.html", "status": "available" },
-
-    { "phase": "dades", "title": "Propostes pràctiques amb les dades", "description": "Comparar escoles, fer gràfics i plantejar hipòtesis.", "audience": ["alumnat"], "board": null, "status": "soon" },
-
-    { "phase": "annex", "title": "Guia didàctica completa", "description": "Estació Meteorològica en Xarxa: sessions, activitats i temporització.", "audience": ["docent"], "board": "microbit-iot", "status": "soon" },
-    { "phase": "annex", "title": "Si alguna cosa no funciona", "description": "Problemes freqüents amb el canal, el Wi-Fi i els valors.", "audience": ["docent"], "board": null, "url": "#guia-problemes", "status": "available" },
-    { "phase": "annex", "title": "MakeCode per a micro:bit", "description": "Editor de blocs i JavaScript per programar la micro:bit.", "audience": ["docent", "alumnat"], "board": "microbit-iot", "url": "https://makecode.microbit.org", "status": "available", "type": "external" },
-    { "phase": "annex", "title": "Suport ESP32 a l'Arduino IDE", "description": "Documentació oficial d'Espressif.", "audience": ["docent"], "board": "esp32", "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html", "status": "available", "type": "external" },
-    { "phase": "annex", "title": "MicroBlocks", "description": "Programació per blocs per a ESP32 i altres plaques.", "audience": ["docent", "alumnat"], "board": "esp32", "url": "https://microblocks.fun", "status": "available", "type": "external" },
-    { "phase": "annex", "title": "ThingSpeak", "description": "Plataforma IoT on es creen els canals.", "audience": ["docent"], "board": null, "url": "https://thingspeak.com", "status": "available", "type": "external" },
-    { "phase": "annex", "title": "Documentació de ThingSpeak", "description": "Referència oficial de l'API i dels canals.", "audience": ["docent"], "board": null, "url": "https://www.mathworks.com/help/thingspeak/", "status": "available", "type": "external" }
+  "guides": [
+    {
+      "id": "thingspeak",
+      "num": "1",
+      "board": null,
+      "title": "Alta a ThingSpeak i connexió de la placa",
+      "description": "Crea el compte i el canal públic, copia la Write API Key i comprova que arriben dades.",
+      "parts": [
+        {
+          "title": "Alta a ThingSpeak i connexió de la placa",
+          "description": "Pas a pas del compte, el canal, els camps i la clau.",
+          "audience": [
+            "docent"
+          ],
+          "url": "guia-thingspeak.html",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "id": "microbit",
+      "num": "2",
+      "board": "microbit-iot",
+      "title": "micro:bit + IoT:bit",
+      "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
+      "parts": [
+        {
+          "title": "1. Aprèn els sensors",
+          "description": "BME280, llum i anemòmetre un a un, amb la pantalla OLED.",
+          "audience": [
+            "alumnat"
+          ],
+          "status": "available",
+          "url": "guia-microbit-sensors.html"
+        },
+        {
+          "title": "2. Munta l'estació",
+          "description": "Muntatge, programació a MakeCode i enviament a ThingSpeak.",
+          "audience": [
+            "docent",
+            "alumnat"
+          ],
+          "url": "guia-microbit-estacio.html",
+          "status": "available"
+        }
+      ],
+      "docs": [
+        {
+          "title": "iot:kit Introduction (PDF)",
+          "url": "https://docs.rs-online.com/0720/A700000007852720.pdf"
+        },
+        {
+          "title": "Smart Science IoT Kit (wiki d'Elecfreaks, en anglès)",
+          "url": "https://wiki.elecfreaks.com/en/microbit/wisdom-life/microbit-smart-science-iot-kit/"
+        }
+      ]
+    },
+    {
+      "id": "esp32",
+      "num": "3",
+      "board": "esp32",
+      "title": "ESP32",
+      "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
+      "parts": [
+        {
+          "title": "1. Aprèn els sensors",
+          "description": "Comprovació de cada sensor pel monitor sèrie.",
+          "audience": [
+            "alumnat"
+          ],
+          "status": "soon"
+        },
+        {
+          "title": "2. Munta l'estació",
+          "description": "Connexió del BME280, codi d'exemple i camps.",
+          "audience": [
+            "docent"
+          ],
+          "url": "#guia-esp32",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "id": "alta",
+      "num": "4",
+      "board": null,
+      "title": "Formulari d'alta",
+      "description": "Comprova el canal i dona d'alta l'estació perquè surti al mapa.",
+      "parts": [
+        {
+          "title": "Dona d'alta l'estació",
+          "description": "Comprovador de canal i formulari d'alta.",
+          "audience": [
+            "docent"
+          ],
+          "url": "alta.html",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "id": "dades",
+      "num": "5",
+      "board": null,
+      "title": "Treballa amb les dades",
+      "description": "Propostes d'aula amb les dades reals de la xarxa d'escoles.",
+      "parts": [
+        {
+          "title": "Primària",
+          "description": "Propostes per treballar les dades a l'etapa de primària.",
+          "audience": [
+            "alumnat"
+          ],
+          "status": "soon"
+        },
+        {
+          "title": "Secundària",
+          "description": "Propostes per treballar les dades a l'etapa de secundària.",
+          "audience": [
+            "alumnat"
+          ],
+          "status": "soon"
+        }
+      ]
+    }
   ]
 }

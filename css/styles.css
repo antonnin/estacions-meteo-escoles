@@ -2029,3 +2029,58 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .guia > summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; color: var(--gray-900); }
 .guia[open] > summary { margin-bottom: .75rem; }
 .guies-rapides-title { margin: 2.5rem 0 .25rem; }
+
+/* ===== Pàgines de guia pas a pas ===== */
+.guia-migas { margin: 0 0 .5rem; }
+.guia-migas a { text-decoration: none; }
+.guia-resum { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: 0 0 2rem; color: var(--gray-600); font-size: .95rem; }
+.guia-passos { list-style: none; counter-reset: pas; padding: 0; margin: 0; }
+.guia-passos > li { counter-increment: pas; position: relative; padding: 0 0 2rem 3.2rem; }
+.guia-passos > li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--sky-deep); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.guia-passos > li::after { content: ''; position: absolute; left: 1.05rem; top: 2.4rem; bottom: .2rem; width: 2px; background: var(--gray-200); }
+.guia-passos > li:last-child::after { display: none; }
+.guia-passos h3 { margin: .2rem 0 .5rem; color: var(--gray-900); font-size: 1.2rem; }
+.guia-passos p { line-height: 1.7; margin: 0 0 .75rem; }
+.guia-fig { margin: .75rem 0 0; }
+.guia-fig img { display: block; max-width: 100%; height: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
+.guia-taula { border-collapse: collapse; margin: 0 0 .75rem; background: var(--white); }
+.guia-taula th, .guia-taula td { border: 1px solid var(--gray-200); padding: .4rem .9rem; text-align: left; }
+.guia-taula th { background: var(--gray-100); }
+.guia-av { background: #FEF3C7; border-left: 4px solid var(--sun); padding: .75rem 1rem; border-radius: var(--radius-sm); }
+.guia-seguent { margin-top: 1.5rem; }
+.guia-concepte { background: var(--gray-100); border-radius: var(--radius-sm); padding: .6rem .9rem; }
+.guia-passos ul, .guia-llista { line-height: 1.7; margin: 0 0 .75rem 1.2rem; }
+.res-docs { margin: 1rem 0 0; font-size: .95rem; color: var(--gray-600); }
+.guia-passos { overflow-wrap: anywhere; }
+.guia-taula { display: block; max-width: 100%; overflow-x: auto; }
+.guia-passos code { overflow-wrap: anywhere; }
+
+/* Solucions plegades a les guies d'activitats */
+.guia-solucio {
+    margin: 1rem 0;
+    border: 1px dashed var(--border-color, #c9d3dd);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    background: rgba(0, 0, 0, 0.02);
+}
+.guia-solucio > summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0.3rem 0;
+}
+.guia-solucio[open] > summary { margin-bottom: 0.75rem; }
+.guia-docent-nota { margin-top: 0.5rem; font-style: italic; }
+
+/* Targeta de repte a les guies d'activitats */
+.guia-repte {
+    margin: 0.75rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 5px solid var(--primary-color, #1e88e5);
+    border-radius: 10px;
+    background: rgba(30, 136, 229, 0.07);
+}
+.guia-repte p { margin: 0.3rem 0; }
+.guia-repte-titol { font-weight: 700; font-size: 1.05rem; }
+.guia-repte-sub { font-weight: 600; margin-top: 0.6rem !important; }
+.guia-repte ul { margin: 0.25rem 0 0 1.2rem; padding: 0; }
+.guia-pista { font-size: 0.95rem; opacity: 0.85; }

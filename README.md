@@ -106,8 +106,8 @@ Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal
 
 | Perfil | Camps | Notes |
 |---|---|---|
-| `microbit-iot` | field1 temperatura, 2 humitat, 3 llum (%), 4 pressió, 5 vent | El kit envia el vent en **cm/h**; el web el passa a km/h (`scale: 0.01`). |
-| `esp32` | field1–8: temperatura, humitat, llum (lux), pressió, vent (km/h), pluja, pols, senyal Wi-Fi | Mapa estàndard de 8 camps (veure `js/boards.js`). |
+| `estandard` | field1–8: temperatura, humitat, llum (%), pressió, vent (km/h), pluja, pols, senyal Wi-Fi | Mateix mapa per a micro:bit, ESP32 i la resta de plaques. Un canal de ThingSpeak admet fins a 8 camps; els que no s'usen es deixen buits. |
+| `microbit-iot`, `esp32` | = `estandard` | Identificadors antics, mantinguts perquè les estacions ja registrades continuïn funcionant. |
 | `personalitzat` | Es dedueixen dels **noms** dels camps de ThingSpeak | P. ex. «Temperatura», «Humitat», «Pluja». |
 
 **Afegir un perfil nou** (Arduino, Pico W…): afegeix-lo a `PROFILES` a `js/boards.js` (i al desplegable del formulari). Una magnitud nova va a `FIELD_TYPES`.

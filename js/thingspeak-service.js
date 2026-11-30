@@ -241,7 +241,7 @@ class ThingSpeakService {
                 ? parseFloat(value) 
                 : null;
             
-            // Escala configurable per camp (p. ex. vent del kit micro:bit en cm/h → scale 0.01)
+            // Escala configurable per camp (p. ex. un sensor que enviï cm/h → scale 0.01)
             const scale = this.getFieldScale(school.fields[fieldKey]);
             if (parsed !== null && !isNaN(parsed)) parsed = parsed * scale;
             
@@ -251,7 +251,7 @@ class ThingSpeakService {
         return processed;
     }
 
-    /** Factor d'escala d'un camp (p. ex. vent del kit micro:bit en cm/h → 0.01). Per defecte 1. */
+    /** Factor d'escala d'un camp (p. ex. un sensor que enviï cm/h → 0.01). Per defecte 1. */
     getFieldScale(field) {
         return field && typeof field.scale === 'number' ? field.scale : 1;
     }

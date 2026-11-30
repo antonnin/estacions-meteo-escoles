@@ -6,7 +6,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 // ---- 1. Perfils
 function renderProfiles() {
     const box = document.getElementById('profiles');
-    box.innerHTML = Object.entries(PROFILES).map(([id, p]) => {
+    box.innerHTML = Object.entries(PROFILES).filter(([, p]) => !p.hidden).map(([id, p]) => {
         let table = '<p style="color:var(--gray-500);margin:0.25rem 0 0;">Els camps es detecten pels noms que posis a ThingSpeak.</p>';
         if (p.fields) {
             const rows = Object.entries(p.fields).map(([k, f]) => {
@@ -73,7 +73,7 @@ async function checkChannel() {
             lines.push(`${fresh ? '✅' : '⚠️'} Última lectura ${ageText(d)} (${d.toLocaleString('ca-ES')}).`);
             const windKey = fields.find(([, l]) => detectFieldType(l) === 'wind');
             if (windKey && Number(last[windKey[0]]) > 250) {
-                lines.push('ℹ️ El vent té valors molt alts: si ve del kit micro:bit (cm/h), tria el perfil «micro:bit amb kit IoT» perquè el web el converteixi a km/h.');
+                lines.push('ℹ️ El vent té valors molt alts: comprova que el programa envia km/h (a la micro:bit, m/s × 3,6).');
             }
         }
     } catch (e) {

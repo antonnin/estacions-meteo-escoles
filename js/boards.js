@@ -25,32 +25,26 @@ const FIELD_TYPES = {
     generic:     { name: 'Valor',       unit: '',      icon: '📈', color: '#636e72', decimals: 1 },
 };
 
+const STANDARD_FIELDS = {
+    field1: { type: 'temperature' },
+    field2: { type: 'humidity' },
+    field3: { type: 'light' },       // sempre en % (0-100)
+    field4: { type: 'pressure' },
+    field5: { type: 'wind' },        // sempre en km/h
+    field6: { type: 'rain' },
+    field7: { type: 'dust' },
+    field8: { type: 'signal' },
+};
+
 const PROFILES = {
-    'microbit-iot': {
-        label: 'micro:bit amb kit IoT (Wi-Fi)',
-        description: '5 camps: temperatura, humitat, llum (%), pressió i vent (cm/h).',
-        fields: {
-            field1: { type: 'temperature' },
-            field2: { type: 'humidity' },
-            field3: { type: 'light' },
-            field4: { type: 'pressure' },
-            field5: { type: 'wind', scale: 0.01 },   // el kit envia cm/h
-        },
+    'estandard': {
+        label: 'Estàndard (micro:bit, ESP32…)',
+        description: 'Mateix mapa per a totes les plaques, fins a 8 camps de ThingSpeak: temperatura, humitat, llum (%), pressió, vent (km/h), pluja, pols i senyal Wi-Fi. Els camps que no facis servir es deixen buits.',
+        fields: STANDARD_FIELDS,
     },
-    'esp32': {
-        label: 'ESP32 (mapa estàndard de 8 camps)',
-        description: 'Temperatura, humitat, llum (lux), pressió, vent (km/h), pluja (mm), pols i senyal Wi-Fi.',
-        fields: {
-            field1: { type: 'temperature' },
-            field2: { type: 'humidity' },
-            field3: { type: 'light', unit: 'lux' },
-            field4: { type: 'pressure' },
-            field5: { type: 'wind', scale: 1 },
-            field6: { type: 'rain' },
-            field7: { type: 'dust' },
-            field8: { type: 'signal' },
-        },
-    },
+    // Identificadors antics: es mantenen perquè les estacions ja registrades continuïn funcionant.
+    'microbit-iot': { label: 'micro:bit (antic, = Estàndard)', hidden: true, description: '', fields: STANDARD_FIELDS },
+    'esp32':        { label: 'ESP32 (antic, = Estàndard)',     hidden: true, description: '', fields: STANDARD_FIELDS },
     'personalitzat': {
         label: 'Personalitzada (es detecta pels noms dels camps)',
         description: 'Posa nom als camps de ThingSpeak (p. ex. "Temperatura", "Humitat") i es detectaran sols.',

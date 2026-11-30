@@ -51,94 +51,10 @@
         <div id="recursosFiltre" class="res-filter" role="group" aria-label="Filtra per placa"></div>
         <div id="recursosFases" aria-live="polite"></div>
 
-        <h3 class="guies-rapides-title">Guies ràpides</h3>
+        <h3 class="guies-rapides-title">Guies en elaboració</h3>
         <p style="color: var(--gray-600); margin: 0 0 1rem">
-          Versions resumides que es poden desplegar. Els manuals complets amb
-          captures de pantalla s'aniran publicant a les targetes de dalt.
+          Versió provisional d'aquestes guies. Es van substituint per les guies pas a pas amb captures de pantalla.
         </p>
-        <details class="chart-card guia" id="guia-thingspeak">
-          <summary>Connexió a ThingSpeak</summary>
-          <ol style="line-height: 1.8">
-            <li>
-              Crea un compte a
-              <a href="https://thingspeak.com" target="_blank" rel="noopener"
-                >thingspeak.com</a
-              >
-              (s'entra amb un compte de MathWorks).
-            </li>
-            <li>
-              <strong>Channels → New Channel.</strong> Posa-hi un nom i activa
-              els camps que faràs servir, amb noms clars: <em>Temperatura</em>,
-              <em>Humitat</em>, <em>Pressió</em>…
-            </li>
-            <li>
-              Desa el canal. Apunta el <strong>Channel ID</strong> (el número de
-              dalt).
-            </li>
-            <li>
-              A la pestanya <strong>API Keys</strong> copia la
-              <strong>Write API Key</strong>: és la que posa la placa al
-              programa. <strong>Mai no la comparteixis.</strong>
-            </li>
-            <li>
-              A la pestanya <strong>Sharing</strong>, marca
-              <em>Share channel view with everyone</em> perquè el canal sigui
-              públic.
-            </li>
-            <li>
-              Encén la placa: en uns minuts hauries de veure punts al gràfic del
-              canal.
-            </li>
-            <li>
-              Comprova'l a <a href="alta.html">la pàgina d'alta</a> amb el
-              Channel ID.
-            </li>
-          </ol>
-          <p style="color: var(--gray-500); font-size: 0.9rem">
-            Límits i condicions del compte gratuït (interval d'escriptura,
-            missatges l'any, nombre de canals): consulta-los a la documentació
-            de ThingSpeak, poden canviar.
-          </p>
-        
-        </details>
-        <details class="chart-card guia" id="guia-microbit">
-          <summary>Muntatge: micro:bit amb kit IoT (Wi-Fi)</summary>
-            <ol style="line-height: 1.8; margin-top: 0.5rem">
-              <li>
-                Connecta la micro:bit a la placa d'expansió del kit i els
-                sensors (temperatura/humitat/pressió, llum, vent) als connectors
-                indicats al manual del kit.
-              </li>
-              <li>
-                A
-                <a
-                  href="https://makecode.microbit.org"
-                  target="_blank"
-                  rel="noopener"
-                  >MakeCode</a
-                >, afegeix l'<strong>extensió del fabricant del teu kit</strong>
-                (Extensions → cerca el nom del kit o del mòdul Wi-Fi).
-              </li>
-              <li>
-                Programa: <em>connecta al Wi-Fi</em> (nom i contrasenya de la
-                xarxa del centre) → <em>llegeix els sensors</em> →
-                <em>envia a ThingSpeak</em> amb la
-                <strong>Write API Key</strong> i un valor per a cada camp.
-              </li>
-              <li>
-                Fes-ho en un bucle amb una pausa de
-                <strong>60 segons o més</strong> (ThingSpeak accepta com a màxim
-                una escriptura cada 15 s).
-              </li>
-              <li>
-                Camps: <code>field1</code> temperatura,
-                <code>field2</code> humitat, <code>field3</code> llum,
-                <code>field4</code> pressió, <code>field5</code> vent. A l'alta
-                tria el perfil «micro:bit amb kit IoT».
-              </li>
-            </ol>
-          
-        </details>
         <details class="chart-card guia" id="guia-esp32">
           <summary>Muntatge: ESP32 (Arduino IDE)</summary>
             <ol style="line-height: 1.8; margin-top: 0.5rem">
@@ -217,10 +133,10 @@ void loop() {
               </li>
               <li>
                 Camps: <code>field1</code> temperatura, <code>2</code> humitat,
-                <code>3</code> llum (lux), <code>4</code> pressió,
+                <code>3</code> llum (%, 0-100), <code>4</code> pressió,
                 <code>5</code> vent (<strong>km/h</strong>),
                 <code>6</code> pluja (mm), <code>7</code> pols,
-                <code>8</code> senyal Wi-Fi. A l'alta tria el perfil «ESP32».
+                <code>8</code> senyal Wi-Fi (el mateix mapa que la micro:bit).
               </li>
               <li>
                 L'ESP32 només es connecta a Wi-Fi de <strong>2,4 GHz</strong>.
@@ -257,8 +173,8 @@ void loop() {
               (<em>Temperatura</em>, <em>Humitat</em>…).
             </li>
             <li>
-              Obre <a href="alta.html">la pàgina d'alta</a>, tria el tipus de
-              placa i <strong>comprova el canal</strong>.
+              Obre <a href="alta.html">la pàgina d'alta</a>, revisa els camps
+              estàndard i <strong>comprova el canal</strong>.
             </li>
             <li>
               Omple el formulari. Una persona responsable l'aprovarà i l'estació
@@ -290,7 +206,7 @@ void loop() {
             </li>
             <li>
               <strong>Els valors surten estranys:</strong> mira que el camp
-              correspongui al sensor correcte i el perfil triat a l'alta.
+              correspongui al sensor correcte i que les unitats siguin les estàndard (llum en %, vent en km/h).
             </li>
             <li>
               <strong>Més dubtes:</strong> escriu-nos des de

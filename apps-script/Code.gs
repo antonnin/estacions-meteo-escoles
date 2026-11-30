@@ -160,9 +160,9 @@ function slug_(t) {
 
 function profileFromLabel_(label) {
   var l = norm_(label);
-  if (l.indexOf('micro:bit') !== -1 || l.indexOf('microbit') !== -1) return 'microbit-iot';
-  if (l.indexOf('esp32') !== -1) return 'esp32';
-  return 'personalitzat';
+  if (l.indexOf('personalitz') !== -1) return 'personalitzat';
+  // micro:bit, ESP32 i qualsevol placa que segueixi el mapa estàndard de camps
+  return 'estandard';
 }
 
 /** Mateixes regles que detectFieldType a js/boards.js */

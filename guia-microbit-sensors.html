@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Activitats per provar un a un els sensors de l'estació meteorològica amb micro:bit, IoT:bit i MakeCode"
+    />
+    <title>
+      micro:bit + IoT:bit: aprèn els sensors | Estacions Meteorològiques en
+      Xarxa
+    </title>
+
+    <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <div class="animated-bg"></div>
+    <div class="clouds">
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+    </div>
+    <div id="site-header"></div>
+
+    <main class="dashboard">
+      <div class="container" style="max-width: 900px">
+        <p class="guia-migas">
+          <a href="recursos.html">← Recursos didàctics</a>
+        </p>
+        <div class="section-title section-title--left">
+          <h2>micro:bit + IoT:bit: aprèn els sensors</h2>
+          <p>
+            Abans de muntar l'estació, comprova cada sensor per separat amb la
+            pantalla OLED.
+          </p>
+          <p class="guia-docent-nota">
+            Cada activitat és un repte: l'alumnat l'intenta primer i, quan ho
+            tingui, es comprova en grup desplegant «Mostra la solució».
+          </p>
+        </div>
+
+        <div class="guia-resum">
+          <span class="res-badge res-badge--alumnat">Alumnat</span>
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span
+            >Necessites: micro:bit, extensió IoT:bit, pantalla OLED, BME280,
+            sensor de llum, anemòmetre i un ordinador amb MakeCode</span
+          >
+        </div>
+
+        <ol class="guia-passos">
+          <li>
+            <h3>Prepara el projecte a MakeCode</h3>
+            <p>
+              Obre
+              <a
+                href="https://makecode.microbit.org"
+                target="_blank"
+                rel="noopener"
+                >makecode.microbit.org</a
+              >, prem <strong>Projecte nou</strong>, posa-hi un nom i prem
+              <strong>Crea</strong>.
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/01-projecte-nou.png"
+                alt="Pantalla de MakeCode amb el quadre Crear un projecte i el nom meteoescoles"
+                loading="lazy"
+              />
+            </figure>
+          </li>
+          <li>
+            <h3>Afegeix l'extensió del kit</h3>
+            <p>
+              A <strong>Extensions</strong> cerca <code>iot</code> i tria
+              <strong>iot-environment-kit</strong> (Elecfreaks).
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/02-extensions.png"
+                alt="Cercador d'extensions de MakeCode amb la paraula iot i l'extensió iot-environment-kit marcada en vermell"
+                loading="lazy"
+              />
+            </figure>
+            <p>
+              Aquesta extensió carrega diverses categories noves a la barra
+              d'eines. Per a l'estació fem servir
+              <strong>OLED</strong> (pantalla),
+              <strong>ESP8266_IoT</strong> (Wi-Fi) i
+              <strong>Octopus</strong> (on hi ha els blocs dels sensors). Les
+              altres (RTC1307, TFT24, Asr) no les necessitem.
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/03-categories.png"
+                alt="Barra d'eines de MakeCode amb les categories Octopus, RTC1307, TFT24, OLED i ESP8266_IoT"
+                loading="lazy"
+              />
+            </figure>
+          </li>
+          <li>
+            <h3>Connecta els sensors a l'extensió IoT:bit</h3>
+            <p>
+              Encaixa la micro:bit a l'extensió i connecta cada sensor al seu
+              pin. Fes les connexions amb l'extensió apagada.
+            </p>
+            <ul>
+              <li><strong>Sensor de llum:</strong> pin P1</li>
+              <li><strong>Anemòmetre:</strong> pin P2</li>
+              <li><strong>BME280:</strong> pins 19-20 (CL - DA)</li>
+            </ul>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/00-iotbit.png"
+                alt="Extensió IoT:bit amb les files de pins numerades i les sortides G V 19 20"
+                loading="lazy"
+              />
+            </figure>
+            <p>La pantalla OLED també es connecta a l'extensió.</p>
+          </li>
+          <li>
+            <h3>Activitat 1 · El dau (la micro:bit com a «cervell»)</h3>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «El Dau de les Emocions»</p>
+              <p><strong>Objectiu:</strong> entendre què és una entrada i una sortida.</p>
+              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <ul><li>sacsegis la micro:bit (<strong>entrada</strong>);</li><li>aparegui un <strong>número a l'atzar de l'1 al 6</strong>;</li><li>passats 100 ms, es mostri una <strong>icona</strong> (<strong>sortida</strong>).</li></ul>
+            </div>
+            <details class="guia-solucio">
+              <summary>Mostra la solució</summary>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/04-dau.png"
+                alt="Blocs en cas de sacsejar: mostra un número aleatori entre 1 i 6, pausa de 100 ms i mostra una icona"
+                loading="lazy"
+              />
+            </figure>
+            </details>
+            <p class="guia-concepte">
+              <strong>Concepte clau:</strong> la placa rep un estímul (el
+              moviment) i executa una resposta (llums).
+            </p>
+          </li>
+          <li>
+            <h3>Activitat 2 · La meva primera pantalla (OLED)</h3>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «Cartell Digital»</p>
+              <p><strong>Objectiu:</strong> veure dades fora de la matriu de LEDs.</p>
+              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <ul><li>la pantalla OLED mostri un <strong>missatge de benvinguda</strong>;</li><li><em>Extra:</em> mostri el nom de l'alumne/a en prémer el botó A.</li></ul>
+            </div>
+            <p class="guia-pista"><strong>Pista:</strong> la pantalla s'inicialitza a <em>en iniciar</em> i es neteja a <em>per sempre</em>.</p>
+            <details class="guia-solucio">
+              <summary>Mostra la solució</summary>
+            <ol class="guia-llista">
+              <li>
+                A <strong>en iniciar</strong>, inicialitza la pantalla:
+                <code>initialize OLED with width 128 height 64</code>.
+              </li>
+              <li>
+                A <strong>per sempre</strong>, neteja la pantalla amb
+                <code>clear OLED display</code>, mostra el text amb
+                <code>show string</code> i fes una pausa de 2000 ms.
+              </li>
+            </ol>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/05-oled-programa.png"
+                alt="Programa amb initialize OLED a en iniciar i clear OLED display, show string i pausa de 2000 a per sempre"
+                loading="lazy"
+              />
+            </figure>
+            </details>
+            <p class="guia-concepte">
+              <strong>Recorda:</strong> sempre s'inicialitza l'OLED a
+              <em>en iniciar</em> i sempre es neteja a <em>per sempre</em>. Si
+              no, el text s'acumula a la pantalla. <code>newline</code> fa un
+              salt de línia.
+            </p>
+            <p>
+              <strong>Repte:</strong> experimenta amb aquests blocs i explica
+              què fa cadascun. Pots fer una barra de càrrega, un cercle, una
+              circumferència, una línia o un rectangle?
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/06-oled-blocs-1.png"
+                alt="Blocs de la categoria OLED: initialize, show string, show number, insert newline, clear i draw loading bar"
+                loading="lazy"
+              />
+            </figure>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/07-oled-blocs-2.png"
+                alt="Blocs de dibuix de la categoria OLED: draw line, draw filled circle, draw circle i draw rectangle"
+                loading="lazy"
+              />
+            </figure>
+          </li>
+          <li>
+            <h3>Activitat 3 · El nostre microclima (sensor BME280)</h3>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «El Termòmetre de mà»</p>
+              <p><strong>Objectiu:</strong> veure com canvien les dades físiques en temps real.</p>
+              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <ul><li>la pantalla OLED mostri la <strong>temperatura (°C)</strong> i la <strong>humitat (%)</strong> de l'aula;</li><li>les xifres canviïn quan alguna cosa canvia al voltant del sensor.</li></ul>
+            </div>
+            <p>
+              El BME280 mesura temperatura, humitat relativa i pressió atmosfèrica (hPa). Els seus blocs són a la categoria <strong>Octopus</strong>:
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/08-bme280-bloc.png"
+                alt="Bloc value of BME280 temperature(ºC) de la categoria Octopus"
+                loading="lazy"
+              />
+            </figure>
+                        <details class="guia-solucio">
+              <summary>Mostra la solució</summary>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/09-bme280-programa.png"
+                alt="Programa que mostra a l'OLED la temperatura i la humitat amb el BME280"
+                loading="lazy"
+              />
+            </figure>
+            </details>
+            <p>
+              <strong>Repte:</strong> bufa sobre el sensor o tapa'l amb la mà.
+              Què passa amb la humitat? I amb la temperatura?
+            </p>
+          </li>
+          <li>
+            <h3>Activitat 4 · Es fa de nit! (sensor de llum)</h3>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «Far Intel·ligent»</p>
+              <p><strong>Objectiu:</strong> fer servir dades numèriques per prendre decisions automàtiques.</p>
+              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <ul><li>la micro:bit <strong>llegeixi el sensor de llum</strong> i la pantalla OLED en mostri el valor;</li><li>la <strong>matriu de LEDs de la micro:bit</strong> mostri un missatge diferent segons la llum: <em>si</em> el valor és menor de 50 (fosc), «Bona nit!»; <em>si no</em>, «Bon dia!».</li></ul>
+            </div>
+            <p>
+              El sensor de llum és una resistència que canvia segons la llum que rep: com més gran és el número, més claror hi ha. Al bloc cal canviar el pin per <strong>P1</strong>:
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/10-llum-bloc.png"
+                alt="Bloc value of light intensity(0-100) at pin P0 de la categoria Octopus"
+                loading="lazy"
+              />
+            </figure>
+            <p>
+              Lògica: <em>si</em> el valor de llum és menor de 50 (fosc),
+              <em>llavors</em> mostra «Bona nit!» a la matriu de LEDs; <em>si no</em>,
+              mostra «Bon dia!».
+            </p>
+            <details class="guia-solucio">
+              <summary>Mostra la solució</summary>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/11-llum-programa.png"
+                alt="Programa que mostra la intensitat de llum i un missatge segons si és menor de 50"
+                loading="lazy"
+              />
+            </figure>
+            </details>
+            <p class="guia-concepte">
+              <strong>Concepte clau:</strong> condicionals, és a dir, decidir a
+              partir d'una dada.
+            </p>
+          </li>
+          <li>
+            <h3>Activitat 5 · El vent a les nostres mans (anemòmetre)</h3>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «El Repte del Bufit»</p>
+              <p><strong>Objectiu:</strong> convertir moviment mecànic en dades digitals.</p>
+              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <ul><li>la micro:bit <strong>mesuri la velocitat del vent</strong> amb l'anemòmetre;</li><li>la mostri en <strong>m/s</strong> i en <strong>km/h</strong> (1 m/s = 3,6 km/h).</li></ul>
+            </div>
+            <p>
+              L'anemòmetre té tres culleretes que giren amb el vent: com més ràpid bufa, més ràpid giren. Al bloc cal canviar el pin per <strong>P2</strong>:
+            </p>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/12-vent-bloc.png"
+                alt="Bloc value of wind speed(m/s) at pin P0 de la categoria Octopus"
+                loading="lazy"
+              />
+            </figure>
+            <p>
+              El bloc dona la velocitat en <strong>metres per segon</strong>.
+              Per passar-la a <strong>quilòmetres per hora</strong>, multiplica
+              per 3,6.
+            </p>
+            <details class="guia-solucio">
+              <summary>Mostra la solució</summary>
+            <figure class="guia-fig">
+              <img
+                src="assets/guies/microbit-sensors/13-vent-programa.png"
+                alt="Programa que mostra la velocitat del vent en m/s i en km/h multiplicant per 3,6"
+                loading="lazy"
+              />
+            </figure>
+            </details>
+            <p>
+              <strong>Repte:</strong> qui pot fer girar l'anemòmetre més ràpid
+              només bufant?
+            </p>
+          </li>
+        </ol>
+
+        <div class="chart-card" style="margin-top: 2rem">
+          <h3>Documentació externa</h3>
+          <ul style="line-height: 1.8">
+            <li>
+              <a
+                href="https://docs.rs-online.com/0720/A700000007852720.pdf"
+                target="_blank"
+                rel="noopener"
+                >iot:kit Introduction (PDF)</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://wiki.elecfreaks.com/en/microbit/wisdom-life/microbit-smart-science-iot-kit/"
+                target="_blank"
+                rel="noopener"
+                >Smart Science IoT Kit (wiki d'Elecfreaks, en anglès)</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <p class="guia-seguent">
+          Següent pas: <a href="recursos.html">munta l'estació completa</a>.
+        </p>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+  </body>
+</html>

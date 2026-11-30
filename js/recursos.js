@@ -1,16 +1,13 @@
 /**
- * Recursos didàctics: es pinten per fases a partir de data/recursos.json.
+ * Recursos didàctics: cinc guies pas a pas, pintades a partir de data/recursos.json.
  *
- * Com afegir un recurs: afegeix una entrada a "resources" amb
- *   phase     identificador d'una fase ("phases")
- *   title, description
- *   audience  ["docent"], ["alumnat"] o totes dues
- *   board     identificador d'una placa ("boards") o null si val per a totes
- *   url       pàgina, PDF, #àncora d'una guia ràpida o enllaç extern
- *   status    "available" o "soon" (sense url: es mostra com a «Aviat»)
- *   note      etiqueta opcional (p. ex. "Guia ràpida")
- * Com afegir una placa: afegeix-la a "boards" i posa-la als recursos que li toquin.
- * El filtre de placa deixa sempre visibles els recursos amb board null.
+ * Una guia ("guides") té num, title, description, board (identificador d'una placa
+ * de "boards" o null si val per a totes) i "parts": les targetes que es mostren.
+ * Una part té title, description, audience (["docent"], ["alumnat"] o totes dues),
+ * url (pàgina, #àncora o enllaç extern) i status ("available" o "soon"; sense url
+ * es mostra «Aviat»).
+ * Una guia pot tenir "docs": [{title, url}], enllaços a documentació externa.
+ * El filtre de placa deixa sempre visibles les guies amb board null.
  */
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AUDIENCE = { docent: 'Docent', alumnat: 'Alumnat' };
@@ -18,15 +15,10 @@ const AUDIENCE = { docent: 'Docent', alumnat: 'Alumnat' };
 let DATA = null;
 let selectedBoard = 'all';
 
-function cardHtml(r, boardsById) {
+function cardHtml(r) {
     const soon = r.status === 'soon' || !r.url;
     const external = /^https?:/.test(r.url || '');
-    const badges = [
-        ...(r.audience || []).map(a => `<span class="res-badge res-badge--${esc(a)}">${esc(AUDIENCE[a] || a)}</span>`),
-        r.board && boardsById[r.board] ? `<span class="res-badge res-badge--board">${esc(boardsById[r.board].label)}</span>` : '',
-        r.note ? `<span class="res-badge">${esc(r.note)}</span>` : '',
-        external ? '<span class="res-badge">Enllaç extern</span>' : '',
-    ].join('');
+    const badges = (r.audience || []).map(a => `<span class="res-badge res-badge--${esc(a)}">${esc(AUDIENCE[a] || a)}</span>`).join('');
     const inner = `<div class="res-badges">${badges}</div>
         <h4>${esc(r.title)}</h4>
         <p>${esc(r.description)}</p>
@@ -36,20 +28,24 @@ function cardHtml(r, boardsById) {
         : `<a class="res-card" href="${esc(r.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;
 }
 
+function docsHtml(docs) {
+    if (!docs || !docs.length) return '';
+    return `<p class="res-docs"><strong>Documentació externa:</strong> ${docs.map(d =>
+        `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)} ↗</a>`).join(' · ')}</p>`;
+}
+
 function render() {
     const box = document.getElementById('recursosFases');
     const boardsById = Object.fromEntries(DATA.boards.map(b => [b.id, b]));
-    const visible = DATA.resources.filter(r => selectedBoard === 'all' || !r.board || r.board === selectedBoard);
-    const html = DATA.phases.map(ph => {
-        const items = visible.filter(r => r.phase === ph.id);
-        if (!items.length) return '';
-        return `<section class="res-phase" aria-labelledby="fase-${esc(ph.id)}">
-            <h3 id="fase-${esc(ph.id)}">${ph.num ? `<span class="res-num">${esc(ph.num)}</span>` : ''}${esc(ph.title)}</h3>
-            <p class="res-phase-desc">${esc(ph.description)}</p>
-            <div class="res-grid">${items.map(r => cardHtml(r, boardsById)).join('')}</div>
-        </section>`;
-    }).join('');
-    box.innerHTML = html || '<p>No hi ha recursos per a aquesta placa.</p>';
+    const html = DATA.guides
+        .filter(g => selectedBoard === 'all' || !g.board || g.board === selectedBoard)
+        .map(g => `<section class="res-phase" aria-labelledby="guia-${esc(g.id)}-titol">
+            <h3 id="guia-${esc(g.id)}-titol"><span class="res-num">${esc(g.num)}</span>${esc(g.title)}</h3>
+            <p class="res-phase-desc">${esc(g.description)}</p>
+            <div class="res-grid">${g.parts.map(cardHtml).join('')}</div>
+            ${docsHtml(g.docs)}
+        </section>`).join('');
+    box.innerHTML = html || '<p>No hi ha guies per a aquesta placa.</p>';
 }
 
 function renderFilter() {

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Muntatge i programació de l'estació meteorològica amb micro:bit, IoT:bit i MakeCode, amb enviament de dades a ThingSpeak"
+    />
+    <title>micro:bit + IoT:bit: munta l'estació | Estacions Meteorològiques en Xarxa</title>
+
+    <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <div class="animated-bg"></div>
+    <div class="clouds"><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div></div>
+    <div id="site-header"></div>
+
+    <main class="dashboard">
+      <div class="container" style="max-width: 900px">
+        <p class="guia-migas"><a href="recursos.html">← Recursos didàctics</a></p>
+        <div class="section-title section-title--left">
+          <h2>micro:bit + IoT:bit: munta l'estació</h2>
+          <p>
+            Connecta els sensors, programa la micro:bit i envia les dades a
+            ThingSpeak.
+          </p>
+        </div>
+
+        <div class="guia-resum">
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span class="res-badge res-badge--alumnat">Alumnat</span>
+          <span>Necessites: micro:bit, extensió IoT:bit, BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span>
+        </div>
+
+        <ol class="guia-passos">
+          <li>
+            <h3>Reuneix el material i el canal de ThingSpeak</h3>
+            <p>Necessites: micro:bit, extensió IoT:bit, sensor BME280, sensor de llum, anemòmetre, un cable USB i una xarxa Wi-Fi del centre.</p><p>Abans de programar, fes la <a href="guia-thingspeak.html">guia 1 (alta a ThingSpeak)</a> i apunta la <strong>Write API Key</strong> del canal.</p>
+          </li>
+          <li>
+            <h3>Munta les connexions</h3>
+            <p>Encaixa la micro:bit a l'extensió IoT:bit i connecta cada sensor al seu pin. Fes-ho amb l'extensió apagada.</p><ul><li><strong>Sensor de llum:</strong> pin P1</li><li><strong>Anemòmetre:</strong> pin P2</li><li><strong>BME280:</strong> pins 19-20 (CL - DA)</li></ul>
+            <figure class="guia-fig"><img src="assets/guies/microbit-estacio/00-iotbit.png" alt="Extensió IoT:bit amb les files de pins numerades i les sortides G V 19 20" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Prepara MakeCode</h3>
+            <p>Crea un projecte nou a <a href="https://makecode.microbit.org" target="_blank" rel="noopener">MakeCode</a> i afegeix l'extensió <strong>iot-environment-kit</strong>. Si no ho has fet mai, segueix els dos primers passos de la guia <a href="guia-microbit-sensors.html">Aprèn els sensors</a>. També hi pots provar cada sensor per separat abans de muntar l'estació completa.</p>
+          </li>
+          <li>
+            <h3>Programa la connexió Wi-Fi (en iniciar)</h3>
+            <p>Al bloc <strong>en iniciar</strong> configura el mòdul Wi-Fi i connecta't a la xarxa del centre:</p><ol class="guia-llista"><li>Ajusta el volum i fes sonar una melodia d'inici (opcional: serveix per saber que la placa ha arrencat).</li><li>Inicialitza el mòdul Wi-Fi amb <code>set ESP8266 RX P8 TX P12 Baud rate 115200</code> i fes una pausa de 2000 ms.</li><li>Connecta a la xarxa amb <code>connect Wifi SSID = … KEY = …</code>. <strong>Canvia</strong> <code>xarxa_internet</code> i <code>contrasenya_internet</code> pel nom i la contrasenya de la xarxa del teu centre.</li><li>Fes una pausa de 1000 ms. <em>Si</em> el Wi-Fi està connectat, fes sonar una melodia, mostra una icona i connecta amb ThingSpeak (<code>connect thingspeak</code>).</li></ol>
+            <figure class="guia-fig"><img src="assets/guies/microbit-estacio/01-en-iniciar.png" alt="Bloc en iniciar amb la configuració del mòdul ESP8266, la connexió Wi-Fi i connect thingspeak" loading="lazy" /></figure>
+          </li>
+          <li>
+            <h3>Programa la lectura i l'enviament (per sempre)</h3>
+            <p>Al bloc <strong>per sempre</strong> hi ha dues comprovacions seguides i una pausa final:</p><ol class="guia-llista"><li><strong>Si el Wi-Fi no està connectat</strong>, mostra una icona, espera 2 s i torna a connectar-te.</li><li><strong>Si ThingSpeak està connectat</strong>, mostra una icona, prepara les dades amb <code>set data to send ThingSpeak</code> i envia-les amb <code>Upload data to ThingSpeak</code>.</li><li>Fes una pausa final (<code>fes una pausa (ms)</code>) abans de tornar a començar: <strong>60000 ms (1 minut)</strong> al programa definitiu i <strong>15000 ms (15 s)</strong> mentre fas proves.</li></ol>
+            <figure class="guia-fig"><img src="assets/guies/microbit-estacio/02-per-sempre.png" alt="Bloc per sempre amb la comprovació del Wi-Fi, set data to send ThingSpeak amb cinc camps i Upload data to ThingSpeak" loading="lazy" /></figure><p>Escriu a <code>Write API key</code> la clau del teu canal (a l'exemple hi ha <code>your_write_API_key</code>) i assigna cada camp en aquest ordre, que és el que espera el web. El bloc admet fins a 8 camps (botó <strong>+</strong>), però per a la micro:bit en fem servir només 5:</p><table class="guia-taula"><thead><tr><th>Camp</th><th>Mesura</th><th>Bloc</th></tr></thead><tbody><tr><td>Field 1</td><td>Temperatura (°C)</td><td>BME280 temperature(°C)</td></tr><tr><td>Field 2</td><td>Humitat (%)</td><td>BME280 humidity(0~100)</td></tr><tr><td>Field 3</td><td>Llum (%)</td><td>light intensity(0~100) at pin P1</td></tr><tr><td>Field 4</td><td>Pressió (hPa)</td><td>BME280 pressure(hPa)</td></tr><tr><td>Field 5</td><td>Vent (km/h)</td><td>wind speed(m/s) at pin P2 × 3,6</td></tr></tbody></table><p class="guia-av"><strong>La Write API Key no es comparteix mai</strong>: no la publiquis, no la pugis a git i no comparteixis el fitxer <code>.hex</code> un cop hi has posat la clau i el Wi-Fi.</p><p>L'anemòmetre dona la velocitat en m/s; multiplicar per 3,6 la converteix a km/h. ThingSpeak accepta com a màxim una escriptura cada 15 s per canal, així que la pausa final no pot ser inferior a 15000 ms. Durant les proves fes servir <strong>15000 ms</strong> per veure els canvis aviat; al <strong>programa definitiu</strong> posa-hi <strong>60000 ms</strong> (una mesura per minut).</p>
+          </li>
+          <li>
+            <h3>Descarrega el programa a la micro:bit</h3>
+            <p>Descarrega el programa des de MakeCode i passa'l a la micro:bit (per USB, copiant el fitxer <code>.hex</code> a la unitat MICROBIT). Encén l'extensió IoT:bit amb l'interruptor <strong>ON</strong>.</p>
+          </li>
+          <li>
+            <h3>Comprova que funciona</h3>
+            <p>Si el Wi-Fi connecta, la placa fa sonar una melodia i mostra una icona; si no, mostra una altra i torna a provar. En uns minuts, obre la pestanya <strong>Public View</strong> del canal de ThingSpeak: hi haurien d'aparèixer punts als gràfics de cada camp.</p><p>Si hi ha dades, ja pots <a href="alta.html">donar d'alta l'estació al mapa</a>.</p>
+          </li>
+          <li>
+            <h3>Opcional: comprova els valors amb la pantalla OLED</h3>
+            <p>Si tens la pantalla OLED connectada, pots fer una versió de prova del programa que mostri a la pantalla les mateixes mesures que s'envien a ThingSpeak. Serveix per comprovar que els valors de la pantalla i els de ThingSpeak coincideixen (mateixes magnituds i unitats).</p><ol class="guia-llista"><li>Al bloc <strong>en iniciar</strong> afegeix <code>initialize OLED</code>.</li><li>Al bloc <strong>per sempre</strong>, abans de la comprovació del Wi-Fi, afegeix <code>clear OLED display</code> i, per a cada mesura, un text (<code>Temperatura:</code>, <code>Humitat:</code>…), el valor del sensor, la unitat i <code>insert newline</code>.</li><li>A la velocitat del vent fes la mateixa operació que al Field 5 (<code>× 3,6</code>) perquè es mostri en km/h.</li><li>Compara la pantalla amb la pestanya <strong>Public View</strong> de ThingSpeak: els valors han de ser els mateixos (amb la diferència d'uns segons entre lectures).</li></ol>
+            <figure class="guia-fig"><img src="assets/guies/microbit-estacio/03-per-sempre-oled.png" alt="Bloc per sempre amb les línies de la pantalla OLED per a temperatura, humitat, llum, pressió i vent, seguides de l'enviament a ThingSpeak" loading="lazy" /></figure><p>La versió final de l'estació funciona sense pantalla: aquest pas és només per verificar els sensors.</p>
+          </li>
+        </ol>
+
+        <div class="chart-card" style="margin-top: 2rem">
+          <h3>Si alguna cosa no funciona</h3>
+          <ul style="line-height: 1.8">
+            <li><strong>No es connecta al Wi-Fi:</strong> revisa el nom i la contrasenya de la xarxa, que l'extensió estigui encesa i que la xarxa sigui de 2,4 GHz.</li>
+            <li><strong>Connecta però no arriben dades:</strong> comprova la Write API Key i l'ordre dels camps, i que el canal sigui públic.</li>
+            <li><strong>Un sensor surt a 0 o amb un valor fix:</strong> revisa el pin i el cable de cada sensor.</li>
+            <li><strong>Més dubtes:</strong> escriu-nos des de <a href="contacte.html">Contacte</a>.</li>
+          </ul>
+        </div>
+
+        <div class="chart-card" style="margin-top: 1.5rem">
+          <h3>Documentació externa</h3>
+          <ul style="line-height: 1.8">
+            <li><a href="https://docs.rs-online.com/0720/A700000007852720.pdf" target="_blank" rel="noopener">iot:kit Introduction (PDF)</a></li>
+            <li><a href="https://wiki.elecfreaks.com/en/microbit/wisdom-life/microbit-smart-science-iot-kit/" target="_blank" rel="noopener">Smart Science IoT Kit (wiki d'Elecfreaks, en anglès)</a></li>
+          </ul>
+        </div>
+
+        <p class="guia-seguent">
+          Següent pas: <a href="alta.html">dona d'alta l'estació al mapa</a>.
+        </p>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+  </body>
+</html>
