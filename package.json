@@ -4,7 +4,7 @@
   "description": "Xarxa d'estacions meteorològiques de centres educatius (Estacions Meteorològiques en Xarxa)",
   "private": true,
   "scripts": {
-    "check": "node --check js/config.js && node --check js/boards.js && node --check js/stations.js && node --check js/thingspeak-service.js && node --check js/history-service.js && node --check js/data-source.js && node --check js/dashboard.js && node --check js/catalonia-map.js && node --check js/alta.js && node --check js/layout.js && node --check js/recursos.js && node --check js/contacte.js",
+    "check": "node --check js/config.js && node --check js/boards.js && node --check js/stations.js && node --check js/thingspeak-service.js && node --check js/history-service.js && node --check js/data-source.js && node --check js/dashboard.js && node --check js/catalonia-map.js && node --check js/alta.js && node --check js/layout.js && node --check js/recursos.js && node --check js/congressos.js && node --check js/contacte.js",
     "serve": "python3 -m http.server 8000"
   },
   "keywords": [
@@ -15,6 +15,6 @@
     "thingspeak",
     "elecfreaks"
   ],
-  "author": "",
-  "license": "MIT"
+  "author": "Anton Nin Nin, Paula Pacho",
+  "license": "CC-BY-NC-SA-4.0"
 }

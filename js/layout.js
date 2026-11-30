@@ -55,7 +55,7 @@ function toggleMenu() {
         </div>
         <p>${SITE.title} és un projecte de les Mentories 4.0. </p>
         <p>Programat pels mentors/es <a href="https://github.com/antonnin/">Anton Nin Nin</a> i <a href="https://github.com/Paula-Pacho">Paula Pacho</a>, publicada sota llicència
-        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ca" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>.</p>
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
     </footer>`;
     }
 })();
