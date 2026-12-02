@@ -4,7 +4,7 @@
 
 Web de [meteoescoles.cat](https://meteoescoles.cat) on es veuen en **temps real** les dades de les estacions meteorològiques que construeixen centres educatius de Catalunya amb micro:bit, ESP32 i altres plaques. Qualsevol centre pot **donar d'alta la seva estació** directament des de la web. Projecte de les Mentories 4.0.
 
-- 🗺️ **Mapa de Catalunya** amb la magnitud que triïs: temperatura, humitat, llum, pressió, vent, pluja i pols.
+- 🗺️ **Mapa de Catalunya** amb la magnitud que triïs: temperatura, humitat, llum, pressió, altitud i vent.
 - 📈 **Fitxa de cada estació** amb gràfiques, rangs de dates i exportació a CSV.
 - ➕ **Alta d'estacions** sense intermediaris: comprovador de canal i formulari.
 - 🗄️ **Històric** de totes les estacions desat en un full de càlcul de Google.
@@ -57,7 +57,7 @@ js/stations.js          Registre d'estacions (API → còpia local → data/stat
 js/thingspeak-service.js  Lectura de ThingSpeak (paginació, mitjanes, escales)
 js/history-service.js   Lectura de l'històric (Apps Script)
 js/data-source.js       Decideix temps real o històric segons el rang
-js/dashboard.js, charts.js, catalonia-map.js, alta.js, congressos.js, demo-data.js, data-storage.js
+js/dashboard.js, charts.js, catalonia-map.js, alta.js, congressos.js, data-storage.js
 apps-script/            Backend de Google: Code.gs, CrearFormulari.gs i guia d'instal·lació
 data/stations.json      Estacions locals (mode local; buit per defecte)
 data/recursos.json      Llista de recursos addicionals de la pàgina de recursos
@@ -92,7 +92,6 @@ api: {
 npm run serve        # http://localhost:8000
 npm run check        # comprova la sintaxi dels JS
 ```
-Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal).
 
 ## Duplicar el projecte per a una altra xarxa
 
@@ -106,7 +105,7 @@ Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal
 
 | Perfil | Camps | Notes |
 |---|---|---|
-| `estandard` | field1–8: temperatura, humitat, llum (%), pressió, vent (km/h), pluja, pols, senyal Wi-Fi | Mateix mapa per a micro:bit, ESP32 i la resta de plaques. Un canal de ThingSpeak admet fins a 8 camps; els que no s'usen es deixen buits. |
+| `estandard` | field1–6: temperatura, humitat, llum (%), pressió, altitud (m), vent (km/h) | Mateix mapa per a micro:bit, ESP32 i la resta de plaques. Un canal de ThingSpeak admet fins a 8 camps; els que no s'usen es deixen buits. |
 | `microbit-iot`, `esp32` | = `estandard` | Identificadors antics, mantinguts perquè les estacions ja registrades continuïn funcionant. |
 | `personalitzat` | Es dedueixen dels **noms** dels camps de ThingSpeak | P. ex. «Temperatura», «Humitat», «Pluja». |
 
@@ -132,9 +131,9 @@ Afegeix `?demo=true` a qualsevol URL per veure dades simulades (no cal cap canal
 - Recomanat: canals de ThingSpeak **públics**; així no cal publicar cap clau. Les claus de **lectura** d'un canal privat són visibles per a qualsevol visitant. Les claus d'**escriptura** no han de passar mai per la web ni per aquest repositori.
 - No pugis a git cap fitxer amb credencials de les plaques (`secrets.h`, `secrets.py`: ja són a `.gitignore`).
 
-## Mode local i demo
+## Mode local
 
-`data/stations.json` està buit a propòsit. Per desenvolupar sense backend, hi pots afegir estacions amb el mateix format que l'API (`id, name, location, lat, lng, profile, channelId…`). Amb `?demo=true` i sense estacions, la web crea dues estacions de prova.
+`data/stations.json` està buit a propòsit. Per desenvolupar sense backend, hi pots afegir estacions amb el mateix format que l'API (`id, name, location, lat, lng, profile, channelId…`).
 
 ## Documentació relacionada
 

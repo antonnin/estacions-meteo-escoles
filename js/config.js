@@ -27,11 +27,6 @@ const CONFIG = {
     },
 
     // ==========================================
-    // MODE DEMO - dades simulades (també amb ?demo=true a la URL)
-    // ==========================================
-    demoMode: false,
-
-    // ==========================================
     // THINGSPEAK (temps real)
     // ==========================================
     thingspeak: {
@@ -131,6 +126,7 @@ const CONFIG = {
         temperature: 'Temperatura',
         humidity: 'Humitat',
         pressure: 'Pressió',
+        altitude: 'Altitud',
         light: 'Lluminositat',
         noise: 'Soroll',
         uv: 'Índex UV',

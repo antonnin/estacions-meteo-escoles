@@ -88,7 +88,6 @@
     <script src="js/boards.js"></script>
     <script src="js/stations.js"></script>
     <script src="js/thingspeak-service.js"></script>
-    <script src="js/demo-data.js"></script>
     <script src="js/catalonia-map.js"></script>
     <script>
         // Plegar/desplegar el llistat d'estacions
@@ -116,7 +115,6 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await Stations.load();
             initCataloniaMap();
-            initDemoToggle();
             // El mapa carrega les dades quan l'SVG està llest; actualitzem comptadors quan acabi
             const wait = setInterval(() => {
                 if (cataloniaMap && cataloniaMap.stationData && Object.keys(cataloniaMap.stationData).length) {
@@ -136,17 +134,6 @@
                 });
             });
         });
-
-        function toggleDemoMode() {
-            CONFIG.demoMode = !CONFIG.demoMode;
-            const url = new URL(window.location.href);
-            if (CONFIG.demoMode) url.searchParams.set('demo', 'true'); else url.searchParams.delete('demo');
-            window.location.href = url.toString();
-        }
-        function initDemoToggle() {
-            const t = document.getElementById('demoToggle');
-            if (t && DemoDataGenerator.isEnabled()) t.classList.add('active');
-        }
     </script>
 </body>
 </html>

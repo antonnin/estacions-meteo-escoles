@@ -17,6 +17,7 @@ const FIELD_TYPES = {
     humidity:    { name: 'Humitat',     unit: '%',     icon: '💧', color: '#54a0ff', decimals: 0 },
     light:       { name: 'Lluminositat', unit: '%',    icon: '☀️', color: '#f1c40f', decimals: 0 },
     pressure:    { name: 'Pressió',     unit: 'hPa',   icon: '📊', color: '#1dd1a1', decimals: 0 },
+    altitude:    { name: 'Altitud',     unit: 'm',     icon: '⛰️', color: '#a1887f', decimals: 0 },
     wind:        { name: 'Vent',        unit: 'km/h',  icon: '💨', color: '#a29bfe', decimals: 1 },
     rain:        { name: 'Pluja',       unit: 'mm',    icon: '🌧️', color: '#0984e3', decimals: 1 },
     dust:        { name: 'Pols',        unit: 'µg/m³', icon: '🫧', color: '#95a5a6', decimals: 0 },
@@ -30,16 +31,14 @@ const STANDARD_FIELDS = {
     field2: { type: 'humidity' },
     field3: { type: 'light' },       // sempre en % (0-100)
     field4: { type: 'pressure' },
-    field5: { type: 'wind' },        // sempre en km/h
-    field6: { type: 'rain' },
-    field7: { type: 'dust' },
-    field8: { type: 'signal' },
+    field5: { type: 'altitude' },    // en metres
+    field6: { type: 'wind' },        // sempre en km/h
 };
 
 const PROFILES = {
     'estandard': {
         label: 'Estàndard (micro:bit, ESP32…)',
-        description: 'Mateix mapa per a totes les plaques, fins a 8 camps de ThingSpeak: temperatura, humitat, llum (%), pressió, vent (km/h), pluja, pols i senyal Wi-Fi. Els camps que no facis servir es deixen buits.',
+        description: 'Mateix mapa per a totes les plaques, 6 camps de ThingSpeak: temperatura, humitat, llum (%), pressió, altitud (m) i vent (km/h). Els camps que no facis servir es deixen buits.',
         fields: STANDARD_FIELDS,
     },
     // Identificadors antics: es mantenen perquè les estacions ja registrades continuïn funcionant.
@@ -63,6 +62,7 @@ function detectFieldType(name) {
         ['temperature', /temp|temperatura|celsius|degree/],
         ['humidity',    /humit|humid|humedad/],
         ['pressure',    /pressi|presion|pressure|hpa|baro/],
+        ['altitude',    /altitud|altitude|altura|elevaci/],
         ['wind',        /vent\b|vento|viento|wind|anemo/],
         ['rain',        /pluj|pluv|lluvia|rain|precip/],
         ['light',       /llum|lumin|light|lux|solar|irradi/],

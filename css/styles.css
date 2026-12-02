@@ -1650,54 +1650,6 @@ body {
     box-shadow: var(--shadow-lg);
 }
 
-/* ===================================
-   DEMO MODE TOGGLE
-   =================================== */
-
-.demo-toggle {
-    position: fixed;
-    bottom: 24px;
-    left: 24px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
-    color: var(--text-secondary);
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all var(--transition);
-    z-index: 1000;
-    box-shadow: var(--shadow-md);
-}
-
-.demo-toggle:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--border-color-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-.demo-toggle.active {
-    background: #059669;
-    border-color: transparent;
-    color: var(--white);
-    box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
-}
-
-.demo-toggle-icon {
-    font-size: 1.25rem;
-}
-
-.demo-toggle-text {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
 /* Responsive Adjustments */
 @media (max-width: 1024px) {
     .schools-grid {
@@ -1804,19 +1756,6 @@ body {
         var(--bg-card) 100%
     );
     background-size: 1000px 100%;
-}
-
-@media (max-width: 600px) {
-    .demo-toggle {
-        bottom: 16px;
-        left: 16px;
-        padding: 10px 12px;
-        font-size: 0.8rem;
-    }
-    
-    .demo-toggle-text {
-        display: none;
-    }
 }
 
 /* Accessibility */
@@ -1974,7 +1913,7 @@ body {
 .weather-card-icon.temperature { background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%); }
 .weather-card-icon.light { background: linear-gradient(135deg, #FEF9C3 0%, #FDE68A 100%); }
 .weather-card-icon.rain { background: linear-gradient(135deg, #DBEAFE 0%, #BAE6FD 100%); }
-.weather-card-icon.dust, .weather-card-icon.signal, .weather-card-icon.battery, .weather-card-icon.generic { background: var(--bg-card-hover); }
+.weather-card-icon.altitude, .weather-card-icon.dust, .weather-card-icon.signal, .weather-card-icon.battery, .weather-card-icon.generic { background: var(--bg-card-hover); }
 .weather-card-value { font-size: 1.5rem; }
 .weather-card-value span { font-size: 0.85rem; opacity: 0.6; margin-left: 4px; white-space: nowrap; }
 

@@ -18,8 +18,7 @@ class DataSource {
         const start = startDate || new Date(end.getTime() - 24 * 3600 * 1000);
         const hours = (end - start) / 3600000;
 
-        const demo = typeof DemoDataGenerator !== 'undefined' && DemoDataGenerator.isEnabled();
-        if (demo || !historyService.enabled || hours <= CONFIG.history.minHours) {
+        if (!historyService.enabled || hours <= CONFIG.history.minHours) {
             return thingSpeakService.fetchChannelData(stationId, start, end);
         }
 

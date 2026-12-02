@@ -172,6 +172,7 @@ function detectType_(name) {
     ['temperature', /temp|temperatura|celsius|degree/],
     ['humidity', /humit|humid|humedad/],
     ['pressure', /pressi|presion|pressure|hpa|baro/],
+    ['altitude', /altitud|altitude|altura|elevaci/],
     ['wind', /vent\b|vento|viento|wind|anemo/],
     ['rain', /pluj|pluv|lluvia|rain|precip/],
     ['light', /llum|lumin|light|lux|solar|irradi/],

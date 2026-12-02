@@ -176,9 +176,8 @@ class CataloniaMap {
             humidity:    ['#FEE2E2', '#BFDBFE', '#93C5FD', '#3B82F6', '#1E40AF'],
             light:       ['#FFF9C4', '#FFF176', '#FFEB3B', '#FDD835', '#F9A825'],
             pressure:    ['#D1FAE5', '#6EE7B7', '#34D399', '#10B981', '#047857'],
+            altitude:    ['#EFEBE9', '#D7CCC8', '#BCAAA4', '#8D6E63', '#4E342E'],
             wind:        ['#E0E7FF', '#A5B4FC', '#818CF8', '#6366F1', '#4338CA'],
-            rain:        ['#E0F2FE', '#7DD3FC', '#38BDF8', '#0284C7', '#075985'],
-            dust:        ['#F3F4F6', '#D1D5DB', '#9CA3AF', '#6B7280', '#374151'],
         };
         this.sensorConfig = {};
         for (const [type, colorScale] of Object.entries(scales)) {
@@ -668,7 +667,6 @@ class CataloniaMap {
     updateMarkers() {
         const type = this.currentSensor;
         const config = this.sensorConfig[type];
-        const demo = typeof DemoDataGenerator !== 'undefined' && DemoDataGenerator.isEnabled();
 
         const values = this.markers.map(({ stationId }) => ({ stationId, ...this.latestValue(stationId, type) }));
         const validValues = values.filter(v => v.value !== null && v.value !== undefined);
@@ -710,8 +708,6 @@ class CataloniaMap {
                     if (value !== null && value !== undefined) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
                         span.innerHTML = `<span style="color:#22c55e;font-weight:600;">${this.formatNumber(value, config.decimals)} ${config.unit}</span> <span style="color:#aaa;font-size:0.92em;">(${d})</span>`;
-                    } else if (demo) {
-                        span.innerHTML = '<span style="color:#facc15;font-weight:600;">Mode demo</span>';
                     } else if (!hasField) {
                         span.innerHTML = '<span style="color:#9ca3af;">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {

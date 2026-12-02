@@ -118,11 +118,12 @@ void loop() {
   float t = bme.readTemperature();
   float h = bme.readHumidity();
   float p = bme.readPressure() / 100.0F;   // hPa
+  float a = bme.readAltitude(1013.25);     // m
 
   HTTPClient http;
   String url = String("http://api.thingspeak.com/update?api_key=") + TS_WRITE_KEY
              + "&amp;field1=" + t + "&amp;field2=" + h + "&amp;field4=" + p
-             + "&amp;field8=" + WiFi.RSSI();
+             + "&amp;field5=" + a;
   http.begin(url);
   int code = http.GET();           // 200 = correcte
   Serial.println(code);
@@ -134,9 +135,9 @@ void loop() {
               <li>
                 Camps: <code>field1</code> temperatura, <code>2</code> humitat,
                 <code>3</code> llum (%, 0-100), <code>4</code> pressió,
-                <code>5</code> vent (<strong>km/h</strong>),
-                <code>6</code> pluja (mm), <code>7</code> pols,
-                <code>8</code> senyal Wi-Fi (el mateix mapa que la micro:bit).
+                <code>5</code> altitud (m),
+                <code>6</code> vent (<strong>km/h</strong>)
+                (el mateix mapa que la micro:bit).
               </li>
               <li>
                 L'ESP32 només es connecta a Wi-Fi de <strong>2,4 GHz</strong>.

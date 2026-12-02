@@ -193,9 +193,7 @@
               <ol class="guia-llista">
                 <li>Connecta la pantalla OLED al connector <strong>I²C</strong> de la placa (<code>GND</code>, <code>VCC</code>, <code>SDA</code>, <code>SCL</code>) amb la placa desconnectada de l'USB. Fes servir el connector marcat <strong>BUS I2C</strong> (al costat del mòdul ESP32) i uneix-la amb <strong>4 cables</strong> (no la deixis clavada a la placa: taparia el connector ANALOG que necessitaràs a l'activitat 3) i respecta l'ordre dels pins, que és el mateix a la placa i a la pantalla: <code>GND</code>, <code>V</code> (5V), <code>SDA</code> i <code>SCL</code>. Els colors dels cables poden ser diferents dels de l'esquema: el que importa és l'ordre.
                   <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled.jpg" alt="Esquema: la pantalla OLED connectada amb quatre cables (GND, VCC, SDA i SCL) a una fila del connector BUS I2C de la placa, a les columnes GND, 5V, SDA i SCL" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
-                  <!-- TODO: substituir les fotos 21 i 22 per fotos amb la OLED connectada amb cables al BUS I2C (sense tapar els pins ANALOG) -->
-                  <figure class="guia-fig"><img src="assets/guies/esp32-sensors/22-act2-oled-connexio.jpg" alt="Detall del connector BUS I2C de la placa amb els quatre pins de la pantalla OLED (GND, VCC, SDA, SCL) apunt per connectar-se" loading="lazy" /></figure>
-                  <figure class="guia-fig"><img src="assets/guies/esp32-sensors/21-act2-oled-resultat.jpg" alt="Pantalla OLED connectada a la placa ESP32 mostrant Hola, un nom i el número 47.00" loading="lazy" /></figure>
+                  <figure class="guia-fig"><img src="assets/guies/esp32-sensors/21-act2-oled-muntatge.jpg" alt="Placa ESP32 amb la pantalla OLED connectada amb quatre cables (marró, vermell, taronja i groc) al connector BUS I2C; la pantalla mostra Hola, nom" loading="lazy" /></figure>
                 </li>
                 <li>A <em>Inicialitzar</em>, afegeix <strong>Visualització → OLED → <code>Iniciar I2C 0x3C</code></strong> i deixa marcada la casella <em>Mostra automàticament</em>.</li>
                 <li>A <em>Bucle</em>, afegeix com a primer bloc <code>Netejar</code>: esborra la pantalla abans d'escriure-hi res de nou.</li>
@@ -250,7 +248,7 @@
               <ol class="guia-llista">
                 <li><strong>Deixa la pantalla OLED connectada</strong> de l'activitat anterior, amb cables al connector <strong>BUS I2C</strong> (no clavada a la placa, perquè taparia el connector ANALOG). Connecta el sensor de llum a la fila <strong>io2 (A0)</strong> del connector <strong>ANALOG</strong>. Cada fila té tres pins, en aquest ordre: <code>G</code> (GND), <code>V</code> (5V) i <code>S</code> (senyal). Fes-ho amb la placa desconnectada de l'USB.</li>
                 <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled-llum.jpg" alt="Esquema: la pantalla OLED al BUS I2C i el sensor de llum TEMT6000 a la fila io2 (A0) del connector ANALOG, amb els cables G, V i S" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
-                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/24-act3-connexio.jpg" alt="Detall de la placa amb el cable de 4 fils de la pantalla OLED al BUS I2C i el cable de 3 fils del sensor de llum a la fila io2 del connector ANALOG" loading="lazy" /></figure>
+                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/24-act3-muntatge.jpg" alt="Placa ESP32 amb la pantalla OLED al BUS I2C amb un cable de 4 fils i el sensor de llum TEMT6000 a la fila io2 del connector ANALOG amb un cable de 3 fils" loading="lazy" /></figure>
                 <li>A <em>Inicialitzar</em>, deixa <code>Iniciar I2C 0x3C</code> (OLED, amb <em>Mostra automàticament</em>). Si vols comprovar que la placa veu la pantalla, afegeix <code>Escaneja dispositius I2C…</code>.</li>
                 <li>A <em>Bucle</em>, afegeix <code>Netejar</code> per esborrar la pantalla.</li>
                 <li>Afegeix un bloc <code>Text X 0 Y 0</code> amb <code>ON</code> i <code>medium</code>. Al lloc del text, posa <code>crear text amb</code> i, dins, el text <code>Llum:</code> i el bloc <code>Nivell de llum (TEMT6000)</code> amb pin <code>2 (A0)</code> i unitat <code>%</code>.</li>
@@ -311,7 +309,7 @@
                 <summary>Mostra la solució</summary>
                 <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/26-act4-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds, Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb quatre blocs Enviar i quatre blocs Text de la OLED que mostren pressió, altitud, temperatura (BMP280) i humitat (DHT-11, pin 18 D13), seguits d'Esperar 1000 mil·lisegons" loading="lazy" /></figure>
                 <p>A la consola surt, per exemple: <code>Pressio atm. (mbar):1004.44</code>, <code>Altitud (m):73.62</code>, <code>Temperatura (C):24.68</code> i <code>Humitat (%):46.00</code>. Hem escrit les etiquetes sense accents perquè ni la consola ni la pantalla OLED mostren bé les lletres accentuades ni el símbol <code>º</code>.</p>
-                <!-- TODO: afegir foto de la OLED amb les quatre línies -->
+                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/28-act4-muntatge.jpg" alt="Muntatge amb la pantalla OLED, el BMP280 i el DHT11 connectats a la placa; la pantalla mostra pressió, altitud, temperatura i humitat. El sensor de llum de l'activitat anterior continua connectat" loading="lazy" /></figure>
               </details>
             </div>
             <div class="guia-prova">
@@ -366,7 +364,7 @@
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
                 <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/27-act5-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds, Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb cinc blocs Establir (temp, hum, altitud, llum i pressio) amb la seva lectura de sensor, cinc blocs Enviar, Netejar, cinc blocs Text que fan servir les variables i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
-                <!-- TODO: afegir foto de la OLED amb les cinc línies -->
+                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/29-act5-muntatge.jpg" alt="Estació completa: la placa ESP32 amb la pantalla OLED, el sensor de llum TEMT6000, el BMP280 i el DHT11 connectats; la pantalla mostra llum, pressió, altitud, temperatura i humitat" loading="lazy" /></figure>
               </details>
             </div>
             <div class="guia-prova">
@@ -380,9 +378,10 @@
                   <tr><td>2</td><td>Humitat (%)</td><td><code>hum</code></td></tr>
                   <tr><td>3</td><td>Llum (%)</td><td><code>llum</code></td></tr>
                   <tr><td>4</td><td>Pressió (mbar)</td><td><code>pressio</code></td></tr>
+                  <tr><td>5</td><td>Altitud (m)</td><td><code>altitud</code></td></tr>
                 </tbody>
               </table>
-              <p>L'altitud no s'envia: es calcula a partir de la pressió i només serveix per a la pantalla. Posar les mesures en variables ara fa més fàcil el pas següent.</p>
+              <p>El camp 6 és el vent: amb aquest kit no tenim anemòmetre i es deixa buit. L'altitud es calcula a partir de la pressió, però també s'envia. Posar les mesures en variables ara fa més fàcil el pas següent.</p>
               <p class="guia-repte-sub">Ara tu</p>
               <ul class="guia-llista">
                 <li><strong>Canvia una variable:</strong> a l'estació el sensor de llum ha d'anar a <code>io35 (A2)</code> (els pins A0 i A1 no funcionen bé amb el Wi-Fi). Connecta'l a la fila io35 i canvia el pin <strong>només</strong> al bloc <code>Establir llum</code>. Quants blocs més has hagut de tocar? Comprova que la consola i la pantalla segueixen mostrant la llum.</li>

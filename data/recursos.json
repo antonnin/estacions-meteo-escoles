@@ -110,6 +110,14 @@
             "docent"
           ],
           "status": "soon"
+        },
+        {
+          "title": "3. Connecta l'estació a ThingSpeak",
+          "description": "Crea el dispositiu MQTT i obté les credencials per enviar les dades.",
+          "audience": [
+            "docent"
+          ],
+          "status": "soon"
         }
       ],
       "fase": 2
