@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light" />
     <meta
       name="description"
-      content="Activitats per provar un a un els sensors de l'estació meteorològica amb ESP32 STEAMakers i STEAMakersBlocks: monitor sèrie, pantalla OLED, llum, temperatura, humitat i pressió"
+      content="Activitats per provar un a un els sensors de l'estació meteorològica amb ESP32 STEAMakers i STEAMakersBlocks: monitor sèrie, pantalla OLED, llum, temperatura, pressió i altitud"
     />
     <title>ESP32 STEAMakers: aprèn els sensors | Estacions Meteorològiques en Xarxa</title>
 
@@ -47,7 +47,7 @@
         <div class="guia-resum">
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="res-badge res-badge--docent">Docent</span>
-          <span>Necessites: placa ESP32 STEAMakers, cable USB de dades, sensor de llum, sensor de temperatura i, si el centre té el kit avançat, DHT11 i sensor de pressió baromètrica. La pantalla OLED és opcional. Un ordinador amb el Connector 6 instal·lat i un compte a STEAMakersBlocks.</span>
+          <span>Necessites: placa ESP32 STEAMakers, cable USB de dades, pantalla OLED, sensor de llum (TEMT6000) i sensor de pressió baromètrica BMP280 (temperatura, pressió i altitud) i sensor DHT11 (humitat i temperatura). Un ordinador amb el Connector 6 instal·lat i un compte a STEAMakersBlocks.</span>
         </div>
         <p class="guia-concepte"><strong>Navegador:</strong> fes servir sempre <strong>Google Chrome</strong> per treballar amb STEAMakersBlocks. Amb altres navegadors l'editor no s'enllaça amb la placa i no es pot pujar el programa. Si la placa no es connecta, el primer que cal comprovar és quin navegador s'està fent servir.</p>
 
@@ -166,7 +166,7 @@
               <p>La placa executa els blocs de dalt a baix i repeteix el bucle sense parar. Si posessis <code>Establir nombre = 0</code> dins del bucle, el comptador es reiniciaria a cada volta i sempre veuries el mateix número.</p>
             <details class="guia-solucio">
               <summary>Mostra la solució</summary>
-              <figure class="guia-fig"><img src="assets/guies/esp32-sensors/16-repte1-solucio.png" alt="Solució: Inicialitzar amb Iniciar Bauds 115200 i Establir nombre a 0; Bucle amb Enviar el text amb el nom sense salt de línia, Enviar nombre amb salt de línia, Establir nombre igual a nombre més 1 i Esperar 1000 mil·lisegons; la consola mostra el text i el número que va pujant" loading="lazy" /></figure>
+              <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/16-repte1-solucio.png" alt="Solució: Inicialitzar amb Iniciar Bauds 115200 i Establir nombre a 0; Bucle amb Enviar el text amb el nom sense salt de línia, Enviar nombre amb salt de línia, Establir nombre igual a nombre més 1 i Esperar 1000 mil·lisegons; la consola mostra el text i el número que va pujant" loading="lazy" /></figure>
               <p>La consola mostra el text seguit del número: <code>0.00</code>, <code>1.00</code>, <code>2.00</code>… El número surt amb decimals perquè la variable es tracta com un nombre decimal.</p>
             </details>
             </div>
@@ -192,7 +192,7 @@
               <p class="guia-repte-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>Connecta la pantalla OLED al connector <strong>I²C</strong> de la placa (<code>GND</code>, <code>VCC</code>, <code>SDA</code>, <code>SCL</code>) amb la placa desconnectada de l'USB. Fes servir el connector marcat <strong>BUS I2C</strong> (al costat del mòdul ESP32) i uneix-la amb <strong>4 cables</strong> (no la deixis clavada a la placa: taparia el connector ANALOG que necessitaràs a l'activitat 3) i respecta l'ordre dels pins, que és el mateix a la placa i a la pantalla: <code>GND</code>, <code>V</code> (5V), <code>SDA</code> i <code>SCL</code>. Els colors dels cables poden ser diferents dels de l'esquema: el que importa és l'ordre.
-                  <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled.svg" alt="Esquema: la pantalla OLED connectada amb quatre cables (GND, VCC, SDA i SCL) a una fila del connector BUS I2C de la placa, a les columnes GND, 5V, SDA i SCL" loading="lazy" /></figure>
+                  <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled.jpg" alt="Esquema: la pantalla OLED connectada amb quatre cables (GND, VCC, SDA i SCL) a una fila del connector BUS I2C de la placa, a les columnes GND, 5V, SDA i SCL" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
                   <!-- TODO: substituir les fotos 21 i 22 per fotos amb la OLED connectada amb cables al BUS I2C (sense tapar els pins ANALOG) -->
                   <figure class="guia-fig"><img src="assets/guies/esp32-sensors/22-act2-oled-connexio.jpg" alt="Detall del connector BUS I2C de la placa amb els quatre pins de la pantalla OLED (GND, VCC, SDA, SCL) apunt per connectar-se" loading="lazy" /></figure>
                   <figure class="guia-fig"><img src="assets/guies/esp32-sensors/21-act2-oled-resultat.jpg" alt="Pantalla OLED connectada a la placa ESP32 mostrant Hola, un nom i el número 47.00" loading="lazy" /></figure>
@@ -229,7 +229,7 @@
               </ul>
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
-                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/17-act2-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds 115200, Establir nombre a 0, Escaneja dispositius I2C i Iniciar I2C 0x3C amb Mostra automàticament; Bucle amb Netejar, tres blocs Text amb X 0 i Y 0, 20 i 40, Enviar el text i nombre a la consola, Establir nombre igual a nombre més 1 i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
+                <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/17-act2-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds 115200, Establir nombre a 0, Escaneja dispositius I2C i Iniciar I2C 0x3C amb Mostra automàticament; Bucle amb Netejar, tres blocs Text amb X 0 i Y 0, 20 i 40, Enviar el text i nombre a la consola, Establir nombre igual a nombre més 1 i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
                 <p>A la pantalla surten tres línies: <em>Hola</em>, el teu nom i el comptador. A la consola continues veient el mateix, però amb un historial. El bloc <code>Escaneja dispositius I2C…</code> és opcional: serveix per comprovar que la placa «veu» la pantalla (l'adreça <code>0x3C</code> apareix a la consola).</p>
                 <figure class="guia-fig"><img src="assets/guies/esp32-sensors/20-escaneig-i2c.png" alt="Consola amb les línies I2C device: 0x3C i I2C devices found: 1 marcades en vermell" loading="lazy" /></figure>
                 <p>Per cada dispositiu trobat, el bloc escriu la seva <strong>adreça</strong> (<code>I2C device: 0x3C</code>) i al final quants n'ha trobat (<code>I2C devices found: 1</code>). Si treus el bloc, la consola no mostra res d'això: <code>Iniciar I2C</code> només intenta parlar amb la pantalla, i si no hi és, simplement no es veu res. Quan connectis més sensors I²C (activitat 5), l'escaneig els mostrarà tots.</p>
@@ -249,7 +249,7 @@
               <p class="guia-repte-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li><strong>Deixa la pantalla OLED connectada</strong> de l'activitat anterior, amb cables al connector <strong>BUS I2C</strong> (no clavada a la placa, perquè taparia el connector ANALOG). Connecta el sensor de llum a la fila <strong>io2 (A0)</strong> del connector <strong>ANALOG</strong>. Cada fila té tres pins, en aquest ordre: <code>G</code> (GND), <code>V</code> (5V) i <code>S</code> (senyal). Fes-ho amb la placa desconnectada de l'USB.</li>
-                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled-llum.svg" alt="Esquema: la pantalla OLED al BUS I2C i el sensor de llum TEMT6000 a la fila io2 (A0) del connector ANALOG, amb els cables G, V i S" loading="lazy" /></figure>
+                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-oled-llum.jpg" alt="Esquema: la pantalla OLED al BUS I2C i el sensor de llum TEMT6000 a la fila io2 (A0) del connector ANALOG, amb els cables G, V i S" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
                 <figure class="guia-fig"><img src="assets/guies/esp32-sensors/24-act3-connexio.jpg" alt="Detall de la placa amb el cable de 4 fils de la pantalla OLED al BUS I2C i el cable de 3 fils del sensor de llum a la fila io2 del connector ANALOG" loading="lazy" /></figure>
                 <li>A <em>Inicialitzar</em>, deixa <code>Iniciar I2C 0x3C</code> (OLED, amb <em>Mostra automàticament</em>). Si vols comprovar que la placa veu la pantalla, afegeix <code>Escaneja dispositius I2C…</code>.</li>
                 <li>A <em>Bucle</em>, afegeix <code>Netejar</code> per esborrar la pantalla.</li>
@@ -266,7 +266,7 @@
               <p>Primer <code>Netejar</code> i després els textos, perquè el valor anterior no es barregi amb el nou. Els textos van a Y 0 i Y 40 perquè amb <code>medium</code> cada línia ocupa uns 16 píxels, i així queda una línia lliure al mig. El llindar <code>50</code> és orientatiu: ajusta'l a la llum de la teva aula.</p>
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
-                <figure class="guia-fig"><img src="assets/guies/esp32-sensors/23-act3-programa.png" alt="Solució: Inicialitzar amb Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb Netejar, Text X 0 Y 0 amb crear text amb Llum: i Nivell de llum TEMT6000 pin 2 A0 en percentatge, bloc si amb Nivell de llum major que Text a nombre 50, fer Text Bon dia a Y 40, si no Text Bona nit a Y 40, i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
+                <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/23-act3-programa.png" alt="Solució: Inicialitzar amb Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb Netejar, Text X 0 Y 0 amb crear text amb Llum: i Nivell de llum TEMT6000 pin 2 A0 en percentatge, bloc si amb Nivell de llum major que Text a nombre 50, fer Text Bon dia a Y 40, si no Text Bona nit a Y 40, i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
                 <figure class="guia-fig"><img src="assets/guies/esp32-sensors/25-act3-resultat.jpg" alt="Pantalla OLED mostrant Llum: 27.00 i Bona nit!, amb el sensor de llum TEMT6000 al costat" loading="lazy" /></figure>
                 <p class="guia-concepte"><strong>Compte amb l'ample!</strong> Amb mida <code>medium</code> només hi caben uns 10 caràcters per línia. <code>Llum: 27.00</code> en té 11, i per això l'últim zero salta a la línia següent. Si et passa, escurça el text (per exemple <code>Llum</code> sense dos punts) o canvia la mida a <code>small</code>.</p>
               </details>
@@ -283,53 +283,114 @@
           </li>
 
           <li>
-            <h3>Activitat 4 · Quanta calor fa? (temperatura i humitat)</h3>
-            <p><strong>Objectiu:</strong> mesurar temperatura i humitat. Segons el kit del centre tindràs un o altre sensor; fes servir el que tinguis.</p>
-            <details>
-              <summary><strong>Kit avançat:</strong> sensor DHT11 (temperatura i humitat)</summary>
+            <h3>Activitat 4 · Temperatura, humitat i pressió (BMP280 i DHT11)</h3>
+            <p><strong>Objectiu:</strong> mesurar la pressió i l'altitud amb el sensor I²C BMP280, la humitat (i una segona temperatura) amb el DHT11, i mostrar-ho tot a la pantalla OLED.</p>
+            <p class="guia-concepte"><strong>Concepte clau:</strong> el bus I²C permet connectar diversos dispositius amb els mateixos quatre fils; cada un té una adreça diferent (la pantalla OLED és la <code>0x3C</code>). Per això la OLED i el BMP280 poden compartir el connector <strong>BUS I2C</strong>.</p>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «Temperatura, humitat i pressió a la pantalla»</p>
+              <p><strong>Enunciat:</strong> mostra a la pantalla OLED la temperatura (°C), la humitat (%), la pressió (mb) i l'altitud (m) del lloc on ets, cada una amb el seu nom, i escriu-les també a la consola.</p>
+              <p class="guia-repte-sub">Teoria: què mesura cada sensor?</p>
+              <p>El BMP280 és un sensor barométric: mesura la <strong>pressió</strong> de l'aire (en mil·libars, mb, que equival a hectopascals, hPa) i la <strong>temperatura</strong>. L'<strong>altitud</strong> no es mesura directament: es calcula a partir de la pressió, perquè com més amunt som, menys pressió hi ha. A nivell del mar la pressió normal és d'uns 1013 mb.</p>
+              <p>El BMP280 <strong>no mesura la humitat</strong>: no té cap element per fer-ho (el seu «germà gran», el BME280, sí). Per això afegim el <strong>DHT11</strong>, un sensor <em>digital</em> que mesura humitat i temperatura i que va connectat a un pin digital (aquí, <code>io18 (D13)</code>). Els pins analògics (io34 i io35) són només d'entrada i no hi serveixen.</p>
+              <p class="guia-repte-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>Connecta el DHT11 al pin <strong>25 (D3)</strong> amb un cable GVS (terra, voltatge, senyal).</li>
-                <li>Fes servir el bloc <strong>DHT-11</strong> amb <em>Temperatura °C</em> o <em>Humitat %</em> i el pin 25 (D3).</li>
-                <li>Mostra les dues dades a la consola, cada una amb la seva etiqueta i unitat.</li>
+                <li>Deixa la pantalla OLED connectada amb cables al <strong>BUS I2C</strong>. Connecta el BMP280 amb un altre cable de 4 fils a <strong>una altra fila</strong> del mateix connector, respectant l'ordre dels pins (<code>GND</code>, <code>V</code>, <code>SDA</code> i <code>SCL</code>). Connecta el DHT11 amb un cable de 3 fils al pin <strong>io18 (D13)</strong> de la fila digital (<code>S</code>, <code>V</code> i <code>G</code>). Fes-ho amb la placa desconnectada de l'USB.</li>
               </ol>
-              <figure class="guia-fig"><div style="border:2px dashed #94a3b8;border-radius:12px;padding:1.2rem;text-align:center;color:#64748b">Captura pendent: blocs del DHT-11 i programa amb temperatura i humitat</div></figure>
-            </details>
-            <details>
-              <summary><strong>Kit bàsic:</strong> sensor de temperatura LM35 (només temperatura)</summary>
-              <ol class="guia-llista">
-                <li>Connecta el sensor a un connector analògic lliure amb un cable GVS i apunta quin pin has fet servir.</li>
-                <li>Llegeix el sensor amb el bloc corresponent de la categoria de sensors i mostra la temperatura a la consola.</li>
+              <figure class="guia-fig"><img src="assets/guies/esp32-sensors/esquema-connexio-bmp280-dht11.jpg" alt="Esquema: la pantalla OLED a la primera fila del BUS I2C, el sensor BMP280 a la quarta fila i el sensor DHT11 al pin io18 (D13) de la fila digital" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
+              <ol class="guia-llista" start="2">
+                <li>A <em>Inicialitzar</em>, deixa <code>Iniciar Bauds 115200</code> i <code>Iniciar I2C 0x3C</code> (OLED), i afegeix <code>Escaneja dispositius I2C…</code>. Obre la consola: ara hi hauràs de veure <strong>dos</strong> dispositius (<code>I2C devices found: 2</code>), la pantalla (<code>0x3C</code>) i el sensor.</li>
+                <li>A <em>Bucle</em>, afegeix <code>Netejar</code>.</li>
+                <li>Afegeix quatre blocs <code>Text</code> amb mida <code>small</code>, a <code>Y 0</code>, <code>Y 20</code>, <code>Y 30</code> i <code>Y 40</code>. A cada un, fes servir <code>crear text amb</code> amb un text i el bloc de lectura: «Pressió: » i «Altitud: » amb el bloc <strong>Baromètric BMP280</strong> (<em>Pressió (mbar)</em> i <em>Altitud (m)</em>), «Temperatura: » amb <em>Temperatura °C</em> del BMP280, i «Humitat: » amb el bloc <strong>DHT-11</strong> (<em>Humitat %</em>, pin <code>18 (D13)</code>).</li>
+                <li>Afegeix un bloc <code>Enviar</code> amb la mateixa informació perquè també es vegi a la consola.</li>
+                <li>Acaba amb <code>Esperar 1000 mil·lisegons</code>.</li>
               </ol>
-              <figure class="guia-fig"><div style="border:2px dashed #94a3b8;border-radius:12px;padding:1.2rem;text-align:center;color:#64748b">Captura pendent: bloc del sensor LM35 i programa</div></figure>
-              <p><em>Amb el kit bàsic no hi ha sensor d'humitat: el camp 2 de ThingSpeak es deixarà buit.</em></p>
-            </details>
-            <p class="guia-concepte"><strong>Concepte clau:</strong> cap sensor és perfecte. El DHT11 té un error de ±2 °C a la temperatura i de ±5 % a la humitat.</p>
-            <div class="guia-repte"><p class="guia-repte-titol">Repte</p><p>bufa sobre el sensor o escalfa'l amb la mà. Què passa amb la humitat? I amb la temperatura? Com ho expliques?</p></div>
+              <p class="guia-concepte"><strong>Si surt <code>nan</code>:</strong> comprova que al bloc <code>Baromètric</code> el sensor triat és <strong>BMP280</strong> i no BME280. El BME280 és un altre xip (amb humitat) i la llibreria no reconeix el BMP280, de manera que dona <code>nan</code> (<em>not a number</em>) a totes les lectures. L'escaneig I²C et confirma que el sensor hi és (<code>0x76</code> o <code>0x77</code>), encara que la lectura falli. Si veus <code>Humitat 0.00</code>, també és que el bloc està en mode BME280.</p>
+              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <p>Primer es neteja la pantalla i després s'hi escriu cada línia, de dalt a baix. Les quatre línies a Y 0, 20, 30 i 40 caben bé amb <code>small</code>, que fa uns 8 píxels d'alt, de manera que 10 píxels entre línies ja és suficient; amb <code>medium</code> només n'hi cabrien tres. El DHT11 és un sensor lent: per això l'<code>Esperar</code> és d'1 segon com a mínim.</p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/26-act4-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds, Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb quatre blocs Enviar i quatre blocs Text de la OLED que mostren pressió, altitud, temperatura (BMP280) i humitat (DHT-11, pin 18 D13), seguits d'Esperar 1000 mil·lisegons" loading="lazy" /></figure>
+                <p>A la consola surt, per exemple: <code>Pressio atm. (mbar):1004.44</code>, <code>Altitud (m):73.62</code>, <code>Temperatura (C):24.68</code> i <code>Humitat (%):46.00</code>. Hem escrit les etiquetes sense accents perquè ni la consola ni la pantalla OLED mostren bé les lletres accentuades ni el símbol <code>º</code>.</p>
+                <!-- TODO: afegir foto de la OLED amb les quatre línies -->
+              </details>
+            </div>
+            <div class="guia-prova">
+              <p class="guia-prova-titol">Treballem amb les dades obtingudes</p>
+              <p class="guia-repte-sub">Com entendre les dades</p>
+              <ul class="guia-llista">
+                <li><strong>mbar o hPa?</strong> Són <strong>la mateixa unitat</strong>: 1 mil·libar (mbar) = 1 hectopascal (hPa) = 100 pascals. El bloc diu <em>mbar</em>, però als mapes del temps i als informes meteorològics trobaràs <em>hPa</em>.</li>
+                <li><strong>Pressió:</strong> al nivell del mar la pressió «normal» és d'uns <strong>1013</strong> mbar. Una pressió més alta (anticicló) sol anar amb bon temps; una de més baixa (borrasca), amb núvols i pluja. Com més amunt som, menys pressió hi ha: per això els valors canvien segons l'altitud del centre i també amb el temps que fa.</li>
+                <li><strong>Altitud:</strong> el sensor no la mesura, la <strong>calcula</strong> a partir de la pressió, suposant que al nivell del mar hi ha 1013,25 mbar. Per això és només aproximada: si canvia el temps, l'altitud calculada canvia encara que no t'hagis mogut del lloc.</li>
+                <li><strong>Temperatura i humitat:</strong> el BMP280 i el DHT11 mesuren la temperatura i no han de donar exactament el mateix valor (el DHT11 té un error de ±2 °C). L'humitat relativa indica quin percentatge de vapor d'aigua hi ha a l'aire respecte del màxim possible.</li>
+                <li><strong>Un sol valor no diu gaire:</strong> el que és interessant és com canvia al llarg del dia o dels dies.</li>
+              </ul>
+              <p class="guia-repte-sub">Ara tu</p>
+              <ul class="guia-llista">
+                <li>Mesura la pressió a la planta baixa i al pis de dalt. Canvia? Per què?</li>
+                <li>Escalfa el sensor amb la mà. Què passa amb la temperatura? I amb la pressió?</li>
+                <li>Bufa sobre el DHT11. Què passa amb la humitat? I amb la temperatura?</li>
+                <li>Tant el BMP280 com el DHT11 mesuren la temperatura. Compara-les amb un termòmetre: quina s'hi acosta més? (El DHT11 té un error de ±2 °C.)</li>
+                <li>La pressió de l'aire canvia amb el temps que fa. Apunta-la al matí i a la tarda durant uns dies: què observes?</li>
+              </ul>
+            </div>
           </li>
 
           <li>
-            <h3>Activitat 5 · La pressió de l'aire (kit avançat)</h3>
-            <p><strong>Objectiu:</strong> mesurar la pressió atmosfèrica amb un sensor I²C. Aquest sensor (BMP280) també dona la temperatura.</p>
-            <ol class="guia-llista">
-              <li>Connecta'l al connector <strong>I²C</strong> (terra, voltatge, SDA, SCL).</li>
-              <li>A <em>Inicialitzar</em>, afegeix el bloc <strong>Escaneja dispositius I²C</strong> i obre la consola: veuràs l'adreça de cada dispositiu connectat.</li>
-              <li>Fes servir el bloc <strong>Baromètric BMP280</strong> amb <em>Pressió (mbar)</em> i mostra el valor a la consola.</li>
-            </ol>
-            <figure class="guia-fig"><div style="border:2px dashed #94a3b8;border-radius:12px;padding:1.2rem;text-align:center;color:#64748b">Captura pendent: escaneig I²C a la consola i bloc Baromètric BMP280 pressió</div></figure>
-            <p class="guia-concepte"><strong>Concepte clau:</strong> el bus I²C permet connectar diversos dispositius amb dos fils; cada un té una adreça diferent (per exemple, la pantalla OLED és la <code>0x3C</code>).</p>
-            <div class="guia-repte"><p class="guia-repte-titol">Repte</p><p>la pressió es mesura en mil·libars (mbar), que equival a hectopascals (hPa). Mesura-la a la planta baixa i al pis de dalt. Canvia? Per què?</p></div>
-          </li>
-
-          <li>
-            <h3>Activitat 6 · El quadre de comandament</h3>
-            <p><strong>Objectiu:</strong> reunir totes les dades en un sol programa, tal com farà l'estació.</p>
-            <ol class="guia-llista">
-              <li>Crea una <em>variable</em> per a cada mesura (llum, temperatura, humitat, pressió).</li>
-              <li>A cada volta del bucle, desa cada lectura a la seva variable.</li>
-              <li>Mostra-les totes a la consola (i a la pantalla OLED, si la tens), amb el nom i la unitat.</li>
-            </ol>
-            <p class="guia-concepte"><strong>Concepte clau:</strong> l'estació enviarà cada mesura a un camp numerat de ThingSpeak, en aquest ordre: <strong>1</strong> temperatura, <strong>2</strong> humitat, <strong>3</strong> llum (%), <strong>4</strong> pressió. Posar-les en variables ara fa més fàcil el pas següent.</p>
-            <div class="guia-repte"><p class="guia-repte-titol">Repte avançat</p><p>si tens DHT11 i BMP280, tots dos mesuren la temperatura. Quina diferència hi ha entre els dos? Quin et sembla més fiable i per què?</p></div>
+            <h3>Activitat 5 · El quadre de comandament</h3>
+            <p><strong>Objectiu:</strong> reunir totes les dades en un sol programa, tal com farà l'estació: llegir cada sensor, guardar el valor en una variable i mostrar-lo a la pantalla i a la consola.</p>
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «El quadre de comandament»</p>
+              <p><strong>Enunciat:</strong> fes un únic programa que llegeixi la llum, la temperatura, la humitat, la pressió i l'altitud, i les mostri a la pantalla OLED i a la consola, cada una amb el seu nom.</p>
+              <p class="guia-repte-sub">Teoria: per què una variable per a cada mesura?</p>
+              <p>Cada volta del bucle llegim els sensors <strong>una sola vegada</strong> i desem el resultat en una variable. Després podem fer servir aquest valor tantes vegades com calgui (a la pantalla, a la consola, i més endavant per enviar-lo a ThingSpeak) sense tornar a llegir el sensor. Això evita que dues línies mostrin valors lleugerament diferents de la mateixa mesura.</p>
+              <p class="guia-concepte"><strong>Concepte clau: les variables.</strong> Fixa't que cada sensor només es llegeix en un lloc, al bloc <code>Establir llum = …</code> (o <code>temp</code>, <code>hum</code>…). A la consola i a la pantalla només hi fem servir el <em>nom</em> de la variable. Si algun dia canvies la definició (per exemple, el pin del sensor, o fer servir el DHT11 en comptes del BMP280 per a la temperatura), ho fas <strong>una sola vegada</strong> i <strong>s'actualitza automàticament a tots els llocs on la variable està referenciada</strong>: a la consola, a la pantalla i, més endavant, a ThingSpeak. Sense variables, hauries de repassar un a un tots els blocs.</p>
+              <p class="guia-repte-sub">Pas a pas</p>
+              <ol class="guia-llista">
+                <li>Deixa els sensors connectats com fins ara: la OLED i el BMP280 al BUS I2C, el DHT11 a <code>io18 (D13)</code> i el sensor de llum a <code>io2 (A0)</code>, com a l'activitat 3.</li>
+                <li>Crea cinc variables: <code>llum</code>, <code>temp</code>, <code>hum</code>, <code>pressio</code> i <code>altitud</code>.</li>
+                <li>A <em>Inicialitzar</em>, deixa <code>Iniciar Bauds 115200</code> i <code>Iniciar I2C 0x3C</code> (OLED).</li>
+                <li>A <em>Bucle</em>, desa cada lectura en la seva variable amb <code>Establir … =</code>:
+                  <ul>
+                    <li><code>llum</code> = <code>Nivell de llum (TEMT6000)</code> pin <code>2 (A0)</code> en <code>%</code></li>
+                    <li><code>temp</code> = <code>Baromètric BMP280</code> <em>Temperatura °C</em></li>
+                    <li><code>hum</code> = <code>DHT-11</code> <em>Humitat %</em> pin <code>18 (D13)</code></li>
+                    <li><code>pressio</code> = <code>Baromètric BMP280</code> <em>Pressió (mbar)</em></li>
+                    <li><code>altitud</code> = <code>Baromètric BMP280</code> <em>Altitud (m)</em></li>
+                  </ul>
+                </li>
+                <li>Afegeix <code>Netejar</code> i cinc blocs <code>Text</code> amb <code>small</code>, a <code>Y 0</code>, <code>10</code>, <code>30</code>, <code>40</code> i <code>50</code> (una línia cada 10 píxels), que mostrin cada variable amb el seu nom i la seva unitat. <strong>Salta de Y 10 a Y 30</strong> perquè el text de la pressió (<code>Pressio atm. (mbar):1004.44</code>) és massa llarg per a una línia de la pantalla (hi caben uns 21 caràcters amb <code>small</code>) i ocupa <strong>dues línies</strong>: Y 10 i Y 20. Si fessis servir una etiqueta més curta, com <code>Pressio:</code>, ocuparia una sola línia i podries posar els Y a 0, 10, 20, 30 i 40.</li>
+                <li>Afegeix un bloc <code>Enviar</code> per a cada variable, amb el seu nom, i acaba amb <code>Esperar 1000 mil·lisegons</code>.</li>
+              </ol>
+              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <p>Primer es llegeixen tots els sensors, després es neteja la pantalla i, finalment, es dibuixa. Així la pantalla mai no es queda a mig actualitzar i cada línia mostra la mesura de la mateixa volta. Escriu els textos sense accents ni símbols especials (<code>Pressio</code>, <code>Temperatura (C)</code>), perquè ni la consola ni la OLED els mostren bé.</p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-sensors/27-act5-programa.png" alt="Solució: Inicialitzar amb Iniciar Bauds, Iniciar I2C 0x3C i Escaneja dispositius I2C; Bucle amb cinc blocs Establir (temp, hum, altitud, llum i pressio) amb la seva lectura de sensor, cinc blocs Enviar, Netejar, cinc blocs Text que fan servir les variables i Esperar 1000 mil·lisegons" loading="lazy" /></figure>
+                <!-- TODO: afegir foto de la OLED amb les cinc línies -->
+              </details>
+            </div>
+            <div class="guia-prova">
+              <p class="guia-prova-titol">Treballem amb les dades obtingudes</p>
+              <p class="guia-repte-sub">Cap a l'estació</p>
+              <p>L'estació enviarà cada mesura a un camp numerat d'un canal de ThingSpeak. Aquest és l'ordre que farem servir amb la nostra web:</p>
+              <table class="guia-taula">
+                <thead><tr><th>Camp</th><th>Mesura</th><th>Variable</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Temperatura (°C)</td><td><code>temp</code></td></tr>
+                  <tr><td>2</td><td>Humitat (%)</td><td><code>hum</code></td></tr>
+                  <tr><td>3</td><td>Llum (%)</td><td><code>llum</code></td></tr>
+                  <tr><td>4</td><td>Pressió (mbar)</td><td><code>pressio</code></td></tr>
+                </tbody>
+              </table>
+              <p>L'altitud no s'envia: es calcula a partir de la pressió i només serveix per a la pantalla. Posar les mesures en variables ara fa més fàcil el pas següent.</p>
+              <p class="guia-repte-sub">Ara tu</p>
+              <ul class="guia-llista">
+                <li><strong>Canvia una variable:</strong> a l'estació el sensor de llum ha d'anar a <code>io35 (A2)</code> (els pins A0 i A1 no funcionen bé amb el Wi-Fi). Connecta'l a la fila io35 i canvia el pin <strong>només</strong> al bloc <code>Establir llum</code>. Quants blocs més has hagut de tocar? Comprova que la consola i la pantalla segueixen mostrant la llum.</li>
+                <li>Tapa el sensor de llum amb la mà: quina variable canvia? Escalfa el sensor de temperatura: canvien alhora la temperatura i la humitat?</li>
+                <li>El BMP280 i el DHT11 mesuren la temperatura. Quina has triat per al camp 1 i per què?</li>
+                <li>Fes que la pantalla mostri, cada dos segons, un grup diferent de dades (llum i temperatura, després humitat i pressió). Com ho resoldries perquè càpiguen a la pantalla?</li>
+              </ul>
+            </div>
           </li>
         </ol>
       </div>

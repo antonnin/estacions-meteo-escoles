@@ -2161,3 +2161,10 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .guia-conceptes { border-left: 5px solid #F59E0B; background: rgba(245, 158, 11, 0.12); }
 .guia-prova { border-left: 5px solid #10B981; background: rgba(16, 185, 129, 0.10); }
 .guia-conceptes ul { margin: 0.25rem 0 0.2rem 1.2rem; padding: 0; line-height: 1.6; }
+
+/* Captures de programes ampliables (clic per veure-les a mida real) */
+.guia-fig--gran img { cursor: zoom-in; }
+.guia-fig--gran::after { content: 'Clica la imatge per ampliar-la'; display: block; margin-top: .35rem; font-size: .85rem; color: var(--gray-600, #475569); }
+.guia-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, .88); overflow: auto; padding: 3rem 1rem 2rem; text-align: center; }
+.guia-zoom img { max-width: none; width: auto; height: auto; background: #fff; border-radius: 6px; cursor: zoom-out; }
+.guia-zoom-tanca { position: fixed; top: .75rem; right: 1rem; z-index: 10000; padding: .5rem 1rem; border: 0; border-radius: 999px; background: #fff; color: #0f172a; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4); }

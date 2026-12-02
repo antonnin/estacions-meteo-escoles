@@ -72,3 +72,36 @@
     }
 
 })();
+
+// Ampliació de captures de programes: clic a una imatge .guia-fig--gran per veure-la a mida real.
+(function () {
+    'use strict';
+    document.addEventListener('click', function (e) {
+        var img = e.target.closest && e.target.closest('.guia-fig--gran img');
+        if (!img) return;
+        var fons = document.createElement('div');
+        fons.className = 'guia-zoom';
+        fons.setAttribute('role', 'dialog');
+        fons.setAttribute('aria-label', 'Imatge ampliada');
+        var gran = document.createElement('img');
+        gran.src = img.currentSrc || img.src;
+        gran.alt = img.alt;
+        var tanca = document.createElement('button');
+        tanca.type = 'button';
+        tanca.className = 'guia-zoom-tanca';
+        tanca.textContent = 'Tanca ✕';
+        function tancar() {
+            fons.remove();
+            document.removeEventListener('keydown', onKey);
+            document.body.style.overflow = '';
+        }
+        function onKey(ev) { if (ev.key === 'Escape') tancar(); }
+        fons.addEventListener('click', function (ev) { if (ev.target !== gran) tancar(); });
+        tanca.addEventListener('click', tancar);
+        document.addEventListener('keydown', onKey);
+        fons.appendChild(tanca);
+        fons.appendChild(gran);
+        document.body.appendChild(fons);
+        document.body.style.overflow = 'hidden';
+    });
+})();
