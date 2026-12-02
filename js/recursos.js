@@ -15,17 +15,16 @@ const AUDIENCE = { docent: 'Docent', alumnat: 'Alumnat' };
 let DATA = null;
 let selectedBoard = 'all';
 
-function cardHtml(r) {
+function rowHtml(r) {
     const soon = r.status === 'soon' || !r.url;
     const external = /^https?:/.test(r.url || '');
     const badges = (r.audience || []).map(a => `<span class="res-badge res-badge--${esc(a)}">${esc(AUDIENCE[a] || a)}</span>`).join('');
-    const inner = `<div class="res-badges">${badges}</div>
-        <h4>${esc(r.title)}</h4>
-        <p>${esc(r.description)}</p>
-        <span class="res-action">${soon ? 'Aviat' : (external ? 'Obre l\'enllaç ↗' : 'Obre →')}</span>`;
+    const inner = `<span class="res-row-top"><strong>${esc(r.title)}</strong>${badges}</span>
+        <span class="res-row-desc">${esc(r.description)}</span>
+        <span class="res-action">${soon ? 'Aviat' : (external ? 'Obre ↗' : 'Obre →')}</span>`;
     return soon
-        ? `<div class="res-card res-card--soon" aria-disabled="true">${inner}</div>`
-        : `<a class="res-card" href="${esc(r.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;
+        ? `<div class="res-row res-row--soon" aria-disabled="true">${inner}</div>`
+        : `<a class="res-row" href="${esc(r.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;
 }
 
 function docsHtml(docs) {
@@ -36,16 +35,25 @@ function docsHtml(docs) {
 
 function render() {
     const box = document.getElementById('recursosFases');
-    const boardsById = Object.fromEntries(DATA.boards.map(b => [b.id, b]));
-    const html = DATA.guides
-        .filter(g => selectedBoard === 'all' || !g.board || g.board === selectedBoard)
-        .map(g => `<section class="res-phase" aria-labelledby="guia-${esc(g.id)}-titol">
-            <h3 id="guia-${esc(g.id)}-titol"><span class="res-num">${esc(g.num)}</span>${esc(g.title)}</h3>
-            <p class="res-phase-desc">${esc(g.description)}</p>
-            <div class="res-grid">${g.parts.map(cardHtml).join('')}</div>
-            ${docsHtml(g.docs)}
-        </section>`).join('');
-    box.innerHTML = html || '<p>No hi ha guies per a aquesta placa.</p>';
+    const fases = DATA.fases || [];
+    const html = fases.map(f => {
+        const guies = DATA.guides.filter(g => g.fase === f.id && (selectedBoard === 'all' || !g.board || g.board === selectedBoard));
+        if (!guies.length) return '';
+        const blocs = guies.map(g => {
+            const mostraTitol = guies.length > 1 || g.title !== f.title;
+            return `<div class="res-guide">
+                ${mostraTitol ? `<h4 class="res-guide-title">${esc(g.title)}</h4>` : ''}
+                ${g.parts.map(rowHtml).join('')}
+                ${docsHtml(g.docs)}
+            </div>`;
+        }).join('');
+        const ampla = guies.length > 1 && guies.some(g => g.board);
+        return `<section class="res-col${ampla ? ' res-col--wide' : ''}" aria-labelledby="fase-${f.id}-titol">
+            <h3 id="fase-${f.id}-titol"><span class="res-num">${f.id}</span>${esc(f.title)}</h3>
+            <div class="res-col-guides">${blocs}</div>
+        </section>`;
+    }).join('');
+    box.innerHTML = html ? `<div class="res-board">${html}</div>` : '<p>No hi ha guies per a aquesta placa.</p>';
 }
 
 function renderFilter() {

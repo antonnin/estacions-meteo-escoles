@@ -43,13 +43,13 @@
     <main class="dashboard">
       <div class="container" style="max-width: 900px">
         <p class="guia-migas">
-          <a href="recursos.html">← Recursos didàctics</a>
+          <a href="recursos.html">← Guies pas a pas</a>
         </p>
         <div class="section-title section-title--left">
           <h2>micro:bit + IoT:bit: aprèn els sensors</h2>
           <p>
-            Abans de programar l'estació, comprova cada sensor per separat amb la
-            pantalla OLED.
+            Abans de programar l'estació, comprova cada sensor per separat amb
+            la pantalla OLED.
           </p>
           <p class="guia-docent-nota">
             Cada activitat és un repte: l'alumnat l'intenta primer i, quan ho
@@ -67,6 +67,14 @@
             sensor de llum, anemòmetre i un ordinador amb MakeCode</span
           >
         </div>
+        <p class="guia-concepte">
+          <strong>Navegador:</strong> fes servir sempre
+          <strong>Google Chrome</strong>. Per transferir el programa, el
+          navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i
+          això només ho permeten Chrome i els navegadors basats en Chromium. Amb
+          Firefox o Safari, MakeCode no troba la placa i el botó Transfereix no
+          la connecta.
+        </p>
 
         <ol class="guia-passos">
           <li>
@@ -144,14 +152,14 @@
           <li id="transfereix-programa">
             <h3>Transfereix el programa a la micro:bit</h3>
             <p>
-              Si no saps com es transfereix el programa a la placa o no te'n recordes,
-              obre el desplegable.
+              Si no saps com es transfereix el programa a la placa o no te'n
+              recordes, obre el desplegable.
             </p>
             <details class="guia-solucio" id="transfereix-programa-detall">
               <summary>Mostra com es transfereix el programa</summary>
               <p>
                 Connecta la micro:bit a l'ordinador amb el cable USB, fes servir
-                Chrome o Edge i prem <strong>Transfereix</strong> a MakeCode. La
+                Google Chrome i prem <strong>Transfereix</strong> a MakeCode. La
                 primera vegada, MakeCode t'ajuda a aparellar la placa amb el
                 navegador:
               </p>
@@ -208,7 +216,8 @@
               <ol class="guia-llista" start="5">
                 <li>
                   Quan surti «Connectat a micro:bit», prem
-                  <strong>Transfereix</strong>: el programa es transfereix a la placa.
+                  <strong>Transfereix</strong>: el programa es transfereix a la
+                  placa.
                 </li>
               </ol>
               <figure class="guia-fig">
@@ -307,21 +316,38 @@
                   />
                 </div>
               </div>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/microbit-sensors/04-dau.png"
+                    alt="Blocs en cas de sacsejar: mostra un número aleatori entre 1 i 6, pausa de 100 ms i mostra una icona"
+                    loading="lazy"
+                  />
+                </figure>
+              </details>
             </div>
-            <details class="guia-solucio">
-              <summary>Mostra la solució</summary>
-              <figure class="guia-fig">
-                <img
-                  src="assets/guies/microbit-sensors/04-dau.png"
-                  alt="Blocs en cas de sacsejar: mostra un número aleatori entre 1 i 6, pausa de 100 ms i mostra una icona"
-                  loading="lazy"
-                />
-              </figure>
-            </details>
-            <p class="guia-concepte">
-              <strong>Concepte clau:</strong> la placa rep un estímul (el
-              moviment) i executa una resposta (llums).
-            </p>
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul>
+                <li>
+                  <strong>Entrada i sortida:</strong> la placa rep un estímul
+                  (el moviment) i executa una resposta (llums).
+                </li>
+                <li>
+                  <strong>Esdeveniment:</strong> una acció, com sacsejar la
+                  micro:bit, que fa que s'executi el programa.
+                </li>
+                <li>
+                  <strong>Nombre a l'atzar:</strong> un valor que la placa tria
+                  cada vegada diferent, dins d'un interval.
+                </li>
+                <li>
+                  <strong>Pausa:</strong> esperar uns mil·lisegons abans de fer
+                  el pas següent.
+                </li>
+              </ul>
+            </div>
           </li>
           <li>
             <h3>Activitat 1 · La meva primera pantalla (OLED)</h3>
@@ -355,58 +381,87 @@
                   A.
                 </li>
               </ul>
-            <p class="guia-repte-sub">Blocs que et poden ajudar</p>
-              <p>Cada bloc surt a la categoria que s'indica. El bloc <em>en prémer el botó A</em> és per a l'extra.</p>
+              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p>
+                Cada bloc surt a la categoria que s'indica. El bloc
+                <em>en prémer el botó A</em> és per a l'extra.
+              </p>
               <div class="guia-blocs">
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/30-categoria-oled.png" alt="Categoria OLED de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/30-categoria-oled.png"
+                    alt="Categoria OLED de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/33-bloc-show-string.png" alt="Bloc «show string»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png" alt="Bloc «initialize OLED with width 128 height 64»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/32-bloc-clear-oled.png" alt="Bloc «clear OLED display»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/33-bloc-show-string.png"
+                      alt="Bloc «show string»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png"
+                      alt="Bloc «initialize OLED with width 128 height 64»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/32-bloc-clear-oled.png"
+                      alt="Bloc «clear OLED display»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
                 <div class="guia-bloc">
-                  <img src="assets/guies/microbit-sensors/19-categoria-basic.png" alt="Categoria Bàsic de MakeCode" loading="lazy" />
-                  <img src="assets/guies/microbit-sensors/18-bloc-pausa.png" alt="Bloc «fes una pausa (ms)»" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/19-categoria-basic.png"
+                    alt="Categoria Bàsic de MakeCode"
+                    loading="lazy"
+                  />
+                  <img
+                    src="assets/guies/microbit-sensors/18-bloc-pausa.png"
+                    alt="Bloc «fes una pausa (ms)»"
+                    loading="lazy"
+                  />
                 </div>
                 <div class="guia-bloc">
-                  <img src="assets/guies/microbit-sensors/20-categoria-entrada.png" alt="Categoria Entrada de MakeCode" loading="lazy" />
-                  <img src="assets/guies/microbit-sensors/34-bloc-boto-a.png" alt="Bloc «en prémer el botó A»" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/20-categoria-entrada.png"
+                    alt="Categoria Entrada de MakeCode"
+                    loading="lazy"
+                  />
+                  <img
+                    src="assets/guies/microbit-sensors/34-bloc-boto-a.png"
+                    alt="Bloc «en prémer el botó A»"
+                    loading="lazy"
+                  />
                 </div>
               </div>
+              <p class="guia-pista">
+                <strong>Pista:</strong> la pantalla s'inicialitza a
+                <em>en iniciar</em> i es neteja a <em>per sempre</em>.
+              </p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <ol class="guia-llista">
+                  <li>
+                    A <strong>en iniciar</strong>, inicialitza la pantalla:
+                    <code>initialize OLED with width 128 height 64</code>.
+                  </li>
+                  <li>
+                    A <strong>per sempre</strong>, neteja la pantalla amb
+                    <code>clear OLED display</code>, mostra el text amb
+                    <code>show string</code> i fes una pausa de 2000 ms.
+                  </li>
+                </ol>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/microbit-sensors/05-oled-programa.png"
+                    alt="Programa amb initialize OLED a en iniciar i clear OLED display, show string i pausa de 2000 a per sempre"
+                    loading="lazy"
+                  />
+                </figure>
+              </details>
             </div>
-            <p class="guia-pista">
-              <strong>Pista:</strong> la pantalla s'inicialitza a
-              <em>en iniciar</em> i es neteja a <em>per sempre</em>.
-            </p>
-            <details class="guia-solucio">
-              <summary>Mostra la solució</summary>
-              <ol class="guia-llista">
-                <li>
-                  A <strong>en iniciar</strong>, inicialitza la pantalla:
-                  <code>initialize OLED with width 128 height 64</code>.
-                </li>
-                <li>
-                  A <strong>per sempre</strong>, neteja la pantalla amb
-                  <code>clear OLED display</code>, mostra el text amb
-                  <code>show string</code> i fes una pausa de 2000 ms.
-                </li>
-              </ol>
-              <figure class="guia-fig">
-                <img
-                  src="assets/guies/microbit-sensors/05-oled-programa.png"
-                  alt="Programa amb initialize OLED a en iniciar i clear OLED display, show string i pausa de 2000 a per sempre"
-                  loading="lazy"
-                />
-              </figure>
-            </details>
-            <p class="guia-concepte">
-              <strong>Recorda:</strong> sempre s'inicialitza l'OLED a
-              <em>en iniciar</em> i sempre es neteja a <em>per sempre</em>. Si
-              no, el text s'acumula a la pantalla. <code>newline</code> fa un
-              salt de línia.
-            </p>
             <details class="guia-solucio">
               <summary>Extra: experimenta amb els blocs de la pantalla</summary>
               <p>
@@ -429,6 +484,23 @@
                 />
               </figure>
             </details>
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul>
+                <li>
+                  <strong>Inicialitzar:</strong> preparar la pantalla una sola
+                  vegada, a <em>en iniciar</em>.
+                </li>
+                <li>
+                  <strong>Bucle:</strong> el que va a <em>per sempre</em> es
+                  repeteix: cal netejar la pantalla perquè el text no s'acumuli.
+                </li>
+                <li>
+                  <strong>Salt de línia:</strong> <code>newline</code> fa que el
+                  text següent comenci en una línia nova.
+                </li>
+              </ul>
+            </div>
           </li>
           <li>
             <h3>Activitat 2 · El nostre microclima (sensor BME280)</h3>
@@ -449,51 +521,106 @@
                   sensor.
                 </li>
               </ul>
-                          <p class="guia-repte-sub">Blocs que et poden ajudar</p>
-              <p>Cada bloc surt a la categoria que s'indica. Fixa't bé en el valor de cadascun: potser caldrà canviar-lo.</p>
+              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p>
+                Cada bloc surt a la categoria que s'indica. Fixa't bé en el
+                valor de cadascun: potser caldrà canviar-lo.
+              </p>
               <div class="guia-blocs">
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/30-categoria-oled.png" alt="Categoria OLED de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/30-categoria-oled.png"
+                    alt="Categoria OLED de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/40-bloc-show-number-sense-salt.png" alt="Bloc «show (without newline) number»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png" alt="Bloc «initialize OLED with width 128 height 64»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png" alt="Bloc «show (without newline) string»" loading="lazy" />
-                    <img src="assets/guies/microbit-estacio/05-bloc-insert-newline.png" alt="Bloc «insert newline»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/32-bloc-clear-oled.png" alt="Bloc «clear OLED display»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/40-bloc-show-number-sense-salt.png"
+                      alt="Bloc «show (without newline) number»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png"
+                      alt="Bloc «initialize OLED with width 128 height 64»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png"
+                      alt="Bloc «show (without newline) string»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-estacio/05-bloc-insert-newline.png"
+                      alt="Bloc «insert newline»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/32-bloc-clear-oled.png"
+                      alt="Bloc «clear OLED display»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
                 <div class="guia-bloc">
-                  <img src="assets/guies/microbit-sensors/19-categoria-basic.png" alt="Categoria Bàsic de MakeCode" loading="lazy" />
-                  <img src="assets/guies/microbit-sensors/18-bloc-pausa.png" alt="Bloc «fes una pausa (ms)»" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/19-categoria-basic.png"
+                    alt="Categoria Bàsic de MakeCode"
+                    loading="lazy"
+                  />
+                  <img
+                    src="assets/guies/microbit-sensors/18-bloc-pausa.png"
+                    alt="Bloc «fes una pausa (ms)»"
+                    loading="lazy"
+                  />
                 </div>
               </div>
-            </div>
-            <p>
-              El BME280 mesura temperatura, humitat relativa i pressió
-              atmosfèrica (hPa). Els seus blocs són a la categoria
-              <strong>Octopus</strong>:
-            </p>
-            <figure class="guia-fig">
-              <img
-                src="assets/guies/microbit-sensors/08-bme280-bloc.png"
-                alt="Bloc value of BME280 temperature(ºC) de la categoria Octopus"
-                loading="lazy"
-              />
-            </figure>
-            <details class="guia-solucio">
-              <summary>Mostra la solució</summary>
+              <p>
+                El BME280 mesura temperatura, humitat relativa i pressió
+                atmosfèrica (hPa). Els seus blocs són a la categoria
+                <strong>Octopus</strong>:
+              </p>
               <figure class="guia-fig">
                 <img
-                  src="assets/guies/microbit-sensors/09-bme280-programa.png"
-                  alt="Programa que mostra a l'OLED la temperatura i la humitat amb el BME280"
+                  src="assets/guies/microbit-sensors/08-bme280-bloc.png"
+                  alt="Bloc value of BME280 temperature(ºC) de la categoria Octopus"
                   loading="lazy"
                 />
               </figure>
-            </details>
-            <p>
-              <strong>Repte:</strong> bufa sobre el sensor o tapa'l amb la mà.
-              Què passa amb la humitat? I amb la temperatura?
-            </p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/microbit-sensors/09-bme280-programa.png"
+                    alt="Programa que mostra a l'OLED la temperatura i la humitat amb el BME280"
+                    loading="lazy"
+                  />
+                </figure>
+              </details>
+            </div>
+            <div class="guia-prova">
+              <p class="guia-prova-titol">Posem a prova la programació</p>
+              <p>
+                Bufa sobre el sensor o tapa'l amb la mà. Què passa amb la
+                humitat? I amb la temperatura?
+              </p>
+            </div>
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul>
+                <li>
+                  <strong>Sensor:</strong> un component que converteix una
+                  magnitud física en una dada que la placa pot llegir.
+                </li>
+                <li>
+                  <strong>Unitats:</strong> cada mesura té la seva: temperatura
+                  en °C, humitat en % i pressió en hPa.
+                </li>
+                <li>
+                  <strong>Dades en temps real:</strong> les lectures canvien
+                  quan canvia l'entorn, com quan bufes sobre el sensor.
+                </li>
+              </ul>
+            </div>
           </li>
           <li>
             <h3>Activitat 3 · Es fa de nit! (sensor de llum)</h3>
@@ -515,65 +642,127 @@
                   menor de 50 (fosc), «Bona nit!»; <em>si no</em>, «Bon dia!».
                 </li>
               </ul>
-                          <p class="guia-repte-sub">Blocs que et poden ajudar</p>
-              <p>Cada bloc surt a la categoria que s'indica. Fixa't bé en el valor de cadascun: potser caldrà canviar-lo.</p>
+              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p>
+                Cada bloc surt a la categoria que s'indica. Fixa't bé en el
+                valor de cadascun: potser caldrà canviar-lo.
+              </p>
               <div class="guia-blocs">
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/30-categoria-oled.png" alt="Categoria OLED de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/30-categoria-oled.png"
+                    alt="Categoria OLED de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/41-bloc-show-number.png" alt="Bloc «show number»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png" alt="Bloc «show (without newline) string»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png" alt="Bloc «initialize OLED with width 128 height 64»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/32-bloc-clear-oled.png" alt="Bloc «clear OLED display»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/41-bloc-show-number.png"
+                      alt="Bloc «show number»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png"
+                      alt="Bloc «show (without newline) string»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png"
+                      alt="Bloc «initialize OLED with width 128 height 64»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/32-bloc-clear-oled.png"
+                      alt="Bloc «clear OLED display»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/36-categoria-logica.png" alt="Categoria Lògica de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/36-categoria-logica.png"
+                    alt="Categoria Lògica de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/22-bloc-si-llavors-si-no.png" alt="Bloc «si … llavors … si no»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/42-bloc-comparacio.png" alt="Bloc de comparació «0 < 0»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/22-bloc-si-llavors-si-no.png"
+                      alt="Bloc «si … llavors … si no»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/42-bloc-comparacio.png"
+                      alt="Bloc de comparació «0 < 0»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/19-categoria-basic.png" alt="Categoria Bàsic de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/19-categoria-basic.png"
+                    alt="Categoria Bàsic de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/43-bloc-mostra-cadena.png" alt="Bloc «mostra la cadena»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/18-bloc-pausa.png" alt="Bloc «fes una pausa (ms)»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/43-bloc-mostra-cadena.png"
+                      alt="Bloc «mostra la cadena»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/18-bloc-pausa.png"
+                      alt="Bloc «fes una pausa (ms)»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
               </div>
-            </div>
-            <p>
-              El sensor de llum és una resistència que canvia segons la llum que
-              rep: com més gran és el número, més claror hi ha. Al bloc cal
-              canviar el pin per <strong>P1</strong>:
-            </p>
-            <figure class="guia-fig">
-              <img
-                src="assets/guies/microbit-sensors/10-llum-bloc.png"
-                alt="Bloc value of light intensity(0-100) at pin P0 de la categoria Octopus"
-                loading="lazy"
-              />
-            </figure>
-                        <p>
-              Lògica: <em>si</em> el valor de llum és menor de 50 (fosc),
-              <em>llavors</em> mostra «Bona nit!» a la matriu de LEDs;
-              <em>si no</em>, mostra «Bon dia!».
-            </p>
-            <details class="guia-solucio">
-              <summary>Mostra la solució</summary>
+              <p>
+                El sensor de llum és una resistència que canvia segons la llum
+                que rep: com més gran és el número, més claror hi ha. Al bloc
+                cal canviar el pin per <strong>P1</strong>:
+              </p>
               <figure class="guia-fig">
                 <img
-                  src="assets/guies/microbit-sensors/11-llum-programa.png"
-                  alt="Programa que mostra la intensitat de llum i un missatge segons si és menor de 50"
+                  src="assets/guies/microbit-sensors/10-llum-bloc.png"
+                  alt="Bloc value of light intensity(0-100) at pin P0 de la categoria Octopus"
                   loading="lazy"
                 />
               </figure>
-            </details>
-            <p class="guia-concepte">
-              <strong>Concepte clau:</strong> condicionals, és a dir, decidir a
-              partir d'una dada.
-            </p>
+              <p>
+                Lògica: <em>si</em> el valor de llum és menor de 50 (fosc),
+                <em>llavors</em> mostra «Bona nit!» a la matriu de LEDs;
+                <em>si no</em>, mostra «Bon dia!».
+              </p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/microbit-sensors/11-llum-programa.png"
+                    alt="Programa que mostra la intensitat de llum i un missatge segons si és menor de 50"
+                    loading="lazy"
+                  />
+                </figure>
+              </details>
+            </div>
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul>
+                <li>
+                  <strong>Sensor analògic:</strong> el valor varia de manera
+                  contínua segons la llum que rep: com més gran és el número,
+                  més claror hi ha.
+                </li>
+                <li>
+                  <strong>Llindar:</strong> un valor de referència (aquí, 50)
+                  que separa «fosc» de «clar».
+                </li>
+                <li>
+                  <strong>Condicional:</strong> <em>si</em> es compleix una
+                  condició, <em>llavors</em> fes una cosa; <em>si no</em>,
+                  fes-ne una altra.
+                </li>
+              </ul>
+            </div>
           </li>
           <li>
             <h3>Activitat 4 · El vent a les nostres mans (anemòmetre)</h3>
@@ -594,60 +783,116 @@
                   <strong>km/h</strong> (1 m/s = 3,6 km/h).
                 </li>
               </ul>
-                          <p class="guia-repte-sub">Blocs que et poden ajudar</p>
-              <p>Cada bloc surt a la categoria que s'indica. Fixa't bé en el valor de cadascun: potser caldrà canviar-lo.</p>
+              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p>
+                Cada bloc surt a la categoria que s'indica. Fixa't bé en el
+                valor de cadascun: potser caldrà canviar-lo.
+              </p>
               <div class="guia-blocs">
                 <div class="guia-bloc guia-bloc-pila">
-                  <img src="assets/guies/microbit-sensors/30-categoria-oled.png" alt="Categoria OLED de MakeCode" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/30-categoria-oled.png"
+                    alt="Categoria OLED de MakeCode"
+                    loading="lazy"
+                  />
                   <div class="guia-pila">
-                    <img src="assets/guies/microbit-sensors/40-bloc-show-number-sense-salt.png" alt="Bloc «show (without newline) number»" loading="lazy" />
-                    <img src="assets/guies/microbit-estacio/05-bloc-insert-newline.png" alt="Bloc «insert newline»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png" alt="Bloc «initialize OLED with width 128 height 64»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png" alt="Bloc «show (without newline) string»" loading="lazy" />
-                    <img src="assets/guies/microbit-sensors/32-bloc-clear-oled.png" alt="Bloc «clear OLED display»" loading="lazy" />
+                    <img
+                      src="assets/guies/microbit-sensors/40-bloc-show-number-sense-salt.png"
+                      alt="Bloc «show (without newline) number»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-estacio/05-bloc-insert-newline.png"
+                      alt="Bloc «insert newline»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/31-bloc-initialize-oled.png"
+                      alt="Bloc «initialize OLED with width 128 height 64»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/39-bloc-show-string-sense-salt.png"
+                      alt="Bloc «show (without newline) string»"
+                      loading="lazy"
+                    />
+                    <img
+                      src="assets/guies/microbit-sensors/32-bloc-clear-oled.png"
+                      alt="Bloc «clear OLED display»"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
                 <div class="guia-bloc">
-                  <img src="assets/guies/microbit-sensors/21-categoria-matematiques.png" alt="Categoria Matemàtiques de MakeCode" loading="lazy" />
-                  <img src="assets/guies/microbit-sensors/44-bloc-producte.png" alt="Bloc de producte «0 × 0»" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/21-categoria-matematiques.png"
+                    alt="Categoria Matemàtiques de MakeCode"
+                    loading="lazy"
+                  />
+                  <img
+                    src="assets/guies/microbit-sensors/44-bloc-producte.png"
+                    alt="Bloc de producte «0 × 0»"
+                    loading="lazy"
+                  />
                 </div>
                 <div class="guia-bloc">
-                  <img src="assets/guies/microbit-sensors/19-categoria-basic.png" alt="Categoria Bàsic de MakeCode" loading="lazy" />
-                  <img src="assets/guies/microbit-sensors/18-bloc-pausa.png" alt="Bloc «fes una pausa (ms)»" loading="lazy" />
+                  <img
+                    src="assets/guies/microbit-sensors/19-categoria-basic.png"
+                    alt="Categoria Bàsic de MakeCode"
+                    loading="lazy"
+                  />
+                  <img
+                    src="assets/guies/microbit-sensors/18-bloc-pausa.png"
+                    alt="Bloc «fes una pausa (ms)»"
+                    loading="lazy"
+                  />
                 </div>
               </div>
-            </div>
-            <p>
-              L'anemòmetre té tres culleretes que giren amb el vent: com més
-              ràpid bufa, més ràpid giren. Al bloc cal canviar el pin per
-              <strong>P2</strong>:
-            </p>
-            <figure class="guia-fig">
-              <img
-                src="assets/guies/microbit-sensors/12-vent-bloc.png"
-                alt="Bloc value of wind speed(m/s) at pin P0 de la categoria Octopus"
-                loading="lazy"
-              />
-            </figure>
-            <p>
-              El bloc dona la velocitat en <strong>metres per segon</strong>.
-              Per passar-la a <strong>quilòmetres per hora</strong>, multiplica
-              per 3,6.
-            </p>
-            <details class="guia-solucio">
-              <summary>Mostra la solució</summary>
+              <p>
+                L'anemòmetre té tres culleretes que giren amb el vent: com més
+                ràpid bufa, més ràpid giren. Al bloc cal canviar el pin per
+                <strong>P2</strong>:
+              </p>
               <figure class="guia-fig">
                 <img
-                  src="assets/guies/microbit-sensors/13-vent-programa.png"
-                  alt="Programa que mostra la velocitat del vent en m/s i en km/h multiplicant per 3,6"
+                  src="assets/guies/microbit-sensors/12-vent-bloc.png"
+                  alt="Bloc value of wind speed(m/s) at pin P0 de la categoria Octopus"
                   loading="lazy"
                 />
               </figure>
-            </details>
-            <p>
-              <strong>Repte:</strong> qui pot fer girar l'anemòmetre més ràpid
-              només bufant?
-            </p>
+              <p>
+                El bloc dona la velocitat en <strong>metres per segon</strong>.
+                Per passar-la a <strong>quilòmetres per hora</strong>,
+                multiplica per 3,6.
+              </p>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/microbit-sensors/13-vent-programa.png"
+                    alt="Programa que mostra la velocitat del vent en m/s i en km/h multiplicant per 3,6"
+                    loading="lazy"
+                  />
+                </figure>
+              </details>
+            </div>
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul>
+                <li>
+                  <strong>Moviment a dada:</strong> l'anemòmetre gira amb el
+                  vent i la placa ho converteix en un número.
+                </li>
+                <li>
+                  <strong>Canvi d'unitats:</strong> el bloc dona m/s; per passar
+                  a km/h es multiplica per 3,6.
+                </li>
+              </ul>
+            </div>
+            <div class="guia-prova">
+              <p class="guia-prova-titol">Posem a prova la programació</p>
+              <p>Qui pot fer girar l'anemòmetre més ràpid només bufant?</p>
+            </div>
           </li>
         </ol>
 
@@ -672,16 +917,13 @@
             </li>
           </ul>
         </div>
-
-        <p class="guia-seguent">
-          Següent pas: <a href="guia-microbit-estacio.html">programa l'estació completa</a>.
-        </p>
       </div>
     </main>
 
     <div id="site-footer"></div>
 
     <script src="js/layout.js"></script>
+    <script src="js/guia-nav.js"></script>
     <script>
       (function () {
         var d = document.getElementById("transfereix-programa-detall");

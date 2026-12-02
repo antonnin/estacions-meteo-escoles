@@ -12,7 +12,7 @@ Web de [meteoescoles.cat](https://meteoescoles.cat) on es veuen en **temps real*
 
 ## Vull participar amb la meva placa
 
-1. Munta la placa i programa-la perquè enviï dades a un canal públic de ThingSpeak (guies a [Recursos didàctics](https://meteoescoles.cat/recursos.html)).
+1. Munta la placa i programa-la perquè enviï dades a un canal públic de ThingSpeak (guies a [Guies pas a pas](https://meteoescoles.cat/recursos.html)).
 2. Obre [Afegeix la teva placa](https://meteoescoles.cat/alta.html), tria el tipus de placa i comprova el canal.
 3. Omple el formulari. Una persona responsable l'aprova i l'estació apareix al mapa.
 
@@ -46,7 +46,7 @@ Placa (micro:bit / ESP32 / …) ──► ThingSpeak ──► Web (temps real, 
 index.html              Portada: mapa + llistat únic d'estacions
 estacio.html            Pàgina única d'estació (?id=<id>)
 alta.html               Alta d'estacions: perfils, comprovador de canal i formulari
-recursos.html           Recursos didàctics: alta, muntatge de la placa i connexió a ThingSpeak
+recursos.html           Guies pas a pas: alta, muntatge de la placa i connexió a ThingSpeak
 congressos.html         Congressos i pòsters (dades a data/congressos.json)
 contacte.html           Formulari de contacte (arriba a la fulla «contactes» del full de càlcul)
 CNAME                   Domini personalitzat de GitHub Pages (meteoescoles.cat)

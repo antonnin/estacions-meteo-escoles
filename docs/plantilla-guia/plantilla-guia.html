@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  PLANTILLA DE GUIA PAS A PAS · meteoescoles.cat
+  ------------------------------------------------------------------
+  1. Copia aquest fitxer a l'arrel del projecte amb el nom  guia-connector.html
+     (o guia-<tema>.html; sense accents ni espais).
+  2. Substitueix tot el que surt entre [[CLAUDÀTORS DOBLES]] pel teu contingut.
+  3. Desa les captures a  assets/guies/connector/  (vegeu LLEGEIX-ME.md).
+  4. Esborra aquests comentaris i els blocs d'exemple que no facis servir.
+  La capçalera, el menú i el peu es carreguen sols (layout.js i guia-nav.js).
+-->
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="[[Descripció d'una frase per a Google i per a les targetes]]" />
+    <title>[[Títol de la guia]] | Estacions Meteorològiques en Xarxa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <div class="animated-bg"></div>
+    <div class="clouds"><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div></div>
+    <div id="site-header"></div>
+
+    <main class="dashboard">
+      <div class="container" style="max-width: 900px">
+        <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
+
+        <div class="section-title section-title--left">
+          <h2>[[Títol de la guia: p. ex. Instal·la el Connector de STEAMakersBlocks]]</h2>
+          <p>[[Una o dues frases: què aconseguirà qui la segueixi.]]</p>
+        </div>
+
+        <!-- Resum: per a qui és i què cal tenir. Deixa només les etiquetes que toquin (Alumnat / Docent). -->
+        <div class="guia-resum">
+          <span class="res-badge res-badge--alumnat">Alumnat</span>
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span>Necessites: [[ordinador amb Windows / macOS / Linux, Google Chrome, placa ESP32 i cable USB de dades…]]</span>
+        </div>
+
+        <!-- Avís destacat (opcional) -->
+        <p class="guia-concepte"><strong>Navegador:</strong> [[fes servir sempre Google Chrome…]]</p>
+
+        <ol class="guia-passos">
+
+          <!-- ============ PAS 1 ============ -->
+          <li>
+            <h3>Pas 1 · [[Instal·la el Connector a Windows (Microsoft Store)]]</h3>
+            <p><strong>Objectiu:</strong> [[què s'aconsegueix en aquest pas]].</p>
+
+            <ol class="guia-llista">
+              <li>Obre l'enllaç de la <a href="[[ENLLAÇ_MICROSOFT_STORE]]" target="_blank" rel="noopener">Microsoft Store</a>.</li>
+              <li>Prem <strong>Instal·la</strong>. [[Si és un ordinador del Departament: Portal de l'empresa…]]</li>
+              <li>[[Altre pas]].</li>
+            </ol>
+
+            <!-- Captura: desa el fitxer a assets/guies/connector/ -->
+            <figure class="guia-fig"><img src="assets/guies/connector/01-microsoft-store.png" alt="[[Descripció de la captura per a lectors de pantalla]]" loading="lazy" /></figure>
+
+            <!-- Nota de concepte (groc) -->
+            <p class="guia-concepte"><strong>Concepte clau:</strong> [[idea que cal recordar]].</p>
+          </li>
+
+          <!-- ============ PAS 2 ============ -->
+          <li>
+            <h3>Pas 2 · [[Altres sistemes (macOS, Linux, Chromebook): app web PWA]]</h3>
+            <p><strong>Objectiu:</strong> [[…]].</p>
+            <ol class="guia-llista">
+              <li>Obre l'<a href="[[ENLLAÇ_PWA]]" target="_blank" rel="noopener">aplicació web (PWA)</a> amb Google Chrome.</li>
+              <li>Prem la icona d'instal·lació de la barra d'adreces i tria <strong>Instal·la</strong>.</li>
+            </ol>
+            <figure class="guia-fig"><img src="assets/guies/connector/02-pwa-instalacio.png" alt="[[…]]" loading="lazy" /></figure>
+
+            <!-- Contingut llarg o opcional: desplegable -->
+            <details class="guia-solucio">
+              <summary>[[Tutorial de configuració detallat (Linux, Chromebook…)]]</summary>
+              <ol class="guia-llista">
+                <li>[[Pas]]</li>
+              </ol>
+              <figure class="guia-fig"><img src="assets/guies/connector/03-configuracio.png" alt="[[…]]" loading="lazy" /></figure>
+            </details>
+          </li>
+
+          <!-- ============ PAS 3 ============ -->
+          <li>
+            <h3>Pas 3 · [[Configura'l a STEAMakersBlocks]]</h3>
+            <p><strong>Objectiu:</strong> [[…]].</p>
+            <ol class="guia-llista">
+              <li>Fes servir <code>[[text literal: botons, valors, ports com localhost:9987]]</code> per a text que s'ha d'escriure tal qual.</li>
+            </ol>
+
+            <!-- Repte (blau): enunciat, teoria i solució dins del desplegable -->
+            <div class="guia-repte">
+              <p class="guia-repte-titol">Repte · «[[Nom del repte]]»</p>
+              <p><strong>Enunciat:</strong> [[…]]</p>
+              <p class="guia-repte-sub">Pas a pas</p>
+              <ol class="guia-llista"><li>[[…]]</li></ol>
+              <details class="guia-solucio">
+                <summary>Mostra la solució</summary>
+                <p>[[Solució o captura]]</p>
+              </details>
+            </div>
+
+            <!-- Posem a prova (verd): preguntes per treballar amb el que s'ha après -->
+            <div class="guia-prova">
+              <p class="guia-prova-titol">[[Posem a prova… / Treballem amb les dades obtingudes]]</p>
+              <ul class="guia-llista"><li>[[Pregunta o activitat]]</li></ul>
+            </div>
+
+            <!-- Conceptes clau (taronja): resum de l'activitat -->
+            <div class="guia-conceptes">
+              <p class="guia-conceptes-titol">Conceptes clau</p>
+              <ul><li>[[Concepte]]</li></ul>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="js/layout.js"></script>
+    <script src="js/guia-nav.js"></script>
+  </body>
+</html>

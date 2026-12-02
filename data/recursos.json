@@ -26,7 +26,8 @@
           "url": "guia-wifi-centre.html",
           "status": "available"
         }
-      ]
+      ],
+      "fase": 1
     },
     {
       "id": "thingspeak",
@@ -44,7 +45,8 @@
           "url": "guia-thingspeak.html",
           "status": "available"
         }
-      ]
+      ],
+      "fase": 1
     },
     {
       "id": "microbit",
@@ -82,7 +84,8 @@
           "title": "Smart Science IoT Kit (wiki d'Elecfreaks, en anglès)",
           "url": "https://wiki.elecfreaks.com/en/microbit/wisdom-life/microbit-smart-science-iot-kit/"
         }
-      ]
+      ],
+      "fase": 2
     },
     {
       "id": "esp32",
@@ -93,22 +96,23 @@
       "parts": [
         {
           "title": "1. Aprèn els sensors",
-          "description": "Comprovació de cada sensor pel monitor sèrie.",
+          "description": "Monitor sèrie, pantalla OLED, llum, temperatura, humitat i pressió un a un.",
           "audience": [
             "alumnat"
           ],
-          "status": "soon"
+          "status": "available",
+          "url": "guia-esp32-sensors.html"
         },
         {
-          "title": "2. Munta l'estació",
-          "description": "Connexió del BME280, codi d'exemple i camps.",
+          "title": "2. Programa l'estació",
+          "description": "Programa de l'estació amb els sensors i enviament de les dades a ThingSpeak.",
           "audience": [
             "docent"
           ],
-          "url": "#guia-esp32",
-          "status": "available"
+          "status": "soon"
         }
-      ]
+      ],
+      "fase": 2
     },
     {
       "id": "alta",
@@ -126,7 +130,8 @@
           "url": "alta.html",
           "status": "available"
         }
-      ]
+      ],
+      "fase": 3
     },
     {
       "id": "dades",
@@ -151,7 +156,26 @@
           ],
           "status": "soon"
         }
-      ]
+      ],
+      "fase": 4
+    }
+  ],
+  "fases": [
+    {
+      "id": 1,
+      "title": "Prepara el centre"
+    },
+    {
+      "id": 2,
+      "title": "Munta i programa l'estació"
+    },
+    {
+      "id": 3,
+      "title": "Dona-la d'alta"
+    },
+    {
+      "id": 4,
+      "title": "Treballa amb les dades"
     }
   ]
 }

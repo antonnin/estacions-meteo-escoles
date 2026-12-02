@@ -1,0 +1,17 @@
+{
+  "id": "connector",
+  "num": "[[número següent de la llista]]",
+  "board": "esp32",
+  "title": "[[Instal·la el Connector de STEAMakersBlocks]]",
+  "description": "[[Frase breu per a la targeta de Guies pas a pas.]]",
+  "parts": [
+    {
+      "title": "[[Títol de la part]]",
+      "description": "[[Què hi trobaràs.]]",
+      "audience": ["alumnat", "docent"],
+      "url": "guia-connector.html",
+      "status": "available"
+    }
+  ],
+  "fase": 2
+}

@@ -9,7 +9,7 @@ const SITE = {
     subtitle: 'Convertim-nos en científics i científiques de dades!',
     nav: [
         { id: 'inici',    label: 'Inici',                 href: 'index.html' },
-        { id: 'recursos', label: 'Recursos didàctics',    href: 'recursos.html' },
+        { id: 'recursos', label: 'Guies pas a pas',       href: 'recursos.html' },
         { id: 'alta',     label: 'Afegeix la teva placa', href: 'alta.html' },
         { id: 'congressos', label: 'Congressos i pòsters', href: 'congressos.html' },
         { id: 'contacte', label: 'Contacte',              href: 'contacte.html' },
