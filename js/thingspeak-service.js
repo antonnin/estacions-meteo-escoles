@@ -209,7 +209,8 @@ class ThingSpeakService {
         }
 
         const { channelId, readApiKey } = school.thingspeak;
-        const url = `${this.baseUrl}/channels/${channelId}.json${this.keyQuery(readApiKey)}`;
+        // /channels/ID.json no porta els noms dels camps; feeds.json?results=1 els dona dins de "channel"
+        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1${readApiKey ? `&api_key=${encodeURIComponent(readApiKey)}` : ''}`;
 
         try {
             const response = await fetch(url);
@@ -217,7 +218,8 @@ class ThingSpeakService {
                 throw new Error(`Error HTTP: ${response.status}`);
             }
             
-            return await response.json();
+            const data = await response.json();
+            return data.channel || {};
         } catch (error) {
             console.error(`❌ Error obtenint info del canal de ${school.name}:`, error);
             throw error;

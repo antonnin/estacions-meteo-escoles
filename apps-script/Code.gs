@@ -211,12 +211,12 @@ function onFormSubmit(e) {
 
   // Validació contra ThingSpeak
   try {
-    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '.json', readKey), { muteHttpExceptions: true });
+    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', readKey, 'results=1'), { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) {
       estat = 'error';
       notes = 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.';
     } else {
-      var info = JSON.parse(res.getContentText());
+      var info = JSON.parse(res.getContentText()).channel || {}; // feeds.json porta els noms dels camps a 'channel'
       if (profile === 'personalitzat') {
         var spec = {};
         for (var i = 1; i <= 8; i++) {
