@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Pas a pas per programar l'estació meteorològica ESP32 amb STEAMakersBlocks i enviar les dades a ThingSpeak"
+    />
+    <title>Programa l'estació ESP32 | Estacions Meteorològiques en Xarxa</title>
+
+    <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    <div class="clouds">
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+    </div>
+    <div id="site-header"></div>
+
+          <main class="dashboard">
+      <div class="container" style="max-width: 900px">
+        <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
+        <div class="section-title section-title--left">
+          <h2>Programa l'estació ESP32</h2>
+          <p>
+            Munta els sensors, programa l'estació amb STEAMakersBlocks i envia
+            les mesures a ThingSpeak cada minut.
+          </p>
+        </div>
+
+        <div class="guia-resum">
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span>Necessites: la placa i els sensors de la guia anterior, Google Chrome, el Connector 6, el Wi-Fi del centre i el dispositiu MQTT de ThingSpeak</span>
+        </div>
+
+        <p class="guia-concepte">
+          <strong>Abans de començar:</strong> la placa ha de tenir la MAC
+          registrada a la xarxa del centre
+          (<a href="guia-wifi-centre.html">Wi-Fi del centre</a>) i has de tenir
+          les credencials del dispositiu MQTT
+          (<a href="guia-thingspeak.html#annex-mqtt">annex de la guia ThingSpeak</a>).
+        </p>
+
+        <ol class="guia-passos">
+          <li>
+            <h3>Munta l'estació</h3>
+            <p>
+              Connecta els quatre sensors amb la placa desconnectada de l'USB.
+              <strong>A l'estació el sensor de llum va a io35 (A2)</strong> i no
+              a io2 (A0): els pins A0 i A1 no funcionen amb el Wi-Fi.
+            </p>
+            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/esquema-connexio-estacio.jpg" alt="Esquema de l'estació completa: el DHT11 a io18, la pantalla OLED a la fila 1 del BUS I2C, el BMP280 a la fila 4 del BUS I2C i el sensor de llum TEMT6000 a io35 (A2)" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
+          </li>
+          <li>
+            <h3>Obre el projecte i connecta el Connector</h3>
+            <p>
+              Entra a STEAMakersBlocks amb Google Chrome, crea un projecte amb la
+              placa <strong>ESP32 STEAMakers</strong> i comprova que el Connector 6
+              està obert i connectat, com a la guia
+              <a href="guia-esp32-sensors.html">Aprèn els sensors</a>.
+            </p>
+          </li>
+          <li>
+            <h3>Bloc Inicialitzar: prepara la placa</h3>
+            <p>
+              El bloc <em>Inicialitzar</em> s'executa <strong>una sola vegada</strong>,
+              quan la placa s'engega. Hi preparem la consola, el Wi-Fi, la pantalla
+              i la connexió amb ThingSpeak:
+            </p>
+            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/05-bloc-inicialitzar.png" alt="Bloc Inicialitzar: Iniciar Bauds 115200, Connectar a WiFi amb SSID i Clau, Iniciar I2C 0x3C de la OLED, MQTT Iniciar amb broker mqtt3.thingspeak.com, port 1883, Client Id, Usuari, Clau i SSL sense marcar, i Escaneja dispositius I2C" loading="lazy" /><figcaption>La contrasenya i les credencials són fictícies: fes servir les teves.</figcaption></figure>
+            <ol class="guia-llista">
+              <li>
+                <code>Iniciar Bauds 115200</code>: obre la consola sèrie, per veure
+                missatges de la placa a STEAMakersBlocks.
+              </li>
+              <li>
+                <code>Connectar a WiFi</code>: connecta la placa a la xarxa. Posa el
+                nom de la xarxa a <code>SSID</code> i la contrasenya a <code>Clau</code>.
+                L'ESP32 només es connecta a xarxes de <strong>2,4 GHz</strong>.
+              </li>
+              <li>
+                <code>Iniciar I2C 0x3C</code> (amb la icona de la pantalla OLED):
+                activa la pantalla perquè pugui mostrar text. <code>0x3C</code> és la
+                seva adreça I2C.
+              </li>
+              <li>
+                <code>MQTT · Iniciar</code>: prepara la connexió amb ThingSpeak.
+                <ul>
+                  <li><code>Broker</code>: <code>mqtt3.thingspeak.com</code>.</li>
+                  <li><code>Port</code>: <code>1883</code>, amb <code>SSL</code> sense marcar.</li>
+                  <li><code>Client Id</code>, <code>Usuari</code> i <code>Clau</code>: les tres credencials del dispositiu MQTT de ThingSpeak (<em>Client ID</em>, <em>Username</em> i <em>Password</em>). Copia-les i enganxa-les sense espais.</li>
+                </ul>
+              </li>
+              <li>
+                <code>Escaneja dispositius I2C</code>: escriu a la consola les adreces
+                dels sensors I2C que troba. Hi han de sortir la OLED (<code>0x3C</code>)
+                i el BMP280 (<code>0x76</code>).
+              </li>
+            </ol>
+            <p class="guia-av">
+              <strong>Les credencials no es comparteixen mai.</strong> No les
+              posis en captures que pugis a la web ni en fitxers que es publiquin.
+            </p>
+          </li>
+          <li>
+            <h3>Bloc Bucle: comprova la connexió i llegeix els sensors</h3>
+            <p>
+              El bloc <em>Bucle</em> es repeteix indefinidament. Comença amb dos
+              blocs <code>Enviar</code> de diagnòstic, que escriuen a la consola
+              <code>internet?</code> i <code>mqtt?</code> amb un <code>1</code>
+              (connectat) o un <code>0</code>. Es poden treure quan tot funcioni.
+              Després guarda cada lectura en una variable, amb un bloc
+              <code>Establir</code> per cadascuna (com a l'activitat 5 de la guia de
+              sensors):
+            </p>
+            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/06-bloc-bucle.png" alt="Bloc Bucle complet: els diagnòstics internet? i mqtt?, cinc blocs Establir per als sensors, MQTT Publicar amb ThingSpeak multi publish al Tema (Channel ID) i al Valor (camps 1 a 5), cinc blocs Enviar a la consola, la pantalla OLED amb Netejar i cinc Text, i Esperar 15000 mil·lisegons" loading="lazy" /><figcaption>El bloc Bucle sencer. Els passos següents n'expliquen cada part.</figcaption></figure>
+            <table class="guia-taula">
+              <thead><tr><th>Variable</th><th>Bloc de sensor</th><th>Mesura</th></tr></thead>
+              <tbody>
+                <tr><td><code>temp</code></td><td>Baromètric BMP280</td><td>Temperatura °C</td></tr>
+                <tr><td><code>hum</code></td><td>DHT-11, pin <code>18 (D13)</code></td><td>Humitat %</td></tr>
+                <tr><td><code>altitud</code></td><td>Baromètric BMP280</td><td>Altitud (m)</td></tr>
+                <tr><td><code>llum</code></td><td>Nivell de llum (TEMT6000), pin <code>35 (A2) *WiFi/BT</code></td><td>%</td></tr>
+                <tr><td><code>pressio</code></td><td>Baromètric BMP280</td><td>Pressió (mbar, el mateix que hPa)</td></tr>
+              </tbody>
+            </table>
+            <p class="guia-concepte">
+              <strong>El sensor de llum, al pin <code>35 (A2)</code>.</strong> El
+              bloc l'anomena <code>35 (A2) *WiFi/BT</code>: és un dels pins que
+              funcionen amb el Wi-Fi. A0 i A1 no.
+            </p>
+          </li>
+          <li>
+            <h3>Bloc Bucle: envia les dades a ThingSpeak</h3>
+            <p>
+              Afegeix un bloc <strong>MQTT · Publicar</strong>. Hi fem servir el bloc
+              <strong>ThingSpeak multi publish</strong> (de la categoria de ThingSpeak)
+              <strong>dues vegades</strong>, amb dues funcions diferents:
+            </p>
+            <ul>
+              <li>
+                <strong>Al forat <code>Tema</code></strong>: el bloc
+                <code>multi publish</code> amb el <code>Channel ID</code>, que és el
+                número del teu canal de ThingSpeak (el trobaràs a la pàgina del canal).
+                Així el missatge sap a quin canal va.
+              </li>
+              <li>
+                <strong>Al forat <code>Valor</code></strong>: el bloc
+                <code>multi publish</code> amb <code>Values</code>. Amb el botó
+                <strong>+</strong> hi afegeixes un bloc
+                <code>multi publish Field … Value …</code> per cada mesura.
+              </li>
+            </ul>
+            <p>
+              <code>Retain</code> es deixa sense marcar. Els camps són:
+            </p>
+            <table class="guia-taula">
+              <thead><tr><th>Camp</th><th>Mesura</th><th>Variable</th></tr></thead>
+              <tbody>
+                <tr><td><code>field1</code></td><td>Temperatura (°C)</td><td><code>temp</code></td></tr>
+                <tr><td><code>field2</code></td><td>Humitat (%)</td><td><code>hum</code></td></tr>
+                <tr><td><code>field3</code></td><td>Llum (%)</td><td><code>llum</code></td></tr>
+                <tr><td><code>field4</code></td><td>Pressió (hPa)</td><td><code>pressio</code></td></tr>
+                <tr><td><code>field5</code></td><td>Altitud (m)</td><td><code>altitud</code></td></tr>
+              </tbody>
+            </table>
+            <p>El camp 6 (vent) queda buit: aquest kit no té anemòmetre.</p>
+          </li>
+          <li>
+            <h3>Bloc Bucle: mostra les dades a la consola i a la pantalla</h3>
+            <p>Després de publicar, mostrem les lectures en dos llocs:</p>
+            <ul>
+              <li>
+                <strong>Cinc blocs <code>Enviar</code></strong>: cadascun escriu a la
+                consola un text i una variable amb <code>crear text amb</code>, per
+                exemple «Humitat (%):» i el valor de <code>hum</code>. Serveixen per
+                veure les lectures des de l'ordinador.
+              </li>
+              <li>
+                <strong>Pantalla OLED</strong>: <code>Netejar</code> esborra la
+                pantalla i cinc blocs <code>Text</code> escriuen una lectura cada un,
+                a la posició <code>X</code> i <code>Y</code> indicades (<code>Y</code>
+                0, 10, 30, 40 i 50). Les files han d'anar separades perquè no se
+                superposin.
+              </li>
+            </ul>
+            <p class="guia-concepte">
+              <strong>Sense accents ni símbols especials</strong> als textos de la
+              consola i de la pantalla: la placa no els mostra bé («Connexió» surt
+              com «ConnexiÃ³»).
+            </p>
+          </li>
+          <li>
+            <h3>Bloc Bucle: pausa i puja el programa</h3>
+            <p>
+              Acaba el bucle amb <code>Esperar</code>. ThingSpeak no accepta més
+              d'una actualització cada 15 segons: mentre proves fes servir
+              <code>15000</code> mil·lisegons i, quan l'estació ja estigui instal·lada,
+              <code>60000</code> (un minut). Prem <strong>Puja</strong>.
+            </p>
+          </li>
+          <li>
+            <h3>Comprova que arriben dades</h3>
+            <p>
+              Obre la pestanya <strong>Public View</strong> del canal a ThingSpeak:
+              al cap d'uns minuts hi han d'aparèixer punts als gràfics dels camps
+              1 a 5.
+            </p>
+            <p>
+              Si no arriben, fixa't en els dos blocs <code>Enviar</code> de
+              diagnòstic del principi del bucle, que mostren l'estat a la consola:
+              <code>crear text amb "internet?"</code> + <code>Està connectat?</code>
+              (Wi-Fi) i <code>crear text amb "mqtt?"</code> +
+              <code>MQTT · està connectat?</code>. Cada línia mostra
+              <code>1</code> (connectat) o <code>0</code>:
+            </p>
+            <ul>
+              <li><code>internet?0</code>: la placa no té Wi-Fi. Revisa l'SSID i la clau.</li>
+              <li>
+                <code>internet?1</code> i <code>mqtt?0</code>: no es connecta al
+                broker. Comprova que Client Id, Usuari i Clau són els del dispositiu
+                MQTT <strong>d'aquest canal</strong> (copia i enganxa, sense espais) i
+                que el centre no bloqueja el port 1883.
+              </li>
+              <li>
+                Tots dos a <code>1</code>: revisa el <code>Channel ID</code> i que el
+                canal estigui a <em>Authorized Channels</em> del dispositiu.
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+    <script src="js/guia-nav.js"></script>
+  </body>
+</html>

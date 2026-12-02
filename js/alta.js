@@ -59,6 +59,19 @@ async function checkChannel() {
                 return `<li><code>${k}</code> «${esc(label)}» → ${generic ? '❓ no reconegut' : `${t.icon} ${t.name}`}</li>`;
             }).join('');
             lines.push(`Camps detectats:<ul style="margin:0.25rem 0 0.5rem 1.2rem;">${items}</ul>`);
+            // Perfil estàndard: el tipus depèn del NÚMERO de camp, no del nom. Avisem si no quadra.
+            const std = typeof STANDARD_FIELDS !== 'undefined' ? STANDARD_FIELDS : null;
+            const mismatch = std ? fields.filter(([k, l]) => {
+                const d = detectFieldType(l);
+                return d !== 'generic' && std[k] && std[k].type !== d;
+            }) : [];
+            if (mismatch.length) {
+                const txt = mismatch.map(([k, l]) => `<code>${k}</code> «${esc(l)}» (a l'estàndard és ${esc(FIELD_TYPES[std[k].type].name.toLowerCase())})`).join(', ');
+                lines.push(`⚠️ Perfil estàndard: ${txt}. Si els camps van en un altre ordre, tria <strong>Personalitzada</strong> al formulari; si no, la web els mostraria amb la magnitud equivocada.`);
+            }
+            if (fields.some(([k]) => /^field[78]$/.test(k))) {
+                lines.push('ℹ️ El perfil estàndard només fa servir els camps 1 a 6; els camps 7 i 8 s\'ignoren.');
+            }
             if (fields.some(([, l]) => detectFieldType(l) === 'generic')) {
                 lines.push('ℹ️ Els camps «no reconeguts» es mostraran com a valor genèric. Canvia-ne el nom si vols que surtin amb la seva icona.');
             }

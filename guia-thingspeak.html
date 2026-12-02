@@ -132,7 +132,7 @@
           <li>
             <h3>Copia la Write API Key i el Channel ID</h3>
             <p>A la pestanya <strong>API Keys</strong> copia la <strong>Write API Key</strong>: és la clau que posaràs al programa de la placa. Apunta també el <strong>Channel ID</strong> (el número que surt a sota del nom del canal): el necessitaràs per a l'alta al web.</p>
-            <p class="guia-av"><strong>La Write API Key no es comparteix mai</strong>: qui la tingui pot escriure dades al teu canal. No la publiquis ni la pugis a git.</p>
+            <p class="guia-av"><strong>La Write API Key no es comparteix mai</strong>: qui la tingui pot escriure dades al teu canal. No la publiquis ni la pugis a git. Si fas servir una ESP32, mira també l'<a href="#annex-mqtt">annex</a>: necessitaràs un dispositiu MQTT.</p>
             <figure class="guia-fig">
               <img src="assets/guies/thingspeak/08-api-keys.png" alt="Pestanya API Keys d'un canal amb la Write API Key i la Read API Key" loading="lazy" />
             </figure>
@@ -144,6 +144,63 @@
               <img src="assets/guies/thingspeak/09-public-view.png" alt="Pestanya Public View d'un canal de ThingSpeak amb les dades del canal i els gràfics dels camps Temperatura i Humitat" loading="lazy" />
             </figure>
             <p>Un camp sense sensor connectat (a la captura, <strong>Humitat</strong>) es mostra buit: no s'hi dibuixa cap punt.</p>
+          </li>
+          <li id="annex-mqtt">
+            <h3>Annex · ESP32: crea el dispositiu MQTT</h3>
+            <p>
+              <strong>Només per a l'ESP32.</strong> La micro:bit n'hi ha prou amb la
+              Write API Key; el programa de l'ESP32 a STEAMakersBlocks s'identifica
+              amb un <strong>dispositiu MQTT</strong> de ThingSpeak, que té tres
+              credencials pròpies: <code>Client ID</code>, <code>Username</code> i
+              <code>Password</code>. Necessites el canal ja creat (pas 5 a 8) i el
+              seu <strong>Channel ID</strong>.
+            </p>
+            <ol class="guia-llista">
+              <li>
+                Al menú de ThingSpeak, prem <strong>Devices → MQTT</strong>.
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-01-devices-mqtt.png" alt="Pàgina d'un canal de ThingSpeak amb el menú Devices desplegat i l'opció MQTT marcada en vermell" loading="lazy" /></figure>
+              </li>
+              <li>
+                Prem <strong>Add a new device</strong>, posa-li un nom (per exemple,
+                el de l'estació) i, si vols, una descripció.
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-02-add-device.png" alt="Pàgina MQTT Devices amb el botó verd Add a new device marcat en vermell i el missatge No devices added" loading="lazy" /></figure>
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-03-formulari.png" alt="Quadre Add a new device amb el nom i la descripció del dispositiu i, a sota, el canal autoritzat amb Allow Publish i Allow Subscribe marcats" loading="lazy" /></figure>
+              </li>
+              <li>
+                A <strong>Authorize Channels</strong>, tria el teu canal de la llista
+                i prem <strong>Add Channel</strong>. L'estació només envia dades, així
+                que n'hi ha prou amb el permís de <strong>publicar</strong>
+                (<em>publish</em>). <strong>Comprova que el canal surt a la llista
+                Authorized Channel</strong> (amb el seu número) abans de prémer
+                <strong>Add Device</strong>: si prems Add Device sense afegir el canal,
+                el dispositiu es crea sense cap canal autoritzat.
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-04-selecciona-canal.png" alt="Llista desplegable Select a Channel amb el canal Estació Meteorològica Escola Exemple a Your Recent Channels marcat en vermell" loading="lazy" /></figure>
+              </li>
+              <li>
+                ThingSpeak et mostra el <code>Client ID</code>, el
+                <code>Username</code> i el <code>Password</code>. Prem
+                <strong>Download Credentials</strong> o copia'ls ara mateix:
+                <strong>la contrasenya només es mostra aquesta vegada</strong>.
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-05-credencials.png" alt="Finestra New Device Added amb el Client ID, el Username i el Password del dispositiu (tapats) i el botó Download Credentials marcat en vermell" loading="lazy" /></figure>
+              </li>
+              <li>
+                Prem <strong>Done</strong>. Al llistat de dispositius MQTT comprova que
+                el canal surt a <strong>Authorized Channels and Permissions</strong>,
+                amb <em>publish</em> marcat. Si hi diu <em>No channels authorized</em>,
+                prem <strong>Edit</strong> i afegeix el canal.
+                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-06-llista.png" alt="Llistat MQTT Devices amb el dispositiu creat, el canal autoritzat amb publish i subscribe marcats i el Client ID tapat" loading="lazy" /></figure>
+              </li>
+            </ol>
+            <p class="guia-av">
+              <strong>Les credencials no es comparteixen mai</strong>: qui les tingui
+              pot escriure dades al teu canal. No les publiquis ni les pugis a git, i
+              no les posis en captures.
+            </p>
+            <p>
+              Aquestes tres credencials les posaràs al bloc
+              <strong>MQTT · Iniciar</strong> a la guia
+              <a href="guia-esp32-estacio.html">Programa l'estació ESP32</a>.
+            </p>
           </li>
         </ol>
 
