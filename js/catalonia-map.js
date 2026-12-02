@@ -426,7 +426,7 @@ class CataloniaMap {
         }
         list.innerHTML = stations.map(st => `
             <li data-station-id="${st.id}">
-                <a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${st.icon} ${st.name}</a>
+                <a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${st.icon} ${st.name}</a>${st.board ? ` <span class="board-badge">${String(st.board).replace(/[<>&"]/g, '')}</span>` : ''}
                 <span style="color:#9ca3af;font-size:0.9em;"> · ${st.location}</span>:
                 <span class="school-status-value"></span>
             </li>`).join('');
@@ -805,7 +805,14 @@ class CataloniaMap {
         `;
         // textContent per evitar HTML injectat des del registre
         infoBox.querySelector('.school-icon').textContent = station.icon;
-        infoBox.querySelector('h4').textContent = station.name;
+        const title = infoBox.querySelector('h4');
+        title.textContent = station.name;
+        if (station.board) {
+            const badge = document.createElement('span');
+            badge.className = 'board-badge';
+            badge.textContent = station.board;
+            title.appendChild(badge);
+        }
         infoBox.querySelector('p').textContent = station.location;
     }
 

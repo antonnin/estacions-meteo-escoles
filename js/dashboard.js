@@ -28,6 +28,7 @@ function formatNumber(value, decimals = 1) {
 // Elements DOM
 const elements = {
     schoolName: document.getElementById('schoolName'),
+    schoolBoard: document.getElementById('schoolBoard'),
     schoolLocation: document.getElementById('schoolLocation'),
     schoolBadge: document.getElementById('schoolBadge'),
     startDate: document.getElementById('startDate'),
@@ -112,6 +113,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 function initializeUI() {
     elements.schoolName.textContent = currentSchool.name;
     elements.schoolLocation.textContent = currentSchool.location;
+    if (elements.schoolBoard) {
+        elements.schoolBoard.textContent = currentSchool.board || '';
+        elements.schoolBoard.hidden = !currentSchool.board;
+    }
     elements.schoolBadge.textContent = currentSchool.icon;
     elements.schoolBadge.style.background = currentSchool.gradient;
     

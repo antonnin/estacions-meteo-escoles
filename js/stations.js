@@ -88,7 +88,9 @@ const Stations = {
         if (typeof fieldsSpec === 'string') {
             try { fieldsSpec = JSON.parse(fieldsSpec); } catch (e) { fieldsSpec = null; }
         }
-        if (!fieldsSpec || !Object.keys(fieldsSpec).length) fieldsSpec = PROFILES[profile].fields;
+        // Sense camps explícits al registre, es detecten pels noms del canal (ensureFields).
+        // El perfil estàndard només és de reserva si el canal no es pot llegir.
+        if (!fieldsSpec || !Object.keys(fieldsSpec).length) fieldsSpec = null;
 
         const station = {
             id: String(raw.id),
@@ -103,6 +105,7 @@ const Stations = {
             coordinates: (raw.lat !== '' && raw.lat != null && raw.lng !== '' && raw.lng != null)
                 ? { lat: Number(raw.lat), lng: Number(raw.lng) } : null,
             profile,
+            board: String(raw.board || ''),
             thingspeak: { channelId: String(raw.channelId), readApiKey: raw.readApiKey || '' },
             active: raw.active !== false && raw.active !== 'FALSE' && raw.active !== 'no',
             fields: null,
@@ -133,13 +136,25 @@ const Stations = {
      */
     async ensureFields(station) {
         if (!station || station.fields) return station;
-        const info = await thingSpeakService.fetchChannelInfo(station.id);
+        let info = {};
+        try { info = await thingSpeakService.fetchChannelInfo(station.id); } catch (e) { info = {}; }
         const spec = {};
         for (let i = 1; i <= 8; i++) {
             const label = info[`field${i}`];
             if (!label) continue;
             const type = detectFieldType(label);
-            spec[`field${i}`] = { type, name: label.replace(/\s*[\(\[].*[\)\]]\s*$/, '').trim() || label };
+            // Els tipus coneguts porten el seu nom, icona i unitat; el genèric conserva el nom del centre
+            const own = label.replace(/\s*[\(\[].*[\)\]]\s*$/, '').trim() || label;
+            const unit = (/[\(\[]\s*([^\)\]]+?)\s*[\)\]]\s*$/.exec(label) || [])[1];
+            spec[`field${i}`] = type === 'generic'
+                ? { type, name: own, ...(unit ? { unit } : {}) }
+                : { type, name: own };
+        }
+        // Canal il·legible o sense noms: mapa estàndard antic com a reserva
+        if (!Object.keys(spec).length && PROFILES[station.profile] && PROFILES[station.profile].fields) {
+            station.fields = this.expandFields(PROFILES[station.profile].fields);
+            station.fieldsPending = false;
+            return station;
         }
         station.fields = this.expandFields(spec);
         station.fieldsPending = false;

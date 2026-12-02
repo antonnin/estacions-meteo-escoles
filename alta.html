@@ -38,18 +38,14 @@
             </div>
 
             <div class="chart-card" style="margin-bottom:1.5rem;">
-                <h3>1. Camps estàndard (micro:bit, ESP32…)</h3>
+                <h3>1. Camps: posa-los nom clar</h3>
                 <div id="profiles"></div>
             </div>
 
             <div class="chart-card" style="margin-bottom:1.5rem;">
                 <h3>2. Prepara el canal de ThingSpeak</h3>
-                <ol style="line-height:1.8;">
-                    <li>Crea un canal a <a href="https://thingspeak.com" target="_blank" rel="noopener">thingspeak.com</a> i posa nom a cada camp (<em>Temperatura</em>, <em>Humitat</em>…).</li>
-                    <li>A <strong>Sharing</strong>, marca <strong>«Share channel view with everyone»</strong> (canal públic). Així no cal publicar cap clau.</li>
-                    <li>Configura la placa perquè enviï les dades amb la <em>Write API Key</em>. <strong>Aquesta clau no s'ha de compartir mai.</strong></li>
-                </ol>
-                <p style="color:var(--gray-500);font-size:0.9rem;">Totes les plaques envien els mateixos sis camps, en aquest ordre: 1 Temperatura, 2 Humitat, 3 Lluminositat, 4 Pressió, 5 Altitud i 6 Vent. Els que no facis servir es deixen buits (el kit d'ESP32 no té anemòmetre). Si la teva placa és diferent, tria «Personalitzada» i posa bons noms als camps.</p>
+                <p style="margin:0.25rem 0 0.75rem;">Abans de continuar necessites un canal públic a ThingSpeak amb els camps amb nom i la placa enviant-hi dades. Ho tens explicat pas a pas a la guia:</p>
+                <p style="margin:0;"><a class="btn btn-primary" href="guia-thingspeak.html">📘 Guia pas a pas: alta a ThingSpeak i connexió de la placa</a></p>
             </div>
 
             <div class="chart-card" style="margin-bottom:1.5rem;">

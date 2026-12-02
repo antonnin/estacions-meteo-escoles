@@ -128,10 +128,10 @@
 /* CSS Variables - Light Weather Theme */
 :root {
     /* Primary Colors - Sky and weather themed */
-    --sky-light: #E8F4FD;
-    --sky-primary: #4A90D9;
-    --sky-deep: #2563EB;
-    --sky-dark: #1E40AF;
+    --sky-light: #E6F4F1;
+    --sky-primary: #14A394;
+    --sky-deep: #0F766E;
+    --sky-dark: #115E59;
     
     /* Accent Colors - Weather themed */
     --sun: #F59E0B;
@@ -753,21 +753,21 @@ body {
     align-items: center;
     gap: 8px;
     padding: 12px 24px;
-    background: var(--sky-deep);
-    color: var(--white);
+    background: rgba(15, 118, 110, 0.12);
+    color: var(--sky-dark);
+    border: 1px solid rgba(15, 118, 110, 0.35);
     border-radius: var(--radius-full);
     font-size: 0.95rem;
     font-weight: 600;
     transition: all var(--transition);
     text-decoration: none;
-    border: none;
     cursor: pointer;
 }
 
 .view-data-btn:hover {
-    background: var(--sky-dark);
+    background: rgba(15, 118, 110, 0.2);
     transform: translateX(4px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }
 
 /* School color themes */
@@ -909,13 +909,15 @@ body {
 }
 
 .btn-primary {
-    background: var(--sky-deep);
-    color: var(--white);
+    background: rgba(15, 118, 110, 0.12);
+    color: var(--sky-dark);
+    border: 1px solid rgba(15, 118, 110, 0.35);
 }
 
 .btn-primary:hover {
-    background: var(--sky-dark);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    background: rgba(15, 118, 110, 0.2);
+    color: var(--sky-dark);
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
     transform: translateY(-2px);
 }
 
@@ -955,9 +957,9 @@ body {
 }
 
 .quick-date-btn.active {
-    background: var(--sky-deep);
-    border-color: transparent;
-    color: var(--white);
+    background: rgba(15, 118, 110, 0.12);
+    border-color: rgba(15, 118, 110, 0.55);
+    color: var(--sky-dark);
 }
 
 /* Weather Cards - Dashboard */
@@ -1409,9 +1411,9 @@ body {
 }
 
 .sensor-btn.active {
-    background: var(--sky-deep);
-    border-color: transparent;
-    color: var(--white);
+    background: rgba(15, 118, 110, 0.12);
+    border-color: rgba(15, 118, 110, 0.55);
+    color: var(--sky-dark);
 }
 
 .sensor-btn span:first-child {
@@ -1927,7 +1929,7 @@ body {
 }
 .map-hint.visible { opacity: 1; }
 #catalonia-svg:focus { outline: none; }
-#catalonia-svg:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 8px; }
+#catalonia-svg:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; border-radius: 8px; }
 
 /* Menú amb 5 entrades: no es parteixen les etiquetes i s'estreteix en pantalles mitjanes */
 .nav-link { white-space: nowrap; }
@@ -1945,11 +1947,11 @@ body {
 .res-filter-label { font-weight: 600; color: var(--gray-700); margin-right: .25rem; }
 .res-chip { font: inherit; font-size: .95rem; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--gray-300); background: var(--white); color: var(--gray-700); cursor: pointer; }
 .res-chip:hover { border-color: var(--sky-primary); }
-.res-chip.is-active { background: var(--sky-deep); border-color: var(--sky-deep); color: var(--white); }
+.res-chip.is-active { background: rgba(15, 118, 110, 0.12); border-color: rgba(15, 118, 110, 0.55); color: var(--sky-dark); }
 .res-chip:focus-visible, .res-card:focus-visible { outline: 3px solid var(--sky-primary); outline-offset: 2px; }
 .res-phase { margin-bottom: 2.25rem; }
 .res-phase h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; color: var(--gray-900); }
-.res-num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--sky-deep); color: var(--white); font-size: .95rem; font-weight: 700; }
+.res-num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); color: var(--sky-dark); font-size: .95rem; font-weight: 700; }
 .res-phase-desc { margin: 0 0 1rem; color: var(--gray-600); }
 .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
 .res-card { display: flex; flex-direction: column; gap: .4rem; padding: 1.1rem; border-radius: var(--radius); background: var(--white); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; }
@@ -1959,9 +1961,9 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .res-card--soon { background: var(--gray-50); border-style: dashed; }
 .res-badges { display: flex; flex-wrap: wrap; gap: .3rem; }
 .res-badge { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: var(--gray-100); color: var(--gray-700); }
-.res-badge--docent { background: #DBEAFE; color: var(--sky-dark); }
-.res-badge--alumnat { background: #D1FAE5; color: #065F46; }
-.res-badge--board { background: #FEF3C7; color: #92400E; }
+.res-badge--docent { background: #F4C2A8; color: #7C2D12; }
+.res-badge--alumnat { background: #F2DC9B; color: #5C4100; }
+.res-badge--board { background: #E0E7FF; color: #3730A3; }
 .res-action { font-weight: 600; color: var(--sky-deep); font-size: .95rem; }
 .res-card--soon .res-action { color: var(--gray-500); font-weight: 500; }
 .guia { margin-bottom: 1rem; }
@@ -1975,7 +1977,7 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .guia-resum { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: 0 0 2rem; color: var(--gray-600); font-size: .95rem; }
 .guia-passos { list-style: none; counter-reset: pas; padding: 0; margin: 0; }
 .guia-passos > li { counter-increment: pas; position: relative; padding: 0 0 2rem 3.2rem; }
-.guia-passos > li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--sky-deep); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.guia-passos > li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); box-sizing: border-box; color: var(--sky-dark); font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .guia-passos > li::after { content: ''; position: absolute; left: 1.05rem; top: 2.4rem; bottom: .2rem; width: 2px; background: var(--gray-200); }
 .guia-passos > li:last-child::after { display: none; }
 .guia-passos h3 { margin: .2rem 0 .85rem; color: var(--gray-900); font-size: 1.2rem; }
@@ -2055,8 +2057,8 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .guia-index ol { list-style: none; margin: .6rem 0 .2rem; padding: 0; }
 .guia-index li { margin: 0; }
 .guia-index a { display: block; padding: .35rem .6rem; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; color: #475569; text-decoration: none; font-size: .92rem; line-height: 1.35; }
-.guia-index a:hover { background: var(--sky-light, #E8F4FD); }
-.guia-index a.actiu { border-left-color: var(--sky-deep, #2563EB); background: var(--sky-light, #E8F4FD); color: #1e293b; font-weight: 600; }
+.guia-index a:hover { background: var(--sky-light, #E6F4F1); }
+.guia-index a.actiu { border-left-color: var(--sky-deep, #0F766E); background: var(--sky-light, #E6F4F1); color: #1e293b; font-weight: 600; }
 .guia-passos > li { scroll-margin-top: 5.5rem; }
 
 @media (min-width: 1360px) {
@@ -2089,8 +2091,8 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 @media (max-width: 640px) { .res-board { grid-template-columns: 1fr; } .res-col--wide { grid-column: span 1; } .res-col--wide .res-col-guides { grid-template-columns: 1fr; } }
 
 /* Botó flotant per tornar al menú de guies */
-.guia-boto-guies { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: inline-flex; align-items: center; gap: .4rem; padding: .65rem 1.1rem; border-radius: 999px; background: var(--sky-deep); color: var(--white); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-md); }
-.guia-boto-guies:hover { background: var(--sky-dark); color: var(--white); }
+.guia-boto-guies { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: inline-flex; align-items: center; gap: .4rem; padding: .65rem 1.1rem; border-radius: 999px; background: rgba(230, 244, 241, 0.92); backdrop-filter: blur(6px); border: 1px solid rgba(15, 118, 110, 0.35); color: var(--sky-dark); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-md); }
+.guia-boto-guies:hover { background: rgba(204, 235, 229, 0.96); color: var(--sky-dark); }
 .res-guide .res-docs { font-size: .8rem; margin-top: .4rem; }
 
 /* Cards de les activitats: conceptes clau i posada a prova */
@@ -2107,3 +2109,92 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .guia-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, .88); overflow: auto; padding: 3rem 1rem 2rem; text-align: center; }
 .guia-zoom img { max-width: none; width: auto; height: auto; background: #fff; border-radius: 6px; cursor: zoom-out; }
 .guia-zoom-tanca { position: fixed; top: .75rem; right: 1rem; z-index: 10000; padding: .5rem 1rem; border: 0; border-radius: 999px; background: #fff; color: #0f172a; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+/* Etiqueta amb el nom de la placa al costat del nom de l'estació */
+.board-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.board-badge[hidden] { display: none; }
+
+/* Capçalera de l'estació: municipi i etiqueta de placa en una sola línia */
+.dashboard-title h1 .school-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 8px;
+}
+.dashboard-title h1 .school-sub > span { display: inline; margin-top: 0; }
+.dashboard-title h1 .school-sub .board-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #3730a3;
+    background: #e0e7ff;
+    border-radius: 999px;
+}
+.dashboard-title h1 .school-sub .board-badge[hidden] { display: none; }
+
+/* Guia de l'estació: títols de les parts del bucle (A–F) i subapartats (E1–E4) */
+.guia-part {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2.2rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #99f6e4;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary, #1f2937);
+}
+.guia-part-lletra {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 8px;
+    background: #0f766e;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+.guia-subpart {
+    margin: 1.6rem 0 0.5rem;
+    padding: 0.15rem 0 0.15rem 0.75rem;
+    border-left: 4px solid #5eead4;
+    font-size: 1.02rem;
+    font-weight: 700;
+}
+.guia-subpart-id {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.4rem;
+    border-radius: 6px;
+    background: #ccfbf1;
+    color: #115e59;
+    font-size: 0.85rem;
+}
+.visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}

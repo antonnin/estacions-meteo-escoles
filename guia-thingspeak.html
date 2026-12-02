@@ -8,7 +8,10 @@
       name="description"
       content="Pas a pas per crear el compte i el canal públic de ThingSpeak i copiar la Write API Key de la placa"
     />
-    <title>Alta a ThingSpeak i connexió de la placa | Estacions Meteorològiques en Xarxa</title>
+    <title>
+      Alta a ThingSpeak i connexió de la placa | Estacions Meteorològiques en
+      Xarxa
+    </title>
 
     <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,134 +69,347 @@
         <ol class="guia-passos">
           <li>
             <h3>Obre ThingSpeak</h3>
-            <p>Entra a <a href="https://thingspeak.mathworks.com" target="_blank" rel="noopener">thingspeak.mathworks.com</a> i prem <strong>Get Started For Free</strong>.</p>
+            <p>
+              Entra a
+              <a
+                href="https://thingspeak.mathworks.com"
+                target="_blank"
+                rel="noopener"
+                >thingspeak.mathworks.com</a
+              >
+              i prem <strong>Get Started For Free</strong>.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/01-inici.jpg" alt="Pàgina d'inici de ThingSpeak amb el botó verd Get Started For Free" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/01-inici.jpg"
+                alt="Pàgina d'inici de ThingSpeak amb el botó verd Get Started For Free"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Prem «Sign In»</h3>
-            <p>ThingSpeak fa servir els comptes de MathWorks. L'ús és gratuït per a projectes no comercials, amb alguns límits.</p>
+            <p>
+              ThingSpeak fa servir els comptes de MathWorks. L'ús és gratuït per
+              a projectes no comercials, amb alguns límits.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/02-sign-in.png" alt="Pàgina d'explicació de ThingSpeak amb el botó verd Sign In" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/02-sign-in.png"
+                alt="Pàgina d'explicació de ThingSpeak amb el botó verd Sign In"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Inicia la sessió o crea el compte</h3>
-            <p>Si ja tens un compte de MathWorks, escriu el correu i prem <strong>Next</strong>. Si no, prem <strong>Create Account</strong>.</p>
+            <p>
+              Si ja tens un compte de MathWorks, escriu el correu i prem
+              <strong>Next</strong>. Si no, prem
+              <strong>Create Account</strong>.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/03-mathworks.png" alt="Pantalla d'inici de sessió de MathWorks amb el camp de correu i l'enllaç Create Account" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/03-mathworks.png"
+                alt="Pantalla d'inici de sessió de MathWorks amb el camp de correu i l'enllaç Create Account"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Crea el compte</h3>
-            <p>Escriu el correu i segueix els passos de MathWorks (verificació del correu i dades bàsiques). Et recomanem un compte <strong>per centre educatiu</strong>, no personal, perquè el canal continuï actiu encara que canviï el professorat.</p>
+            <p>
+              Escriu el correu i segueix els passos de MathWorks (verificació
+              del correu i dades bàsiques). Et recomanem un compte
+              <strong>per centre educatiu</strong>, no personal, perquè el canal
+              continuï actiu encara que canviï el professorat.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/04-crear-compte.png" alt="Pantalla de creació de compte de MathWorks amb el camp de correu" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/04-crear-compte.png"
+                alt="Pantalla de creació de compte de MathWorks amb el camp de correu"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Crea un canal nou</h3>
-            <p>Un cop dins, ves a <strong>Channels → My Channels</strong> i prem <strong>New Channel</strong>.</p>
+            <p>
+              Un cop dins, ves a <strong>Channels → My Channels</strong> i prem
+              <strong>New Channel</strong>.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/05-my-channels.png" alt="Pàgina My Channels de ThingSpeak amb el botó verd New Channel" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/05-my-channels.png"
+                alt="Pàgina My Channels de ThingSpeak amb el botó verd New Channel"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Posa nom al canal i activa els camps</h3>
-            <p>A <strong>Name</strong> posa el nom de l'estació (per exemple, <em>Estació Meteorològica Escola Exemple</em>). No cal tenir tots els sensors: <strong>activa només els camps dels sensors que tens</strong>. Però cada mesura té sempre el seu número de camp, <strong>sense canviar-lo</strong>, perquè és el que espera el web (és el mateix per a la micro:bit i l'ESP32):</p>
+            <p>
+              A <strong>Name</strong> posa el nom de l'estació (per exemple,
+              <em>Estació Meteorològica Escola Exemple</em>). No cal tenir tots
+              els sensors:
+              <strong>activa només els camps dels sensors que tens</strong>.
+            </p>
+            <p>
+              Cada mesura pot anar a <strong>qualsevol camp</strong> (Field 1 a
+              Field 8), en l'ordre que vulguis. El web reconeix de quina
+              magnitud es tracta <strong>pel nom que posis al camp</strong>, per
+              això és important que el nom
+              <strong>inclogui la magnitud</strong> (<em>Temperatura</em>,
+              <em>Humitat</em>…) i, entre parèntesis, la unitat. Aquestes són
+              les magnituds que es reconeixen:
+            </p>
             <table class="guia-taula">
-              <thead><tr><th>Camp</th><th>Nom suggerit</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Magnitud</th>
+                  <th>Nom suggerit al camp</th>
+                  <th>Paraules que el web reconeix</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td>Field 1</td><td>Temperatura (°C)</td></tr>
-                <tr><td>Field 2</td><td>Humitat (%)</td></tr>
-                <tr><td>Field 3</td><td>Lluminositat (%)</td></tr>
-                <tr><td>Field 4</td><td>Pressió (hPa)</td></tr>
-                <tr><td>Field 5</td><td>Altitud (m)</td></tr>
-                <tr><td>Field 6</td><td>Vent (km/h)</td></tr>
+                <tr>
+                  <td>🌡️ Temperatura</td>
+                  <td>Temperatura (°C)</td>
+                  <td>temperatura, temp, temperature</td>
+                </tr>
+                <tr>
+                  <td>💧 Humitat</td>
+                  <td>Humitat (%)</td>
+                  <td>humitat, humedad, humidity</td>
+                </tr>
+                <tr>
+                  <td>☀️ Lluminositat</td>
+                  <td>Lluminositat (%)</td>
+                  <td>llum, lluminositat, light, lux, solar</td>
+                </tr>
+                <tr>
+                  <td>📊 Pressió</td>
+                  <td>Pressió (hPa)</td>
+                  <td>pressió, presión, pressure, hPa</td>
+                </tr>
+                <tr>
+                  <td>⛰️ Altitud</td>
+                  <td>Altitud (m)</td>
+                  <td>altitud, altura, altitude</td>
+                </tr>
+                <tr>
+                  <td>💨 Vent</td>
+                  <td>Vent (km/h)</td>
+                  <td>vent, viento, wind</td>
+                </tr>
+                <tr>
+                  <td>🌧️ Pluja</td>
+                  <td>Pluja (mm)</td>
+                  <td>pluja, lluvia, rain</td>
+                </tr>
+                <tr>
+                  <td>🫧 Pols (partícules)</td>
+                  <td>Pols (µg/m³)</td>
+                  <td>pols, polvo, dust, PM2.5, PM10</td>
+                </tr>
+                <tr>
+                  <td>🔋 Bateria</td>
+                  <td>Bateria (V)</td>
+                  <td>bateria, battery, volt</td>
+                </tr>
+                <tr>
+                  <td>📶 Senyal Wi-Fi</td>
+                  <td>Senyal Wi-Fi (dBm)</td>
+                  <td>senyal, signal, rssi</td>
+                </tr>
               </tbody>
             </table>
-            <p>Els sis camps són els mateixos per a la micro:bit i l'ESP32. Els camps dels sensors que no tinguis, deixa'ls sense activar: el web només mostra les mesures que arriben. Fes scroll avall fins al final del formulari i prem <strong>Save Channel</strong>.</p>
+            <p class="guia-av">
+              <strong>Important:</strong> si el nom del camp no conté cap
+              d'aquestes paraules (per exemple, només <em>Camp 1</em> o
+              <em>Sensor A</em>), el web mostrarà el valor tal com arriba, però
+              <strong>no sabrà de quina magnitud és</strong> i no el podrà
+              comparar amb altres estacions. Els camps dels sensors que no
+              tinguis, deixa'ls sense activar ni nomenar. Fes scroll avall fins
+              al final del formulari i prem <strong>Save Channel</strong>.
+            </p>
+            <p>
+              <em>Nota:</em> els programes d'aquesta guia (micro:bit i ESP32)
+              envien temperatura, humitat, lluminositat, pressió i altitud als
+              camps 1 a 5. Si tu els poses en un altre ordre, recorda que al
+              programa de la placa cada valor ha d'anar al camp que has nomenat.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/06-nou-canal.png" alt="Formulari New Channel amb el nom de l'estació i els camps Temperatura, Humitat, Lluminositat, Pressió i Vent activats" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/06-nou-canal.png"
+                alt="Formulari New Channel amb el nom de l'estació i els camps Temperatura, Humitat, Lluminositat, Pressió i Vent activats"
+                loading="lazy"
+              />
             </figure>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/06b-guardar-canal.png" alt="Final del formulari amb el botó verd Save Channel" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/06b-guardar-canal.png"
+                alt="Final del formulari amb el botó verd Save Channel"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Fes el canal públic</h3>
-            <p>Obre la pestanya <strong>Sharing</strong>, marca <strong>Share channel view with everyone</strong> i desa els canvis. Si el canal no és públic, el web no podrà mostrar les dades.</p>
+            <p>
+              Obre la pestanya <strong>Sharing</strong>, marca
+              <strong>Share channel view with everyone</strong> i desa els
+              canvis. Si el canal no és públic, el web no podrà mostrar les
+              dades.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/07-sharing.png" alt="Pestanya Sharing d'un canal de ThingSpeak amb l'opció Share channel view with everyone seleccionada" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/07-sharing.png"
+                alt="Pestanya Sharing d'un canal de ThingSpeak amb l'opció Share channel view with everyone seleccionada"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Copia la Write API Key i el Channel ID</h3>
-            <p>A la pestanya <strong>API Keys</strong> copia la <strong>Write API Key</strong>: és la clau que posaràs al programa de la placa. Apunta també el <strong>Channel ID</strong> (el número que surt a sota del nom del canal): el necessitaràs per a l'alta al web.</p>
-            <p class="guia-av"><strong>La Write API Key no es comparteix mai</strong>: qui la tingui pot escriure dades al teu canal. No la publiquis ni la pugis a git. Si fas servir una ESP32, mira també l'<a href="#annex-mqtt">annex</a>: necessitaràs un dispositiu MQTT.</p>
+            <p>
+              A la pestanya <strong>API Keys</strong> copia la
+              <strong>Write API Key</strong>: és la clau que posaràs al programa
+              de la placa. Apunta també el <strong>Channel ID</strong> (el
+              número que surt a sota del nom del canal): el necessitaràs per a
+              l'alta al web.
+            </p>
+            <p class="guia-av">
+              <strong>La Write API Key no es comparteix mai</strong>: qui la
+              tingui pot escriure dades al teu canal. No la publiquis ni la
+              pugis a git. Si fas servir una ESP32, mira també l'<a
+                href="#annex-mqtt"
+                >annex</a
+              >: necessitaràs un dispositiu MQTT.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/08-api-keys.png" alt="Pestanya API Keys d'un canal amb la Write API Key i la Read API Key" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/08-api-keys.png"
+                alt="Pestanya API Keys d'un canal amb la Write API Key i la Read API Key"
+                loading="lazy"
+              />
             </figure>
           </li>
           <li>
             <h3>Comprova que arriben dades</h3>
-            <p>Quan la placa estigui programada i connectada al Wi-Fi, obre la pestanya <strong>Public View</strong> del canal: al cap d'uns minuts hi haurien d'aparèixer punts als gràfics de cada camp. ThingSpeak accepta com a màxim una escriptura cada 15 segons per canal.</p>
+            <p>
+              Quan la placa estigui programada i connectada al Wi-Fi, obre la
+              pestanya <strong>Public View</strong> del canal: al cap d'uns
+              minuts hi haurien d'aparèixer punts als gràfics de cada camp.
+              ThingSpeak accepta com a màxim una escriptura cada 15 segons per
+              canal.
+            </p>
             <figure class="guia-fig">
-              <img src="assets/guies/thingspeak/09-public-view.png" alt="Pestanya Public View d'un canal de ThingSpeak amb les dades del canal i els gràfics dels camps Temperatura i Humitat" loading="lazy" />
+              <img
+                src="assets/guies/thingspeak/09-public-view.png"
+                alt="Pestanya Public View d'un canal de ThingSpeak amb les dades del canal i els gràfics dels camps Temperatura i Humitat"
+                loading="lazy"
+              />
             </figure>
-            <p>Un camp sense sensor connectat (a la captura, <strong>Humitat</strong>) es mostra buit: no s'hi dibuixa cap punt.</p>
+            <p>
+              Un camp sense sensor connectat (a la captura,
+              <strong>Humitat</strong>) es mostra buit: no s'hi dibuixa cap
+              punt.
+            </p>
           </li>
           <li id="annex-mqtt">
             <h3>Annex · ESP32: crea el dispositiu MQTT</h3>
             <p>
-              <strong>Només per a l'ESP32.</strong> La micro:bit n'hi ha prou amb la
-              Write API Key; el programa de l'ESP32 a STEAMakersBlocks s'identifica
-              amb un <strong>dispositiu MQTT</strong> de ThingSpeak, que té tres
-              credencials pròpies: <code>Client ID</code>, <code>Username</code> i
-              <code>Password</code>. Necessites el canal ja creat (pas 5 a 8) i el
-              seu <strong>Channel ID</strong>.
+              <strong>Només per a l'ESP32.</strong> La micro:bit n'hi ha prou
+              amb la Write API Key; el programa de l'ESP32 a STEAMakersBlocks
+              s'identifica amb un <strong>dispositiu MQTT</strong> de
+              ThingSpeak, que té tres credencials pròpies:
+              <code>Client ID</code>, <code>Username</code> i
+              <code>Password</code>. Necessites el canal ja creat (pas 5 a 8) i
+              el seu <strong>Channel ID</strong>.
             </p>
             <ol class="guia-llista">
               <li>
                 Al menú de ThingSpeak, prem <strong>Devices → MQTT</strong>.
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-01-devices-mqtt.png" alt="Pàgina d'un canal de ThingSpeak amb el menú Devices desplegat i l'opció MQTT marcada en vermell" loading="lazy" /></figure>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-01-devices-mqtt.png"
+                    alt="Pàgina d'un canal de ThingSpeak amb el menú Devices desplegat i l'opció MQTT marcada en vermell"
+                    loading="lazy"
+                  />
+                </figure>
               </li>
               <li>
-                Prem <strong>Add a new device</strong>, posa-li un nom (per exemple,
-                el de l'estació) i, si vols, una descripció.
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-02-add-device.png" alt="Pàgina MQTT Devices amb el botó verd Add a new device marcat en vermell i el missatge No devices added" loading="lazy" /></figure>
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-03-formulari.png" alt="Quadre Add a new device amb el nom i la descripció del dispositiu i, a sota, el canal autoritzat amb Allow Publish i Allow Subscribe marcats" loading="lazy" /></figure>
+                Prem <strong>Add a new device</strong>, posa-li un nom (per
+                exemple, el de l'estació) i, si vols, una descripció.
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-02-add-device.png"
+                    alt="Pàgina MQTT Devices amb el botó verd Add a new device marcat en vermell i el missatge No devices added"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-03-formulari.png"
+                    alt="Quadre Add a new device amb el nom i la descripció del dispositiu i, a sota, el canal autoritzat amb Allow Publish i Allow Subscribe marcats"
+                    loading="lazy"
+                  />
+                </figure>
               </li>
               <li>
-                A <strong>Authorize Channels</strong>, tria el teu canal de la llista
-                i prem <strong>Add Channel</strong>. L'estació només envia dades, així
-                que n'hi ha prou amb el permís de <strong>publicar</strong>
-                (<em>publish</em>). <strong>Comprova que el canal surt a la llista
-                Authorized Channel</strong> (amb el seu número) abans de prémer
-                <strong>Add Device</strong>: si prems Add Device sense afegir el canal,
-                el dispositiu es crea sense cap canal autoritzat.
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-04-selecciona-canal.png" alt="Llista desplegable Select a Channel amb el canal Estació Meteorològica Escola Exemple a Your Recent Channels marcat en vermell" loading="lazy" /></figure>
+                A <strong>Authorize Channels</strong>, tria el teu canal de la
+                llista i prem <strong>Add Channel</strong>. L'estació només
+                envia dades, així que n'hi ha prou amb el permís de
+                <strong>publicar</strong> (<em>publish</em>).
+                <strong
+                  >Comprova que el canal surt a la llista Authorized
+                  Channel</strong
+                >
+                (amb el seu número) abans de prémer <strong>Add Device</strong>:
+                si prems Add Device sense afegir el canal, el dispositiu es crea
+                sense cap canal autoritzat.
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-04-selecciona-canal.png"
+                    alt="Llista desplegable Select a Channel amb el canal Estació Meteorològica Escola Exemple a Your Recent Channels marcat en vermell"
+                    loading="lazy"
+                  />
+                </figure>
               </li>
               <li>
                 ThingSpeak et mostra el <code>Client ID</code>, el
                 <code>Username</code> i el <code>Password</code>. Prem
                 <strong>Download Credentials</strong> o copia'ls ara mateix:
                 <strong>la contrasenya només es mostra aquesta vegada</strong>.
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-05-credencials.png" alt="Finestra New Device Added amb el Client ID, el Username i el Password del dispositiu (tapats) i el botó Download Credentials marcat en vermell" loading="lazy" /></figure>
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-05-credencials.png"
+                    alt="Finestra New Device Added amb el Client ID, el Username i el Password del dispositiu (tapats) i el botó Download Credentials marcat en vermell"
+                    loading="lazy"
+                  />
+                </figure>
               </li>
               <li>
-                Prem <strong>Done</strong>. Al llistat de dispositius MQTT comprova que
-                el canal surt a <strong>Authorized Channels and Permissions</strong>,
-                amb <em>publish</em> marcat. Si hi diu <em>No channels authorized</em>,
-                prem <strong>Edit</strong> i afegeix el canal.
-                <figure class="guia-fig"><img src="assets/guies/thingspeak/mqtt-06-llista.png" alt="Llistat MQTT Devices amb el dispositiu creat, el canal autoritzat amb publish i subscribe marcats i el Client ID tapat" loading="lazy" /></figure>
+                Prem <strong>Done</strong>. Al llistat de dispositius MQTT
+                comprova que el canal surt a
+                <strong>Authorized Channels and Permissions</strong>, amb
+                <em>publish</em> marcat. Si hi diu
+                <em>No channels authorized</em>, prem <strong>Edit</strong> i
+                afegeix el canal.
+                <figure class="guia-fig">
+                  <img
+                    src="assets/guies/thingspeak/mqtt-06-llista.png"
+                    alt="Llistat MQTT Devices amb el dispositiu creat, el canal autoritzat amb publish i subscribe marcats i el Client ID tapat"
+                    loading="lazy"
+                  />
+                </figure>
               </li>
             </ol>
             <p class="guia-av">
-              <strong>Les credencials no es comparteixen mai</strong>: qui les tingui
-              pot escriure dades al teu canal. No les publiquis ni les pugis a git, i
-              no les posis en captures.
+              <strong>Les credencials no es comparteixen mai</strong>: qui les
+              tingui pot escriure dades al teu canal. No les publiquis ni les
+              pugis a git, i no les posis en captures.
             </p>
             <p>
               Aquestes tres credencials les posaràs al bloc

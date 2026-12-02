@@ -61,12 +61,18 @@
             proves), BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span
           >
         </div>
-        <p class="guia-concepte"><strong>Navegador:</strong> fes servir sempre <strong>Google Chrome</strong>. Per transferir el programa, el navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i això només ho permeten Chrome i els navegadors basats en Chromium. Amb Firefox o Safari, MakeCode no troba la placa i el botó Transfereix no la connecta.</p>
-
+        <p class="guia-av">
+          <strong>Navegador:</strong> fes servir sempre
+          <strong>Google Chrome</strong>. Per transferir el programa, el
+          navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i
+          això només ho permeten Chrome i els navegadors basats en Chromium. Amb
+          Firefox o Safari, MakeCode no troba la placa i el botó Transfereix no
+          la connecta.
+        </p>
 
         <ol class="guia-passos">
           <li>
-            <h3>Reuneix el material i el canal de ThingSpeak</h3>
+            <h3>Llista de material i el canal ID de ThingSpeak</h3>
             <p>
               Necessites: micro:bit, extensió IoT:bit, pantalla OLED (per a les
               proves), sensor BME280, sensor de llum, anemòmetre, un cable USB i
@@ -84,7 +90,8 @@
               Si has fet la guia
               <a href="guia-microbit-sensors.html">Aprèn els sensors</a>, ja
               tens els sensors connectats a l'extensió IoT:bit. Comprova que
-              cadascun continua al seu pin (amb l'extensió apagada):
+              cadascun continua connectat al seu pin (amb l'extensió i la placa
+              micro:bit apagades):
             </p>
             <ul>
               <li><strong>Sensor de llum:</strong> pin P1</li>
@@ -321,22 +328,30 @@
                 (a l'exemple, <code>your_write_API_key</code>).
               </li>
               <li>
-                <strong>Camps:</strong> assigna cada mesura al seu camp, segons
-                aquesta taula (és l'ordre que espera el web). El bloc admet fins
-                a <strong>8 camps</strong> (botó <strong>+</strong>); en aquest
-                exemple amb la micro:bit en fem servir 6.
+                <strong>Camps:</strong>
+                <strong>omple'ls amb els sensors que tinguis al centre</strong>,
+                en l'ordre que vulguis. El web reconeix cada mesura pel
+                <strong>nom que li has posat al camp a ThingSpeak</strong>
+                (<em>Temperatura</em>, <em>Humitat</em>, <em>Vent</em>…), que ha
+                d'incloure la magnitud. El bloc admet fins a
+                <strong>8 camps</strong> (botó <strong>+</strong>). La taula és
+                només l'exemple amb els sensors del kit (5 camps).
               </li>
               <li>
-                <strong>Sensors que no tens:</strong> a ThingSpeak activa només
-                els camps dels teus sensors. Si no tens l'últim de la llista,
-                treu-ne el camp del bloc amb el botó <strong>−</strong>.
+                <strong>Sensors que no tens:</strong> a ThingSpeak activa i posa
+                nom només als camps dels teus sensors: el web ignora els camps
+                sense nom. Si no tens l'últim de la llista, treu-ne el camp del
+                bloc amb el botó <strong>−</strong>. Si en tens més
+                (pluviòmetre, sensor de pols…), afegeix-hi camps amb el botó
+                <strong>+</strong>. No cal enviar l'altitud: la micro:bit no la
+                mesura.
               </li>
             </ul>
             <table class="guia-taula">
               <thead>
                 <tr>
                   <th>Camp</th>
-                  <th>Mesura</th>
+                  <th>Mesura (nom del camp a ThingSpeak)</th>
                   <th>Bloc</th>
                 </tr>
               </thead>
@@ -363,11 +378,6 @@
                 </tr>
                 <tr>
                   <td>Field 5</td>
-                  <td>Altitud (m)</td>
-                  <td>un número fix: l'altitud del centre (la micro:bit no la mesura)</td>
-                </tr>
-                <tr>
-                  <td>Field 6</td>
                   <td>Vent (km/h)</td>
                   <td>wind speed(m/s) at pin P2 × 3,6</td>
                 </tr>

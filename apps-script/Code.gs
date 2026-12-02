@@ -21,7 +21,7 @@ var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
 var DATA_PREFIX = 'd_';
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
-  'channelId', 'readApiKey', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes'];
+  'channelId', 'readApiKey', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
 var DATA_COLS = ['created_at', 'field1', 'field2', 'field3', 'field4', 'field5', 'field6', 'field7', 'field8'];
 var TS_BASE = 'https://api.thingspeak.com';
 var MAX_HISTORY_ROWS = 20000;
@@ -138,12 +138,16 @@ function clearCache_() {
 
 /** Busca en les respostes la primera pregunta que contingui algun dels textos (sense accents/majúscules) */
 function pick_(namedValues, needles) {
-  for (var key in namedValues) {
-    var k = norm_(key);
-    for (var i = 0; i < needles.length; i++) {
-      if (k.indexOf(norm_(needles[i])) !== -1) {
+  // Les paraules clau es proven per ordre (de la més específica a la més general) i, per a cadascuna,
+  // totes les preguntes. Així "nom de l'estació" guanya a "nom", que també apareix dins de
+  // "només si el canal és privat" (la pregunta de la Read API Key).
+  for (var i = 0; i < needles.length; i++) {
+    var needle = norm_(needles[i]);
+    for (var key in namedValues) {
+      if (norm_(key).indexOf(needle) !== -1) {
         var v = namedValues[key];
-        return String(Array.isArray(v) ? v[0] : v).trim();
+        var text = String(Array.isArray(v) ? v[0] : v).trim();
+        if (text) return text;
       }
     }
   }
@@ -163,6 +167,16 @@ function profileFromLabel_(label) {
   if (l.indexOf('personalitz') !== -1) return 'personalitzat';
   // micro:bit, ESP32 i qualsevol placa que segueixi el mapa estàndard de camps
   return 'estandard';
+}
+
+/** Etiqueta curta de la placa, per mostrar-la a la web i fer estadística */
+function boardFromLabel_(label) {
+  var l = norm_(label);
+  if (!l) return '';
+  if (l.indexOf('micro') !== -1) return 'micro:bit';
+  if (l.indexOf('esp32') !== -1) return 'ESP32';
+  if (l.indexOf('personalitz') !== -1) return 'Personalitzada';
+  return String(label).trim().substring(0, 30);
 }
 
 /** Mateixes regles que detectFieldType a js/boards.js */
@@ -206,7 +220,9 @@ function onFormSubmit(e) {
 
   var channelId = pick_(nv, ['channel id', 'id del canal']).replace(/\D/g, '');
   var readKey = pick_(nv, ['read api key', 'clau de lectura']);
-  var profile = profileFromLabel_(pick_(nv, ['tipus de placa', 'placa']));
+  var placaLabel = pick_(nv, ['tipus de placa', 'placa']);
+  var profile = profileFromLabel_(placaLabel);
+  var placa = boardFromLabel_(placaLabel);
   var estat = STATUS.PENDING, notes = '', fields = '';
 
   // Validació contra ThingSpeak
@@ -217,14 +233,20 @@ function onFormSubmit(e) {
       notes = 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.';
     } else {
       var info = JSON.parse(res.getContentText()).channel || {}; // feeds.json porta els noms dels camps a 'channel'
-      if (profile === 'personalitzat') {
-        var spec = {};
-        for (var i = 1; i <= 8; i++) {
-          var label = info['field' + i];
-          if (label) spec['field' + i] = { type: detectType_(label), name: String(label).replace(/\s*[\(\[].*[\)\]]\s*$/, '').trim() || label };
-        }
-        fields = JSON.stringify(spec);
+      // Sempre es desen els camps pel nom que tenen a ThingSpeak (sense mapa fix per posició)
+      var spec = {};
+      for (var i = 1; i <= 8; i++) {
+        var label = info['field' + i];
+        if (!label) continue;
+        var type = detectType_(label);
+        var own = String(label).replace(/\s*[\(\[].*[\)\]]\s*$/, '').trim() || label;
+        var um = /[\(\[]\s*([^\)\]]+?)\s*[\)\]]\s*$/.exec(String(label));
+        var def = { type: type, name: own };
+        if (type === 'generic' && um) def.unit = um[1];
+        spec['field' + i] = def;
       }
+      if (Object.keys(spec).length) fields = JSON.stringify(spec);
+      else notes = 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.';
       if (readKey) notes = 'Canal privat: la Read API Key serà pública a la web.';
     }
   } catch (err) {
@@ -243,7 +265,7 @@ function onFormSubmit(e) {
     lat: coords.lat, lng: coords.lng,
     website: pick_(nv, ['web']), profile: profile, channelId: channelId, readApiKey: readKey,
     fields: fields, estat: estat, contacte: pick_(nv, ['correu', 'contacte', 'email']),
-    dataAlta: new Date(), ultimaRecollida: '', notes: notes
+    dataAlta: new Date(), ultimaRecollida: '', notes: notes, placa: placa
   };
   sh.appendRow(STATION_COLS.map(function (c) { return safe_(row[c]); }));
 
@@ -459,7 +481,7 @@ function publicStations_() {
     var o = {
       id: s.id, name: s.name, location: s.location, comarca: s.comarca,
       lat: s.lat === '' ? null : s.lat, lng: s.lng === '' ? null : s.lng,
-      website: s.website, profile: s.profile, channelId: String(s.channelId)
+      website: s.website, profile: s.profile, channelId: String(s.channelId), board: s.placa || ''
     };
     if (s.readApiKey) o.readApiKey = String(s.readApiKey);
     if (s.fields) { try { o.fields = JSON.parse(s.fields); } catch (err) { /* ignora JSON mal format */ } }

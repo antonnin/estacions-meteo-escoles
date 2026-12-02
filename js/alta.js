@@ -3,23 +3,14 @@
  */
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---- 1. Perfils
+// ---- 1. Camps reconeguts (per nom)
 function renderProfiles() {
     const box = document.getElementById('profiles');
-    box.innerHTML = Object.entries(PROFILES).filter(([, p]) => !p.hidden).map(([id, p]) => {
-        let table = '<p style="color:var(--gray-500);margin:0.25rem 0 0;">Els camps es detecten pels noms que posis a ThingSpeak.</p>';
-        if (p.fields) {
-            const rows = Object.entries(p.fields).map(([k, f]) => {
-                const t = expandField(f);
-                const note = t.scale !== 1 ? ` <small>(el valor s'envia en cm/h; el web el converteix a km/h)</small>` : '';
-                return `<tr><td><code>${k}</code></td><td>${t.icon} ${esc(t.name)}</td><td>${esc(t.unit)}${note}</td></tr>`;
-            }).join('');
-            table = `<table style="width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.95rem;">
-                <thead><tr style="text-align:left;"><th>Camp</th><th>Magnitud</th><th>Unitat</th></tr></thead><tbody>${rows}</tbody></table>`;
-        }
-        return `<details style="margin:0.5rem 0;"><summary style="cursor:pointer;font-weight:600;">${esc(p.label)}</summary>
-            <p style="margin:0.5rem 0 0;">${esc(p.description)}</p>${table}</details>`;
-    }).join('');
+    const known = Object.entries(FIELD_TYPES).filter(([k]) => k !== 'generic').map(([, t]) => `<li>${t.icon} ${esc(t.name)} (${esc(t.unit)})</li>`).join('');
+    box.innerHTML = `<p style="margin:0 0 0.5rem;">No cal seguir cap ordre: la web llegeix els <strong>noms</strong> que posis als camps de ThingSpeak (fins a 8) i en deduïx la magnitud. Els camps sense nom s'ignoren.</p>
+        <details style="margin:0.5rem 0;"><summary style="cursor:pointer;font-weight:600;">Magnituds que es reconeixen</summary>
+        <ul style="columns:2;margin:0.5rem 0 0 1.2rem;">${known}</ul>
+        <p style="margin:0.5rem 0 0;color:var(--gray-500);font-size:0.9rem;">Exemples de noms: <em>Temperatura (ºC)</em>, <em>Humitat (%)</em>, <em>Lluminositat (%)</em>, <em>Pressió (hPa)</em>, <em>Altitud (m)</em>, <em>Vent (km/h)</em>. Un nom no reconegut es mostra igualment amb el teu text, però no es compara amb altres estacions.</p></details>`;
 }
 
 // ---- 3. Comprovador de canal
@@ -59,24 +50,11 @@ async function checkChannel() {
             const items = fields.map(([k, label]) => {
                 const t = FIELD_TYPES[detectFieldType(label)];
                 const generic = detectFieldType(label) === 'generic';
-                return `<li><code>${k}</code> «${esc(label)}» → ${generic ? '❓ no reconegut' : `${t.icon} ${t.name}`}</li>`;
+                return `<li><code>${k}</code> «${esc(label)}» → ${generic ? '📈 valor genèric (no es compara)' : `${t.icon} ${t.name}`}</li>`;
             }).join('');
-            lines.push(`Camps detectats:<ul style="margin:0.25rem 0 0.5rem 1.2rem;">${items}</ul>`);
-            // Perfil estàndard: el tipus depèn del NÚMERO de camp, no del nom. Avisem si no quadra.
-            const std = typeof STANDARD_FIELDS !== 'undefined' ? STANDARD_FIELDS : null;
-            const mismatch = std ? fields.filter(([k, l]) => {
-                const d = detectFieldType(l);
-                return d !== 'generic' && std[k] && std[k].type !== d;
-            }) : [];
-            if (mismatch.length) {
-                const txt = mismatch.map(([k, l]) => `<code>${k}</code> «${esc(l)}» (a l'estàndard és ${esc(FIELD_TYPES[std[k].type].name.toLowerCase())})`).join(', ');
-                lines.push(`⚠️ Perfil estàndard: ${txt}. Si els camps van en un altre ordre, tria <strong>Personalitzada</strong> al formulari; si no, la web els mostraria amb la magnitud equivocada.`);
-            }
-            if (fields.some(([k]) => /^field[78]$/.test(k))) {
-                lines.push('ℹ️ El perfil estàndard només fa servir els camps 1 a 6; els camps 7 i 8 s\'ignoren.');
-            }
+            lines.push(`Així es mostraran els camps:<ul style="margin:0.25rem 0 0.5rem 1.2rem;">${items}</ul>`);
             if (fields.some(([, l]) => detectFieldType(l) === 'generic')) {
-                lines.push('ℹ️ Els camps «no reconeguts» es mostraran com a valor genèric. Canvia-ne el nom si vols que surtin amb la seva icona.');
+                lines.push('ℹ️ Els camps «no reconeguts» es mostraran amb el nom que has posat, sense icona i sense comparar-se amb altres estacions. Canvia-ne el nom si vols que es reconegui la magnitud.');
             }
         }
 

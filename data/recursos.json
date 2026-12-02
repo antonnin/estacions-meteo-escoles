@@ -75,16 +75,6 @@
           "status": "available"
         }
       ],
-      "docs": [
-        {
-          "title": "iot:kit Introduction (PDF)",
-          "url": "https://docs.rs-online.com/0720/A700000007852720.pdf"
-        },
-        {
-          "title": "Smart Science IoT Kit (wiki d'Elecfreaks, en anglès)",
-          "url": "https://wiki.elecfreaks.com/en/microbit/wisdom-life/microbit-smart-science-iot-kit/"
-        }
-      ],
       "fase": 2
     },
     {
@@ -107,7 +97,8 @@
           "title": "2. Programa l'estació",
           "description": "Programa de l'estació amb els sensors i enviament de les dades a ThingSpeak.",
           "audience": [
-            "docent"
+            "docent",
+            "alumnat"
           ],
           "status": "available",
           "url": "guia-esp32-estacio.html"

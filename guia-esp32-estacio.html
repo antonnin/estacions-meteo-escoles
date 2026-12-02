@@ -50,6 +50,7 @@
         </div>
 
         <div class="guia-resum">
+          <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="res-badge res-badge--docent">Docent</span>
           <span>Necessites: la placa i els sensors de la guia anterior, Google Chrome, el Connector 6, el Wi-Fi del centre i el dispositiu MQTT de ThingSpeak</span>
         </div>
@@ -124,17 +125,38 @@
             </p>
           </li>
           <li>
-            <h3>Bloc Bucle: comprova la connexió i llegeix els sensors</h3>
+            <h3>Bloc Bucle: visió general i lectura dels sensors</h3>
             <p>
-              El bloc <em>Bucle</em> es repeteix indefinidament. Comença amb dos
-              blocs <code>Enviar</code> de diagnòstic, que escriuen a la consola
-              <code>internet?</code> i <code>mqtt?</code> amb un <code>1</code>
-              (connectat) o un <code>0</code>. Es poden treure quan tot funcioni.
-              Després guarda cada lectura en una variable, amb un bloc
-              <code>Establir</code> per cadascuna (com a l'activitat 5 de la guia de
-              sensors):
+              El bloc <em>Bucle</em> es repeteix indefinidament. La versió final té
+              <strong>sis parts</strong>, sempre en aquest ordre. Els passos següents
+              les expliquen una a una:
             </p>
-            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/06-bloc-bucle.png" alt="Bloc Bucle complet: els diagnòstics internet? i mqtt?, cinc blocs Establir per als sensors, MQTT Publicar amb ThingSpeak multi publish al Tema (Channel ID) i al Valor (camps 1 a 5), cinc blocs Enviar a la consola, la pantalla OLED amb Netejar i cinc Text, i Esperar 15000 mil·lisegons" loading="lazy" /><figcaption>El bloc Bucle sencer. Els passos següents n'expliquen cada part.</figcaption></figure>
+            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/06-bloc-bucle.png" alt="Bloc Bucle sencer: lectura dels sensors, blocs Enviar a la consola, pantalla OLED, diagnòstic, condicionals de connexió i enviament, i Esperar 15000 mil·lisegons" loading="lazy" /><figcaption>El bloc Bucle sencer. Els noms de la xarxa, la clau i les credencials MQTT són d'exemple.</figcaption></figure>
+            <table class="guia-taula">
+              <thead><tr><th>Part</th><th>Què fa</th></tr></thead>
+              <tbody>
+                <tr><td><strong>A</strong> · Sensors</td><td>Llegeix cada sensor i desa el valor en una variable.</td></tr>
+                <tr><td><strong>B</strong> · Consola</td><td>Escriu les lectures a la consola de l'ordinador.</td></tr>
+                <tr><td><strong>C</strong> · Pantalla</td><td>Mostra les lectures a la pantalla OLED.</td></tr>
+                <tr><td><strong>D</strong> · Diagnòstic</td><td>Escriu a la consola si hi ha Wi-Fi (<code>internet?</code>) i MQTT (<code>mqtt?</code>).</td></tr>
+                <tr><td><strong>E</strong> · Connexió i enviament</td><td>Comprova la xarxa, reconnecta si cal i publica les dades a ThingSpeak.</td></tr>
+                <tr><td><strong>F</strong> · Pausa</td><td>Espera entre una volta i la següent.</td></tr>
+              </tbody>
+            </table>
+            <p class="guia-concepte">
+              <strong>Per què hi ha condicionals?</strong> El Wi-Fi o la connexió amb
+              ThingSpeak es poden perdre uns segons. Les parts A, B i C no en
+              depenen: l'estació <strong>segueix mesurant i mostrant dades</strong>.
+              Només l'enviament (part E) comprova la xarxa i, si cal, es torna a
+              connectar sola en comptes de quedar-se encallada.
+            </p>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">A</span><span class="guia-part-text"><span class="visually-hidden">Part A · </span>Lectura dels sensors</span></h4>
+            <p>
+              Guarda cada lectura en una variable, amb un bloc <code>Establir</code>
+              per cadascuna (com a l'activitat 5 de la guia de sensors). Posa només
+              els sensors que tinguis:
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06a-sensors.png" alt="Cinc blocs Establir: temp, hum, altitud, llum i pressio, amb els blocs de sensor BMP280, DHT-11 i nivell de llum" loading="lazy" /></figure>
             <table class="guia-taula">
               <thead><tr><th>Variable</th><th>Bloc de sensor</th><th>Mesura</th></tr></thead>
               <tbody>
@@ -150,11 +172,80 @@
               bloc l'anomena <code>35 (A2) *WiFi/BT</code>: és un dels pins que
               funcionen amb el Wi-Fi. A0 i A1 no.
             </p>
+
+
           </li>
           <li>
-            <h3>Bloc Bucle: envia les dades a ThingSpeak</h3>
+            <h3>Bloc Bucle: mostra les dades a la consola i a la pantalla</h3>
             <p>
-              Afegeix un bloc <strong>MQTT · Publicar</strong>. Hi fem servir el bloc
+              Aquestes lectures es mostren <strong>sempre</strong>, abans de tocar la
+              xarxa: així, si es perd la connexió, la pantalla continua funcionant.
+            </p>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">B</span><span class="guia-part-text"><span class="visually-hidden">Part B · </span>Consola</span></h4>
+            <p>
+              Cinc blocs <code>Enviar</code>: cadascun escriu a la consola un text i
+              una variable amb <code>crear text amb</code>, per exemple
+              «Humitat (%):» i el valor de <code>hum</code>. Serveixen per veure les
+              lectures des de l'ordinador.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06b-consola.png" alt="Cinc blocs Enviar amb crear text amb: llum, pressió, altitud, temperatura i humitat" loading="lazy" /></figure>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">C</span><span class="guia-part-text"><span class="visually-hidden">Part C · </span>Pantalla OLED</span></h4>
+            <p>
+              <code>Netejar</code> esborra la pantalla i cinc blocs <code>Text</code>
+              escriuen una lectura cada un, a la posició <code>X</code> i <code>Y</code>
+              indicades (<code>Y</code> 0, 10, 30, 40 i 50). Les files han d'anar
+              separades perquè no se superposin.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06c-pantalla.png" alt="Bloc Netejar de la OLED i cinc blocs Text a Y 0, 10, 30, 40 i 50 amb la mida small" loading="lazy" /></figure>
+            <p class="guia-concepte">
+              <strong>Sense accents ni símbols especials</strong> als textos de la
+              consola i de la pantalla: la placa no els mostra bé («Connexió» surt
+              com «ConnexiÃ³»).
+            </p>
+
+
+          </li>
+          <li>
+            <h3>Bloc Bucle: comprova la connexió i envia les dades a ThingSpeak</h3>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">D</span><span class="guia-part-text"><span class="visually-hidden">Part D · </span>Diagnòstic</span></h4>
+            <p>
+              Dos blocs <code>Enviar</code> escriuen a la consola <code>internet?</code>
+              (Wi-Fi) i <code>mqtt?</code> (broker) amb un <code>1</code> (connectat) o un
+              <code>0</code>. Es poden treure quan tot funcioni, però ajuden molt a
+              entendre què passa si no arriben dades.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06d-diagnostic.png" alt="Dos blocs Enviar: internet? amb Wi-Fi està connectat? i mqtt? amb MQTT està connectat?" loading="lazy" /></figure>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">E</span><span class="guia-part-text"><span class="visually-hidden">Part E · </span>Connexió i enviament</span></h4>
+            <p>
+              És un bloc <code>si … si no</code> (condicional) amb un altre a dins.
+              Llegit en veu alta, diu:
+            </p>
+            <pre style="background:#f4f6f8;border-radius:8px;padding:0.9rem 1rem;overflow-x:auto;line-height:1.6;font-size:0.92rem;">si el Wi-Fi esta connectat
+    si NO esta connectat MQTT
+        MQTT · Iniciar
+        Esperar 2000 mil·lisegons
+    MQTT · Publicar  (Tema: Channel ID · Valor: camps)
+si no
+    Connectar a WiFi</pre>
+            <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/06e-connexio.png" alt="Condicional si Wi-Fi està connectat, amb un altre si no MQTT està connectat que fa MQTT Iniciar i Esperar 2000, després MQTT Publicar; i la part si no amb Connectar a WiFi" loading="lazy" /><figcaption>El condicional sencer. Anem a trossos:</figcaption></figure>
+            <h4 class="guia-subpart"><span class="guia-subpart-id">E1</span> «Si el Wi-Fi està connectat»</h4>
+            <p>
+              Només intentem enviar res si la placa té Wi-Fi. Si no n'hi ha, es passa a
+              la part «si no» (E4).
+            </p>
+            <h4 class="guia-subpart"><span class="guia-subpart-id">E2</span> «Si MQTT no està connectat → MQTT · Iniciar»</h4>
+            <p>
+              Amb Wi-Fi, comprovem si la connexió amb el broker de ThingSpeak és viva.
+              Si s'ha perdut (<code>mqtt?0</code>), la tornem a obrir amb el mateix
+              bloc <code>MQTT · Iniciar</code> de l'<em>Inicialitzar</em> (mateix broker,
+              Client Id, Usuari i Clau). Després, <code>Esperar 2000</code> dona dos
+              segons perquè la connexió s'estableixi abans de publicar. Si ja era
+              connectada, no es fa res.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06e2-reconnexio-mqtt.png" alt="Bloc si no MQTT està connectat que conté MQTT Iniciar amb broker, port, Client Id, Usuari i Clau, i Esperar 2000 mil·lisegons" loading="lazy" /></figure>
+            <h4 class="guia-subpart"><span class="guia-subpart-id">E3</span> «MQTT · Publicar»</h4>
+            <p>
+              Aquí s'envien les dades. Hi fem servir el bloc
               <strong>ThingSpeak multi publish</strong> (de la categoria de ThingSpeak)
               <strong>dues vegades</strong>, amb dues funcions diferents:
             </p>
@@ -169,11 +260,11 @@
                 <strong>Al forat <code>Valor</code></strong>: el bloc
                 <code>multi publish</code> amb <code>Values</code>. Amb el botó
                 <strong>+</strong> hi afegeixes un bloc
-                <code>multi publish Field … Value …</code> per cada mesura.
+                <code>multi publish Field … Value …</code> per cada mesura <strong>que vulguis enviar</strong>: tants com sensors tinguis, fins a 8.
               </li>
             </ul>
             <p>
-              <code>Retain</code> es deixa sense marcar. Els camps són:
+              <code>Retain</code> es deixa sense marcar. Amb els sensors d'aquest kit, la proposta és:
             </p>
             <table class="guia-taula">
               <thead><tr><th>Camp</th><th>Mesura</th><th>Variable</th></tr></thead>
@@ -185,39 +276,41 @@
                 <tr><td><code>field5</code></td><td>Altitud (m)</td><td><code>altitud</code></td></tr>
               </tbody>
             </table>
-            <p>El camp 6 (vent) queda buit: aquest kit no té anemòmetre.</p>
-          </li>
-          <li>
-            <h3>Bloc Bucle: mostra les dades a la consola i a la pantalla</h3>
-            <p>Després de publicar, mostrem les lectures en dos llocs:</p>
+            <p><strong>Adapta-ho als teus sensors.</strong> No cal enviar els cinc camps ni seguir aquest ordre:</p>
             <ul>
-              <li>
-                <strong>Cinc blocs <code>Enviar</code></strong>: cadascun escriu a la
-                consola un text i una variable amb <code>crear text amb</code>, per
-                exemple «Humitat (%):» i el valor de <code>hum</code>. Serveixen per
-                veure les lectures des de l'ordinador.
-              </li>
-              <li>
-                <strong>Pantalla OLED</strong>: <code>Netejar</code> esborra la
-                pantalla i cinc blocs <code>Text</code> escriuen una lectura cada un,
-                a la posició <code>X</code> i <code>Y</code> indicades (<code>Y</code>
-                0, 10, 30, 40 i 50). Les files han d'anar separades perquè no se
-                superposin.
-              </li>
+              <li>Si no tens un sensor, <strong>no afegeixis</strong> el seu bloc <code>multi publish Field … Value …</code> i deixa aquell camp sense activar a ThingSpeak.</li>
+              <li>Si en tens més (anemòmetre, pluviòmetre…), afegeix un bloc <code>Field … Value …</code> per cada un amb el botó <strong>+</strong>, fins a <strong>8 camps</strong> en total.</li>
+              <li>Cada <code>Field</code> del programa ha de coincidir amb el camp de ThingSpeak que has nomenat. La web reconeix la mesura pel <strong>nom d'aquest camp</strong> (<em>Temperatura</em>, <em>Vent</em>, <em>Pluja</em>…), no pel número, de manera que l'ordre és lliure.</li>
+              <li>Aquest kit no té anemòmetre, de manera que no s'envia cap valor de vent.</li>
             </ul>
+
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06e3-publicar.png" alt="Bloc MQTT Publicar amb multi publish Channel ID al Tema i multi publish Values amb els camps field1 a field5 al Valor" loading="lazy" /></figure>
             <p class="guia-concepte">
-              <strong>Sense accents ni símbols especials</strong> als textos de la
-              consola i de la pantalla: la placa no els mostra bé («Connexió» surt
-              com «ConnexiÃ³»).
+              <strong>Pot passar que alguna lectura no arribi.</strong> La volta en què
+              es reconnecta la primera publicació pot perdre's. No és un error del teu
+              programa: les dades següents sí que hi arriben.
             </p>
+            <h4 class="guia-subpart"><span class="guia-subpart-id">E4</span> «Si no → Connectar a WiFi»</h4>
+            <p>
+              Si no hi havia Wi-Fi, el bloc <code>Connectar a WiFi</code> (el mateix de
+              l'<em>Inicialitzar</em>) ho torna a intentar. A la volta següent, si ja hi ha
+              xarxa, es reprèn l'enviament.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06e4-reconnexio-wifi.png" alt="Part si no del condicional amb el bloc Connectar a WiFi, SSID i Clau" loading="lazy" /></figure>
           </li>
           <li>
             <h3>Bloc Bucle: pausa i puja el programa</h3>
+            <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">F</span><span class="guia-part-text"><span class="visually-hidden">Part F · </span>Pausa</span></h4>
             <p>
-              Acaba el bucle amb <code>Esperar</code>. ThingSpeak no accepta més
-              d'una actualització cada 15 segons: mentre proves fes servir
-              <code>15000</code> mil·lisegons i, quan l'estació ja estigui instal·lada,
-              <code>60000</code> (un minut). Prem <strong>Puja</strong>.
+              Acaba el bucle amb <code>Esperar</code>,
+              <strong>fora de tots els condicionals</strong>: així la pausa es fa sempre,
+              tant si hi ha xarxa com si no.
+            </p>
+            <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06f-pausa.png" alt="Bloc Esperar 15000 mil·lisegons al final del bucle" loading="lazy" /></figure>
+            <p>
+              ThingSpeak no accepta més d'una actualització cada 15 segons: mentre
+              proves fes servir <code>15000</code> mil·lisegons i, quan l'estació ja
+              estigui instal·lada, <code>60000</code> (un minut). Prem <strong>Puja</strong>.
             </p>
           </li>
           <li>
@@ -229,7 +322,7 @@
             </p>
             <p>
               Si no arriben, fixa't en els dos blocs <code>Enviar</code> de
-              diagnòstic del principi del bucle, que mostren l'estat a la consola:
+              diagnòstic de la part D del bucle, que mostren l'estat a la consola:
               <code>crear text amb "internet?"</code> + <code>Està connectat?</code>
               (Wi-Fi) i <code>crear text amb "mqtt?"</code> +
               <code>MQTT · està connectat?</code>. Cada línia mostra
