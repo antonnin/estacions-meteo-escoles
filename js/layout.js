@@ -16,6 +16,11 @@ const SITE = {
     ],
 };
 
+/** Escapa text abans d'inserir-lo amb innerHTML (noms de camp i d'estació venen de fora). */
+function escapeHtml(t) {
+    return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function toggleMenu() {
     document.getElementById('mainNav').classList.toggle('open');
 }

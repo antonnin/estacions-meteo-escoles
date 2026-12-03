@@ -45,7 +45,10 @@ const elements = {
     summaryTemp: document.getElementById('summaryTemp'),
     conditionIcon: document.getElementById('conditionIcon'),
     conditionText: document.getElementById('conditionText'),
-    summaryLocation: document.getElementById('summaryLocation')
+    summaryLocation: document.getElementById('summaryLocation'),
+    summaryMin: document.getElementById('summaryMin'),
+    summaryAvg: document.getElementById('summaryAvg'),
+    summaryMax: document.getElementById('summaryMax')
 };
 
 /**
@@ -138,11 +141,11 @@ function generateWeatherCards() {
         const iconClass = field.type || 'temp';
         html += `
             <div class="weather-card" data-field="${fieldKey}">
-                <div class="weather-card-icon ${iconClass}">${field.icon}</div>
+                <div class="weather-card-icon ${escapeHtml(iconClass)}">${escapeHtml(field.icon)}</div>
                 <div class="weather-card-content">
-                    <h3>${field.name}</h3>
+                    <h3>${escapeHtml(field.name)}</h3>
                     <div class="weather-card-value" id="current_${fieldKey}">
-                        -- <span>${field.unit}</span>
+                        -- <span>${escapeHtml(field.unit)}</span>
                     </div>
                 </div>
             </div>
@@ -163,7 +166,7 @@ function generateChartContainers() {
         html += `
             <div class="chart-card" data-field="${fieldKey}">
                 <div class="chart-header">
-                    <h3>${field.icon} ${field.name}</h3>
+                    <h3>${escapeHtml(field.icon)} ${escapeHtml(field.name)}</h3>
                     <span class="chart-stats" id="stats_${fieldKey}"></span>
                 </div>
                 <div class="chart-container">
@@ -252,7 +255,7 @@ function updateCurrentWeather(data) {
         if (element && stat) {
             const field = currentSchool.fields[fieldKey];
             const value = formatNumber(stat.current, field.decimals ?? 1);
-            element.innerHTML = `${value} <span>${field.unit}</span>`;
+            element.innerHTML = `${value} <span>${escapeHtml(field.unit)}</span>`;
         }
     }
     
@@ -317,95 +320,12 @@ function updateWeatherSummary(data) {
         elements.weatherSummary.style.display = hasTemp ? '' : 'none';
     }
     
-    // Create mini temperature chart
-    createMiniTempChart(data);
-}
-
-/**
- * Crea el mini gràfic de temperatura
- */
-let miniTempChart = null;
-
-function createMiniTempChart(data) {
-    const canvas = document.getElementById('miniTempChart');
-    if (!canvas) return;
-    
-    // Find temperature field dynamically
-    const tempField = findFieldByType('temperature');
-    if (!tempField) return;
-    
-    const tempData = data.fieldData?.[tempField.fieldKey]?.data;
-    if (!tempData || tempData.length === 0) return;
-    
-    // Destroy existing chart
-    if (miniTempChart) {
-        miniTempChart.destroy();
-    }
-    
-    const ctx = canvas.getContext('2d');
-    
-    // Get last 24 hours of data (or whatever is available)
-    const last24h = tempData.slice(-48);
-    
-    miniTempChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: last24h.map(d => new Date(d.timestamp)),
-            datasets: [{
-                data: last24h.map(d => d.value),
-                borderColor: tempField.field.color,
-                backgroundColor: `${tempField.field.color}20`,
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4,
-                pointRadius: 0,
-                pointHoverRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                    padding: 8,
-                    cornerRadius: 6,
-                    titleFont: { size: 11 },
-                    bodyFont: { size: 12 },
-                    callbacks: {
-                        label: (context) => `${formatNumber(context.parsed.y, 1)}°C`
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    type: 'time',
-                    time: {
-                        displayFormats: {
-                            hour: 'HH:mm'
-                        }
-                    },
-                    grid: { display: false },
-                    ticks: {
-                        maxTicksLimit: 6,
-                        color: '#78716c',
-                        font: { size: 10 }
-                    }
-                },
-                y: {
-                    grid: { 
-                        color: 'rgba(28, 25, 23, 0.06)'
-                    },
-                    ticks: {
-                        color: '#78716c',
-                        font: { size: 10 },
-                        callback: (value) => `${value}°`
-                    }
-                }
-            }
-        }
-    });
+    // Mínima, mitjana i màxima de temperatura del període
+    const ts = tempField ? stats[tempField.fieldKey] : null;
+    const fmt = v => (v === null || v === undefined) ? '--' : `${formatNumber(v, 1)} °C`;
+    if (elements.summaryMin) elements.summaryMin.textContent = fmt(ts?.min);
+    if (elements.summaryAvg) elements.summaryAvg.textContent = fmt(ts?.avg);
+    if (elements.summaryMax) elements.summaryMax.textContent = fmt(ts?.max);
 }
 
 /**
@@ -428,7 +348,7 @@ function updateCharts(data) {
             if (stats) {
                 const statsElement = document.getElementById(`stats_${fieldKey}`);
                 if (statsElement) {
-                    const unit = currentSchool.fields[fieldKey].unit;
+                    const unit = escapeHtml(currentSchool.fields[fieldKey].unit);
                     statsElement.innerHTML = `
                         <span style="color: var(--gray-500); font-size: 0.8rem;">
                             Mín: ${formatNumber(stats.min, 1)}${unit} | 

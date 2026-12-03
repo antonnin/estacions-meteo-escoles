@@ -1048,25 +1048,45 @@ body {
     color: var(--text-tertiary);
 }
 
-.summary-chart-section {
+.summary-minmax {
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
-.summary-chart-section h4 {
+.minmax-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.minmax-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    background: var(--bg-card-hover);
+    border-radius: var(--radius);
+}
+
+.minmax-label {
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+}
+
+.minmax-value {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.summary-minmax h4 {
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-secondary);
     margin-bottom: 12px;
-}
-
-.mini-chart-container {
-    flex: 1;
-    min-height: 150px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius);
-    padding: 16px;
 }
 
 .summary-indicators {
@@ -1143,9 +1163,6 @@ body {
         font-size: 4.5rem;
     }
     
-    .mini-chart-container {
-        min-height: 120px;
-    }
 }
 
 @media (max-width: 600px) {
@@ -1792,7 +1809,6 @@ body {
 }
 .chart-card:hover { border-color: var(--border-color-hover); box-shadow: var(--shadow); }
 .chart-card p, .chart-card li { color: var(--text-secondary); }
-.mini-chart-container { background: var(--bg-card-hover); }
 .indicator-card { background: var(--bg-card-hover); border: 1px solid var(--border-color); }
 .indicator-card:hover { background: var(--bg-card-hover); border-color: var(--border-color-hover); }
 

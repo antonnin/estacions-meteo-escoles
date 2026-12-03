@@ -684,7 +684,7 @@ class CataloniaMap {
                     if (!span) return;
                     if (value !== null && value !== undefined) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-                        span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${config.unit}</span> <span class="st-date">(${d})</span>`;
+                        span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${escapeHtml(config.unit)}</span> <span class="st-date">(${d})</span>`;
                     } else if (!hasField) {
                         span.innerHTML = '<span class="st-muted">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {
@@ -758,10 +758,10 @@ class CataloniaMap {
             if (!feed) return '';
             return `
                 <div class="weather-card">
-                    <div class="weather-card-icon ${f.type || ''}">${f.icon}</div>
+                    <div class="weather-card-icon ${escapeHtml(f.type || '')}">${escapeHtml(f.icon)}</div>
                     <div class="weather-card-content">
-                        <h3>${f.name}</h3>
-                        <div class="weather-card-value">${this.formatNumber(feed[key], f.decimals ?? 1)} <small>${f.unit}</small></div>
+                        <h3>${escapeHtml(f.name)}</h3>
+                        <div class="weather-card-value">${this.formatNumber(feed[key], f.decimals ?? 1)} <small>${escapeHtml(f.unit)}</small></div>
                         <div class="info-ts">${formatTs(feed.timestamp || feed.created_at)}</div>
                     </div>
                 </div>`;

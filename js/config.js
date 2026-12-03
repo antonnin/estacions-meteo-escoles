@@ -65,6 +65,13 @@ const CONFIG = {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            // El tooltip segueix el cursor (o el dit) per l'eix de temps: no cal
+            // posar-se just sobre la línia ni sobre un punt exacte
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            },
             animation: {
                 duration: 750,
                 easing: 'easeInOutQuart'
@@ -90,6 +97,7 @@ const CONFIG = {
                 x: {
                     type: 'time',
                     time: {
+                        tooltipFormat: 'dd/MM/yyyy HH:mm',
                         displayFormats: {
                             hour: 'HH:mm',
                             day: 'dd MMM',

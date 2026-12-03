@@ -7,6 +7,30 @@
  * de totes les gràfiques del dashboard.
  */
 
+/**
+ * Línia vertical que marca el moment seleccionat mentre es passa el cursor
+ * per la gràfica (ajuda a llegir el valor sense haver de "cassar" el punt).
+ */
+const crosshairPlugin = {
+    id: 'crosshair',
+    afterDatasetsDraw(chart) {
+        const active = chart.tooltip && chart.tooltip.getActiveElements();
+        if (!active || !active.length) return;
+        const x = active[0].element.x;
+        const { top, bottom } = chart.chartArea;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+    }
+};
+
 class ChartManager {
     constructor() {
         this.charts = new Map();
@@ -27,36 +51,51 @@ class ChartManager {
             return null;
         }
 
-        // Destruir gràfica existent si existeix
-        if (this.charts.has(canvasId)) {
-            this.charts.get(canvasId).destroy();
+        const points = this.withGaps(fieldData);
+        const existing = this.charts.get(canvasId);
+
+        // Si la gràfica ja existeix, només n'actualitzem les dades (sense parpelleig ni animació)
+        if (existing) {
+            existing.data.datasets[0].data = points;
+            existing.update('none');
+            return existing;
         }
 
         const ctx = canvas.getContext('2d');
-        
-        // Preparar dades
         const data = {
-            labels: fieldData.map(d => new Date(d.timestamp)),
             datasets: [{
                 label: fieldConfig.name,
-                data: fieldData.map(d => ({
-                    x: new Date(d.timestamp),
-                    y: d.value
-                })),
+                data: points,
                 borderColor: fieldConfig.color,
                 backgroundColor: this.hexToRgba(fieldConfig.color, 0.1),
                 borderWidth: 2,
                 fill: true,
-                tension: 0.4,
+                // Interpolació que no s'inventa valors fora del rang de les dades
+                // (una tensió alta podria dibuixar vent o pluja negatius)
+                tension: 0.3,
+                cubicInterpolationMode: 'monotone',
+                spanGaps: false,
                 pointRadius: 0,
                 pointHoverRadius: 6,
+                pointHitRadius: 20,
                 pointHoverBackgroundColor: fieldConfig.color,
                 pointHoverBorderColor: '#fff',
                 pointHoverBorderWidth: 2
             }]
         };
 
-        // Opcions específiques
+        // Magnituds que no poden ser negatives: l'eix Y comença a zero
+        const nonNegative = ['wind', 'rain', 'uv', 'light', 'dust'];
+        const yScale = {
+            ...this.defaultOptions.scales.y,
+            title: {
+                display: true,
+                text: fieldConfig.unit,
+                font: { size: 12, weight: 'bold' }
+            }
+        };
+        if (nonNegative.includes(fieldConfig.type)) yScale.min = 0;
+
         const options = {
             ...this.defaultOptions,
             plugins: {
@@ -65,35 +104,47 @@ class ChartManager {
                     ...this.defaultOptions.plugins.tooltip,
                     callbacks: {
                         label: (context) => {
-                            return `${fieldConfig.name}: ${context.parsed.y.toFixed(1)} ${fieldConfig.unit}`;
+                            const v = context.parsed.y;
+                            if (v === null || v === undefined) return '';
+                            return `${fieldConfig.name}: ${v.toFixed(1)} ${fieldConfig.unit}`;
                         }
                     }
                 }
             },
             scales: {
                 ...this.defaultOptions.scales,
-                y: {
-                    ...this.defaultOptions.scales.y,
-                    title: {
-                        display: true,
-                        text: fieldConfig.unit,
-                        font: {
-                            size: 12,
-                            weight: 'bold'
-                        }
-                    }
-                }
+                y: yScale
             }
         };
 
-        const chart = new Chart(ctx, {
-            type: 'line',
-            data: data,
-            options: options
-        });
-
+        const chart = new Chart(ctx, { type: 'line', data, options, plugins: [crosshairPlugin] });
         this.charts.set(canvasId, chart);
         return chart;
+    }
+
+    /**
+     * Converteix les lectures en punts {x, y} i hi intercala un punt nul on hi ha
+     * un forat gran (estació apagada, sense Wi-Fi...), perquè la línia es talli
+     * en lloc de dibuixar dades que no existeixen.
+     * El forat es detecta com a 3 vegades l'interval habitual (mínim 15 minuts).
+     */
+    withGaps(fieldData) {
+        const pts = fieldData.map(d => ({ x: new Date(d.timestamp), y: d.value }));
+        if (pts.length < 3) return pts;
+
+        const diffs = [];
+        for (let i = 1; i < pts.length; i++) diffs.push(pts[i].x - pts[i - 1].x);
+        diffs.sort((a, b) => a - b);
+        const median = diffs[Math.floor(diffs.length / 2)];
+        const maxGap = Math.max(median * 3, 15 * 60 * 1000);
+
+        const out = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+            const gap = pts[i].x - pts[i - 1].x;
+            if (gap > maxGap) out.push({ x: new Date(pts[i - 1].x.getTime() + gap / 2), y: null });
+            out.push(pts[i]);
+        }
+        return out;
     }
 
     /**
@@ -270,33 +321,6 @@ class ChartManager {
     }
 
     /**
-     * Agrupa dades per hora i calcula mitjanes
-     */
-    aggregateByHour(data) {
-        const hourlyGroups = {};
-        
-        data.forEach(d => {
-            const date = new Date(d.timestamp);
-            const hourKey = `${date.toLocaleDateString('ca-ES')} ${date.getHours()}:00`;
-            
-            if (!hourlyGroups[hourKey]) {
-                hourlyGroups[hourKey] = {
-                    label: hourKey,
-                    values: []
-                };
-            }
-            hourlyGroups[hourKey].values.push(d.value);
-        });
-
-        return Object.values(hourlyGroups).map(group => ({
-            label: group.label,
-            avg: group.values.reduce((a, b) => a + b, 0) / group.values.length,
-            min: Math.min(...group.values),
-            max: Math.max(...group.values)
-        }));
-    }
-
-    /**
      * Destrueix totes les gràfiques
      */
     destroyAll() {
@@ -313,19 +337,7 @@ class ChartManager {
         const b = parseInt(hex.slice(5, 7), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
-
-    /**
-     * Redimensiona totes les gràfiques
-     */
-    resizeAll() {
-        this.charts.forEach(chart => chart.resize());
-    }
 }
 
 // Crear instància global
 const chartManager = new ChartManager();
-
-// Redimensionar gràfiques quan canvia la mida de la finestra
-window.addEventListener('resize', () => {
-    chartManager.resizeAll();
-});
