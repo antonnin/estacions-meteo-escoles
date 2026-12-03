@@ -189,6 +189,7 @@ function detectType_(name) {
     ['altitude', /altitud|altitude|altura|elevaci/],
     ['wind', /vent\b|vento|viento|wind|anemo/],
     ['rain', /pluj|pluv|lluvia|rain|precip/],
+    ['uv', /\buv\b|ultraviol/],
     ['battery', /bateri|battery|volt/],
     ['light', /llum|lumin|light|lux|solar|irradi/],
     ['dust', /pols|polvo|dust|pm ?2|pm ?10|particul/],

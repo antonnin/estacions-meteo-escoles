@@ -1374,13 +1374,10 @@ body {
 
 /* Catalunya map styling */
 .comarca-path {
-    fill: var(--cream) !important;
-    stroke: var(--border-color) !important;
-    transition: all 0.3s ease !important;
-}
-
-.comarca-path:hover {
-    fill: var(--sand) !important;
+    fill: #FDF8F0;
+    fill-opacity: 1;
+    stroke: rgba(0, 0, 0, 0.15);
+    stroke-width: 0.3;
 }
 
 #catalunya-svg-container svg {
@@ -1833,6 +1830,7 @@ body {
 .weather-card-icon.temperature { background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%); }
 .weather-card-icon.light { background: linear-gradient(135deg, #FEF9C3 0%, #FDE68A 100%); }
 .weather-card-icon.rain { background: linear-gradient(135deg, #DBEAFE 0%, #BAE6FD 100%); }
+.weather-card-icon.uv { background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%); }
 .weather-card-icon.altitude, .weather-card-icon.dust, .weather-card-icon.signal, .weather-card-icon.battery, .weather-card-icon.generic { background: var(--bg-card-hover); }
 .weather-card-value { font-size: 1.5rem; }
 .weather-card-value span { font-size: 0.85rem; opacity: 0.6; margin-left: 4px; white-space: nowrap; }
@@ -1895,8 +1893,14 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .guia-resum { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: 0 0 2rem; padding: .85rem 1.1rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md, 8px); font-size: .95rem; color: var(--gray-700); }
 .guia-resum-temps { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--sky-dark); }
 .guia-resum-temps::before { content: ''; width: 1.05rem; height: 1.05rem; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
-.guia-resum-necessites { flex: 1 1 100%; line-height: 1.55; }
-.guia-resum-necessites strong { color: var(--gray-900); }
+.guia-resum-necessites, .guia-resum-opcional, .guia-resum-variar { flex: 1 1 100%; line-height: 1.55; margin: 0; }
+.guia-resum-necessites strong, .guia-resum-opcional strong, .guia-resum-variar strong { color: var(--gray-900); }
+.guia-resum-variar { padding-top: .5rem; border-top: 1px solid var(--gray-200); }
+/* Fotos del material dins el resum («Necessites») */
+.guia-resum-material { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .75rem 1rem; list-style: none; margin: 0; padding: 0; }
+.guia-resum-material li { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 5.5rem; text-align: center; font-size: .8rem; line-height: 1.25; color: var(--gray-700); }
+.guia-resum-material img { display: block; width: 4.5rem; height: 4.5rem; object-fit: contain; background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: .15rem; }
+.guia-resum-nota { flex: 1 1 100%; margin: 0; font-size: .8rem; line-height: 1.4; color: var(--gray-500); }
 .guia-passos { list-style: none; counter-reset: pas; padding: 0; margin: 0; }
 .guia-passos > li { counter-increment: pas; position: relative; padding: 0 0 2rem 3.2rem; }
 .guia-passos > li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); box-sizing: border-box; color: var(--sky-dark); font-weight: 700; display: flex; align-items: center; justify-content: center; }

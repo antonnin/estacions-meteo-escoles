@@ -57,7 +57,62 @@
           <span class="res-badge res-badge--docent">Docent</span>
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="guia-resum-temps">Temps: uns 45 minuts</span>
-          <span class="guia-resum-necessites"><strong>Necessites:</strong> micro:bit, extensió IoT:bit, pantalla OLED (per a les proves), BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> micro:bit, extensió IoT:bit, cable USB i Wi-Fi</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/microbit.png" alt="Placa micro:bit" loading="lazy" />
+              <span>micro:bit</span>
+            </li>
+            <li>
+              <img src="assets/material/iotbit.png" alt="Extensió IoT:bit amb mòdul Wi-Fi" loading="lazy" />
+              <span>Extensió IoT:bit</span>
+            </li>
+          </ul>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> pantalla OLED (per a les proves) i sensors: BME280 (temperatura, humitat i pressió) o DHT11 (temperatura i humitat), sensor de llum, anemòmetre, sensor UV i sensor de pols</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/oled.png" alt="Pantalla OLED de 0,96 polzades" loading="lazy" />
+              <span>Pantalla OLED</span>
+            </li>
+            <li>
+              <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
+              <span>DHT11</span>
+            </li>
+            <li>
+              <img src="assets/material/sensor-llum.png" alt="Sensor de llum Keyestudio" loading="lazy" />
+              <span>Sensor de llum</span>
+            </li>
+            <li>
+              <img src="assets/material/anemometre.png" alt="Anemòmetre de tres cassoletes" loading="lazy" />
+              <span>Anemòmetre</span>
+            </li>
+            <li>
+              <img src="assets/material/uv.png" alt="Sensor UV Keyestudio" loading="lazy" />
+              <span>Sensor UV</span>
+            </li>
+            <li>
+              <img src="assets/material/pols.png" alt="Sensor òptic de pols" loading="lazy" />
+              <span>Sensor de pols</span>
+            </li>
+          </ul>
+          <p class="guia-resum-variar">
+            <strong>Els sensors poden variar.</strong> Són opcionals: la
+            micro:bit mesura la temperatura amb la pròpia placa (és una mesura
+            aproximada), de manera que pots enviar dades sense cap sensor
+            extern, i cada sensor que hi afegeixes et permet mesurar una
+            magnitud més. Compte amb el sensor d'ambient: el
+            <strong>BME280</strong> mesura temperatura, humitat i pressió; el
+            <strong>BMP280</strong>, molt semblant a la vista, només temperatura
+            i pressió. Si tens un BMP280 necessitaràs un sensor d'humitat a
+            part, com el <strong>DHT11</strong>, que la micro:bit també pot
+            llegir (mesura temperatura i humitat, però no pressió). El nom ve
+            imprès a la placa.
+          </p>
+          <p class="guia-resum-nota">
+            Imatges de productes d'exemple, extretes d'internet amb finalitat
+            didàctica i d'acompanyament docent. El material del teu kit pot
+            ser diferent.
+          </p>
         </div>
         <div class="guia-caixa guia-caixa--important">
           <p class="guia-caixa-titol">Important</p>
@@ -72,7 +127,7 @@
         </div>
 
         <ol class="guia-passos">
-          <li>
+            <li>
             <h3>Llista de material i el canal ID de ThingSpeak</h3>
             <p>
               Necessites: micro:bit, extensió IoT:bit, pantalla OLED (per a les
@@ -85,7 +140,7 @@
               apunta la <strong>Write API Key</strong> del canal.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Comprova les connexions</h3>
             <p>
               Si has fet la guia
@@ -107,7 +162,7 @@
               />
             </figure>
           </li>
-          <li>
+            <li>
             <h3>Prepara MakeCode</h3>
             <p>
               Crea un projecte nou a
@@ -124,7 +179,7 @@
               l'estació completa.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Mostra les mesures a la pantalla OLED (versió de prova)</h3>
             <p>
               Abans d'enviar res, comprova que els sensors donen bons valors
@@ -133,11 +188,11 @@
               Aquesta pantalla només la faràs servir durant les proves.
             </p>
             <ol class="guia-llista">
-              <li>
+            <li>
                 Al bloc <strong>en iniciar</strong> afegeix
                 <code>initialize OLED</code>.
               </li>
-              <li>
+            <li>
                 Al bloc <strong>per sempre</strong>, neteja la pantalla (<code
                   >clear OLED display</code
                 >) i, per a cada mesura, mostra quatre coses seguides:
@@ -146,11 +201,11 @@
                 <strong>la unitat</strong> i un <strong>salt de línia</strong>.
                 Acaba amb una pausa d'1 segon.
               </li>
-              <li>
+            <li>
                 A la velocitat del vent multiplica per 3,6 (<code>× 3.6</code>)
                 perquè es mostri en km/h.
               </li>
-              <li>
+            <li>
                 No cal tenir tots els sensors: mostra només els dels sensors que
                 tinguis.
               </li>
@@ -212,7 +267,7 @@
               />
             </figure>
           </li>
-          <li>
+            <li>
             <h3>Programa la connexió Wi-Fi (en iniciar)</h3>
             <div class="guia-cats">
               <img
@@ -237,16 +292,16 @@
               Wi-Fi i connecta't a la xarxa del centre:
             </p>
             <ol class="guia-llista">
-              <li>
+            <li>
                 Ajusta el volum i fes sonar una melodia d'inici (opcional:
                 serveix per saber que la placa ha arrencat).
               </li>
-              <li>
+            <li>
                 Inicialitza el mòdul Wi-Fi amb
                 <code>set ESP8266 RX P8 TX P12 Baud rate 115200</code> i fes una
                 pausa de 2000 ms.
               </li>
-              <li>
+            <li>
                 Connecta a la xarxa amb el bloc <code>connect Wifi</code>.
                 <strong>Canvia</strong> els dos textos del bloc pel nom i la
                 contrasenya de la xarxa del teu centre. En un centre de
@@ -255,7 +310,7 @@
                   >guia Wi-Fi del centre</a
                 >).
               </li>
-              <li>
+            <li>
                 Fes una pausa de 1000 ms. <em>Si</em> el Wi-Fi està connectat,
                 fes sonar una melodia, mostra una icona i connecta amb
                 ThingSpeak (<code>connect thingspeak</code>).
@@ -273,7 +328,7 @@
               />
             </figure>
           </li>
-          <li>
+            <li>
             <h3>Programa l'enviament a ThingSpeak (per sempre)</h3>
             <div class="guia-cats">
               <img
@@ -297,16 +352,16 @@
               pantalla, afegeix:
             </p>
             <ol class="guia-llista">
-              <li>
+            <li>
                 <strong>Si el Wi-Fi no està connectat:</strong> mostra una
                 icona, espera 2 s i torna a connectar.
               </li>
-              <li>
+            <li>
                 <strong>Si ThingSpeak està connectat:</strong> mostra una icona,
                 prepara les dades (<code>set data to send ThingSpeak</code>) i
                 envia-les (<code>Upload data to ThingSpeak</code>).
               </li>
-              <li>
+            <li>
                 <strong>Pausa final:</strong> 15000 ms (15 s) a les proves;
                 60000 ms (1 minut) a la versió final.
               </li>
@@ -324,11 +379,11 @@
               >
             </p>
             <ul>
-              <li>
+            <li>
                 <strong>Write API key:</strong> escriu-hi la clau del teu canal
                 (a l'exemple, <code>your_write_API_key</code>).
               </li>
-              <li>
+            <li>
                 <strong>Camps:</strong>
                 <strong>omple'ls amb els sensors que tinguis al centre</strong>,
                 en l'ordre que vulguis. El web reconeix cada mesura pel
@@ -338,15 +393,15 @@
                 <strong>8 camps</strong> (botó <strong>+</strong>). La taula és
                 només l'exemple amb els sensors del kit (5 camps).
               </li>
-              <li>
+            <li>
                 <strong>Vent:</strong> l'anemòmetre dona m/s; multiplicat per
                 3,6 són km/h.
               </li>
-              <li>
+            <li>
                 <strong>Pausa:</strong> ThingSpeak accepta una escriptura cada
                 15 s com a màxim, així que no pot ser inferior a 15000 ms.
               </li>
-              <li>
+            <li>
                 <strong>Sensors que no tens:</strong> a ThingSpeak activa i posa
                 nom només als camps dels teus sensors: el web ignora els camps
                 sense nom. Si no tens l'últim de la llista, treu-ne el camp del
@@ -401,7 +456,7 @@
               </p>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Transfereix el programa a la micro:bit</h3>
             <p>
               Transfereix la versió de prova a la micro:bit des de MakeCode
@@ -415,7 +470,7 @@
               l'extensió IoT:bit amb l'interruptor <strong>ON</strong>.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Comprova que funciona</h3>
             <p>
               Si el Wi-Fi connecta, la placa fa sonar una melodia i mostra una
@@ -430,7 +485,7 @@
               unitats.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Versió final: elimina la pantalla OLED</h3>
             <p>
               Quan els valors de la pantalla coincideixen amb els de ThingSpeak,
@@ -438,16 +493,16 @@
               pantalla.
             </p>
             <ol class="guia-llista">
-              <li>
+            <li>
                 Al bloc <strong>en iniciar</strong>, elimina
                 <code>initialize OLED</code>.
               </li>
-              <li>
+            <li>
                 Al bloc <strong>per sempre</strong>, elimina
                 <code>clear OLED display</code> i tots els blocs de text, valor
                 i <code>insert newline</code> de la pantalla.
               </li>
-              <li>
+            <li>
                 Posa la pausa final a <strong>60000 ms</strong> (una mesura per
                 minut).
               </li>

@@ -178,6 +178,7 @@ class CataloniaMap {
             pressure:    ['#FCE7F3', '#F9A8D4', '#EC4899', '#BE185D', '#831843'],
             altitude:    ['#EFEBE9', '#D7CCC8', '#BCAAA4', '#8D6E63', '#4E342E'],
             wind:        ['#E0E7FF', '#A5B4FC', '#818CF8', '#6366F1', '#4338CA'],
+            uv:          ['#4CAF50', '#FDD835', '#FB8C00', '#E53935', '#8E24AA'],
         };
         this.sensorConfig = {};
         for (const [type, colorScale] of Object.entries(scales)) {
@@ -190,8 +191,10 @@ class CataloniaMap {
     
     init() {
         this.render();
+        // Les dades (llistat i lectures de ThingSpeak) es demanen alhora que l'SVG del mapa;
+        // els marcadors es pinten quan les dues coses són llestes.
+        this._dades = this.fetchData().catch(e => console.warn('No s\'han pogut carregar les dades:', e.message));
         this.loadCatalunyaMap();
-        // loadData() will be called after map loads
     }
     
     async loadCatalunyaMap() {
@@ -249,17 +252,9 @@ class CataloniaMap {
                 const paths = svg.querySelectorAll('path');
                 console.log('Found', paths.length, 'paths');
                 
-                // Force uniform light background color by completely replacing inline styles
-                paths.forEach(path => {
-                    path.classList.add('comarca-path');
-                    // Remove both fill attribute AND any inline style fill
-                    path.removeAttribute('fill');
-                    // Clear existing inline style and set new one - light cream background
-                    path.setAttribute('style', 'fill: #FDF8F0 !important; fill-opacity: 1 !important; stroke: rgba(0, 0, 0, 0.15); stroke-width: 0.3; transition: fill 0.3s ease;');
-                });
-                
-                // No hover effects for map paths (landing page)
-                
+                // L'aspecte dels camins (fons, contorn) el posa el CSS (.comarca-path)
+                paths.forEach(path => path.classList.add('comarca-path'));
+
                 // Style all text elements (comarca names) to black with consistent font
                 const textElements = svg.querySelectorAll('text, tspan');
                 console.log('Found', textElements.length, 'text elements');
@@ -308,8 +303,8 @@ class CataloniaMap {
                 
                 console.log('Map loaded successfully!');
                 
-                // Now that SVG is loaded, load data and create markers
-                this.loadData();
+                // L'SVG ja és al DOM: quan arribin les dades, pinta els marcadors
+                this._dades.then(() => { this.createMarkers(); this.updateMarkers(); });
             } else {
                 console.error('SVG element not found after insertion');
             }
@@ -395,7 +390,8 @@ class CataloniaMap {
         });
     }
     
-    async loadData() {
+    /** Carrega el llistat d'estacions i les últimes lectures (no toca el mapa) */
+    async fetchData() {
         await Stations.load();
         this.stationData = {};
         const stations = Stations.list();
@@ -410,7 +406,11 @@ class CataloniaMap {
                 console.warn(`Sense dades de ${station.id}:`, e.message);
             }
         }));
+    }
 
+    /** Refresca dades i marcadors (refresc periòdic de la portada) */
+    async loadData() {
+        await this.fetchData();
         this.createMarkers();
         this.updateMarkers();
     }
@@ -573,38 +573,14 @@ class CataloniaMap {
     }
 
     latLngToXY(lat, lng) {
-        // Correcció de calibratge del SVG a la zona sud (Penedès, Garraf, Baix Llobregat):
-        // abans s'aplicava per identificador d'escola, ara per latitud (< 41,6 °N).
-        if (lat < 41.6) {
-            lat = lat + 0.0152;
-            lng = lng + 0.1153;
-        }
-        
-        // Convert GPS coordinates to SVG coordinates using precise calibration
-        // 
-        // Reference points from SVG comarca text labels (center coordinates):
-        // - Tarragonès: SVG (80.24, 369.69), GPS (41.12, 1.24)
-        // - Garraf: SVG (204.24, 344.69), GPS (41.30, 1.82)  
-        // - Barcelonès: SVG (286.24, 302.69), GPS (41.40, 2.16)
-        // - Cerdanya: SVG (207.24, -10.31), GPS (42.45, 1.95)
-        //
-        // Linear regression:
-        // X: slope = (286.24-80.24)/(2.16-1.24) = 206/0.92 = 223.91
-        //    intercept = 80.24 - 223.91*1.24 = -197.41
-        // Y: slope = (-10.31-344.69)/(42.45-41.30) = -355/1.15 = -308.70
-        //    intercept = 344.69 - (-308.70)*41.30 = 13093.80
-        
-        const lngScale = 223.91304347826087;
-        const lngOffset = -197.41217391304348;
-        
-        const latScale = -308.6956521739130;
-        const latOffset = 13093.800000000001;
-        
-        const x = lngOffset + lng * lngScale;
-        const y = latOffset + lat * latScale;
-        
-        // Return exact decimals, no rounding
-        return { x: x, y: y };
+        // Calibratge del mapa SVG (coordenades de la capa «layer1»), 3-12-2026.
+        // S'ha ajustat una transformació lineal x = a·lng + b, y = c·lat + d comparant els límits
+        // municipals oficials (ICGC, tools/mapa/*.gpkg) amb els camins de data/catalunya-map.svg.
+        // Error mitjà dels límits: ~1,7 unitats SVG (≈ 0,6 km). Substitueix el calibratge antic
+        // fet amb els centres de les etiquetes de comarca i el «pegat» manual per a lat < 41,6.
+        const x = 224.10457223772175 * lng - 193.4866012920636;
+        const y = -300.71765091399504 * lat + 12752.33653434226;
+        return { x, y };
     }
     
     createMarkers() {

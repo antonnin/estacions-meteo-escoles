@@ -53,7 +53,58 @@
           <span class="res-badge res-badge--docent">Docent</span>
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="guia-resum-temps">Temps: uns 45 minuts</span>
-          <span class="guia-resum-necessites"><strong>Necessites:</strong> la placa i els sensors de la guia anterior, Google Chrome, el Connector 6, el Wi-Fi del centre i el dispositiu MQTT de ThingSpeak</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> la placa ESP32, Google Chrome, el Connector 6, el Wi-Fi del centre, el dispositiu MQTT de ThingSpeak i <strong>com a mínim un sensor</strong> de la guia anterior</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/esp32.png" alt="Placa ESP32 STEAMakers" loading="lazy" />
+              <span>ESP32 STEAMakers</span>
+            </li>
+          </ul>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> la pantalla OLED (per a les proves) i la resta de sensors de la guia anterior: TEMT6000 (llum), BMP280 (temperatura, pressió i altitud), DHT11 (temperatura i humitat), sensor UV i sensor de pols</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/oled.png" alt="Pantalla OLED de 0,96 polzades" loading="lazy" />
+              <span>Pantalla OLED</span>
+            </li>
+            <li>
+              <img src="assets/material/sensor-llum.png" alt="Sensor de llum TEMT6000" loading="lazy" />
+              <span>TEMT6000</span>
+            </li>
+            <li>
+              <img src="assets/material/bmp280.png" alt="Sensor BMP280 de pressió i temperatura" loading="lazy" />
+              <span>BMP280</span>
+            </li>
+            <li>
+              <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
+              <span>DHT11</span>
+            </li>
+            <li>
+              <img src="assets/material/uv.png" alt="Sensor UV Keyestudio" loading="lazy" />
+              <span>Sensor UV</span>
+            </li>
+            <li>
+              <img src="assets/material/pols.png" alt="Sensor òptic de pols" loading="lazy" />
+              <span>Sensor de pols</span>
+            </li>
+          </ul>
+          <p class="guia-resum-variar">
+            <strong>Els sensors poden variar.</strong> A diferència de la
+            micro:bit, l'ESP32 no mesura res d'útil per si sola: per enviar
+            dades a ThingSpeak necessites <strong>com a mínim un sensor</strong>.
+            Fes només el que correspongui als sensors que tinguis. El
+            <strong>BME280</strong> mesura temperatura, humitat i pressió, i
+            amb ell no necessites el DHT11. El <strong>BMP280</strong> mesura
+            temperatura i pressió (i l'altitud, que se'n calcula) però no la
+            humitat: si tens aquest, per a la humitat necessitaràs el
+            <strong>DHT11</strong>, que mesura temperatura i humitat però no
+            pressió. El <strong>TEMT6000</strong> mesura la llum. El nom ve
+            imprès a la placa.
+          </p>
+          <p class="guia-resum-nota">
+            Imatges de productes d'exemple, extretes d'internet amb finalitat
+            didàctica i d'acompanyament docent. El material del teu kit pot
+            ser diferent.
+          </p>
         </div>
 
         <div class="guia-caixa guia-caixa--important">
@@ -69,7 +120,7 @@
         </div>
 
         <ol class="guia-passos">
-          <li>
+            <li>
             <h3>Munta l'estació</h3>
             <p>
               Connecta els quatre sensors amb la placa desconnectada de l'USB.
@@ -78,7 +129,7 @@
             </p>
             <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/esquema-connexio-estacio.jpg" alt="Esquema de l'estació completa: el DHT11 a io18, la pantalla OLED a la fila 1 del BUS I2C, el BMP280 a la fila 4 del BUS I2C i el sensor de llum TEMT6000 a io35 (A2)" loading="lazy" /><figcaption>Esquema sobre la imatge de la placa de <a href="https://www.steamakersblocks.com/web/site/boardinfo/17" target="_blank" rel="noopener">STEAMakersBlocks</a>.</figcaption></figure>
           </li>
-          <li>
+            <li>
             <h3>Obre el projecte i connecta el Connector</h3>
             <p>
               Entra a STEAMakersBlocks amb Google Chrome, crea un projecte amb la
@@ -87,7 +138,7 @@
               <a href="guia-esp32-sensors.html">Aprèn els sensors</a>.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Bloc Inicialitzar: prepara la placa</h3>
             <p>
               El bloc <em>Inicialitzar</em> s'executa <strong>una sola vegada</strong>,
@@ -96,21 +147,21 @@
             </p>
             <figure class="guia-fig guia-fig--gran"><img src="assets/guies/esp32-estacio/05-bloc-inicialitzar.png" alt="Bloc Inicialitzar: Iniciar Bauds 115200, Connectar a WiFi amb SSID i Clau, Iniciar I2C 0x3C de la OLED, MQTT Iniciar amb broker mqtt3.thingspeak.com, port 1883, Client Id, Usuari, Clau i SSL sense marcar, i Escaneja dispositius I2C" loading="lazy" /><figcaption>La contrasenya i les credencials són fictícies: fes servir les teves.</figcaption></figure>
             <ol class="guia-llista">
-              <li>
+            <li>
                 <code>Iniciar Bauds 115200</code>: obre la consola sèrie, per veure
                 missatges de la placa a STEAMakersBlocks.
               </li>
-              <li>
+            <li>
                 <code>Connectar a WiFi</code>: connecta la placa a la xarxa. Posa el
                 nom de la xarxa a <code>SSID</code> i la contrasenya a <code>Clau</code>.
                 L'ESP32 només es connecta a xarxes de <strong>2,4 GHz</strong>.
               </li>
-              <li>
+            <li>
                 <code>Iniciar I2C 0x3C</code> (amb la icona de la pantalla OLED):
                 activa la pantalla perquè pugui mostrar text. <code>0x3C</code> és la
                 seva adreça I2C.
               </li>
-              <li>
+            <li>
                 <code>MQTT · Iniciar</code>: prepara la connexió amb ThingSpeak.
                 <ul>
                   <li><code>Broker</code>: <code>mqtt3.thingspeak.com</code>.</li>
@@ -118,7 +169,7 @@
                   <li><code>Client Id</code>, <code>Usuari</code> i <code>Clau</code>: les tres credencials del dispositiu MQTT de ThingSpeak (<em>Client ID</em>, <em>Username</em> i <em>Password</em>). Copia-les i enganxa-les sense espais.</li>
                 </ul>
               </li>
-              <li>
+            <li>
                 <code>Escaneja dispositius I2C</code>: escriu a la consola les adreces
                 dels sensors I2C que troba. Hi han de sortir la OLED (<code>0x3C</code>)
                 i el BMP280 (<code>0x76</code>).
@@ -133,7 +184,7 @@
               </p>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Bloc Bucle: visió general i lectura dels sensors</h3>
             <p>
               El bloc <em>Bucle</em> es repeteix indefinidament. La versió final té
@@ -192,7 +243,7 @@
 
 
           </li>
-          <li>
+            <li>
             <h3>Bloc Bucle: mostra les dades a la consola i a la pantalla</h3>
             <p>
               Aquestes lectures es mostren <strong>sempre</strong>, abans de tocar la
@@ -225,7 +276,7 @@
 
 
           </li>
-          <li>
+            <li>
             <h3>Bloc Bucle: comprova la connexió i envia les dades a ThingSpeak</h3>
             <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">D</span><span class="guia-part-text"><span class="visually-hidden">Part D · </span>Diagnòstic</span></h4>
             <p>
@@ -270,13 +321,13 @@ si no
               <strong>dues vegades</strong>, amb dues funcions diferents:
             </p>
             <ul>
-              <li>
+            <li>
                 <strong>Al forat <code>Tema</code></strong>: el bloc
                 <code>multi publish</code> amb el <code>Channel ID</code>, que és el
                 número del teu canal de ThingSpeak (el trobaràs a la pàgina del canal).
                 Així el missatge sap a quin canal va.
               </li>
-              <li>
+            <li>
                 <strong>Al forat <code>Valor</code></strong>: el bloc
                 <code>multi publish</code> amb <code>Values</code>. Amb el botó
                 <strong>+</strong> hi afegeixes un bloc
@@ -313,7 +364,7 @@ si no
             </p>
             <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06e4-reconnexio-wifi.png" alt="Part si no del condicional amb el bloc Connectar a WiFi, SSID i Clau" loading="lazy" /></figure>
           </li>
-          <li>
+            <li>
             <h3>Bloc Bucle: pausa i puja el programa</h3>
             <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">F</span><span class="guia-part-text"><span class="visually-hidden">Part F · </span>Pausa</span></h4>
             <p>
@@ -328,7 +379,7 @@ si no
               estigui instal·lada, <code>60000</code> (un minut). Prem <strong>Puja</strong>.
             </p>
           </li>
-          <li>
+            <li>
             <h3>Comprova que arriben dades</h3>
             <p>
               Obre la pestanya <strong>Public View</strong> del canal a ThingSpeak:
@@ -345,13 +396,13 @@ si no
             </p>
             <ul>
               <li><code>internet?0</code>: la placa no té Wi-Fi. Revisa l'SSID i la clau.</li>
-              <li>
+            <li>
                 <code>internet?1</code> i <code>mqtt?0</code>: no es connecta al
                 broker. Comprova que Client Id, Usuari i Clau són els del dispositiu
                 MQTT <strong>d'aquest canal</strong> (copia i enganxa, sense espais) i
                 que el centre no bloqueja el port 1883.
               </li>
-              <li>
+            <li>
                 Tots dos a <code>1</code>: revisa el <code>Channel ID</code> i que el
                 canal estigui a <em>Authorized Channels</em> del dispositiu.
               </li>

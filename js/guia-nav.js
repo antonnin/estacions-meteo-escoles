@@ -79,7 +79,7 @@
         btn.className = 'guia-boto-vista';
         const refresca = () => {
             const on = document.body.classList.contains('guia-vista-alumnat');
-            btn.textContent = on ? 'Vista docent: mostra-ho tot' : 'Vista alumnat: amaga el contingut docent';
+            btn.textContent = on ? 'Vista docent' : 'Vista alumnat';
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         };
         btn.addEventListener('click', () => {

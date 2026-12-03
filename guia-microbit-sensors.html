@@ -57,8 +57,64 @@
           <span class="res-badge res-badge--docent">Docent</span>
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="guia-resum-temps">Temps: uns 60 minuts</span>
-          <span class="guia-resum-necessites"><strong>Necessites:</strong> micro:bit, extensió IoT:bit, pantalla OLED, BME280, sensor de llum, anemòmetre i un ordinador amb MakeCode</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> micro:bit, extensió IoT:bit, pantalla OLED i un ordinador amb MakeCode</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/microbit.png" alt="Placa micro:bit" loading="lazy" />
+              <span>micro:bit</span>
+            </li>
+            <li>
+              <img src="assets/material/iotbit.png" alt="Extensió IoT:bit amb mòdul Wi-Fi" loading="lazy" />
+              <span>Extensió IoT:bit</span>
+            </li>
+            <li>
+              <img src="assets/material/oled.png" alt="Pantalla OLED de 0,96 polzades" loading="lazy" />
+              <span>Pantalla OLED</span>
+            </li>
+          </ul>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> sensors per mesurar més magnituds: BME280 (temperatura, humitat i pressió) o DHT11 (temperatura i humitat), sensor de llum, anemòmetre, sensor UV i sensor de pols</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
+              <span>DHT11</span>
+            </li>
+            <li>
+              <img src="assets/material/sensor-llum.png" alt="Sensor de llum Keyestudio" loading="lazy" />
+              <span>Sensor de llum</span>
+            </li>
+            <li>
+              <img src="assets/material/anemometre.png" alt="Anemòmetre de tres cassoletes" loading="lazy" />
+              <span>Anemòmetre</span>
+            </li>
+            <li>
+              <img src="assets/material/uv.png" alt="Sensor UV Keyestudio" loading="lazy" />
+              <span>Sensor UV</span>
+            </li>
+            <li>
+              <img src="assets/material/pols.png" alt="Sensor òptic de pols" loading="lazy" />
+              <span>Sensor de pols</span>
+            </li>
+          </ul>
+          <p class="guia-resum-variar">
+            <strong>Els sensors poden variar.</strong> Són opcionals: la
+            micro:bit mesura la temperatura amb la pròpia placa (és una mesura
+            aproximada), de manera que pots enviar dades sense cap sensor
+            extern, i cada sensor que hi afegeixes et permet mesurar una
+            magnitud més. Compte amb el sensor d'ambient: el
+            <strong>BME280</strong> mesura temperatura, humitat i pressió; el
+            <strong>BMP280</strong>, molt semblant a la vista, només temperatura
+            i pressió. Si tens un BMP280 necessitaràs un sensor d'humitat a
+            part, com el <strong>DHT11</strong>, que la micro:bit també pot
+            llegir (mesura temperatura i humitat, però no pressió). El nom ve
+            imprès a la placa.
+          </p>
+          <p class="guia-resum-nota">
+            Imatges de productes d'exemple, extretes d'internet amb finalitat
+            didàctica i d'acompanyament docent. El material del teu kit pot
+            ser diferent.
+          </p>
         </div>
+
 
         <div class="guia-caixa guia-caixa--docent" data-audience="docent">
           <p class="guia-caixa-titol">Per al docent</p>
@@ -83,7 +139,7 @@
         </div>
 
         <ol class="guia-passos">
-          <li>
+            <li>
             <h3>Prepara el projecte a MakeCode</h3>
             <p>
               Obre
@@ -103,7 +159,7 @@
               />
             </figure>
           </li>
-          <li>
+            <li>
             <h3>Afegeix l'extensió del kit</h3>
             <p>
               A <strong>Extensions</strong> cerca <code>iot</code> i tria
@@ -132,7 +188,7 @@
               />
             </figure>
           </li>
-          <li>
+            <li>
             <h3>Connecta els sensors a l'extensió IoT:bit</h3>
             <p>
               Encaixa la micro:bit a l'extensió i connecta cada sensor al seu
@@ -180,7 +236,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="2">
-                <li>
+            <li>
                   A «1. Connecta la teva micro:bit a l'ordinador», prem
                   <strong>Següent</strong>.
                 </li>
@@ -193,7 +249,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="3">
-                <li>
+            <li>
                   A «2. Aparella la teva micro:bit al teu navegador», prem
                   <strong>Aparella</strong>.
                 </li>
@@ -206,7 +262,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="4">
-                <li>
+            <li>
                   El navegador mostra una finestra: selecciona
                   <strong>BBC micro:bit CMSIS-DAP</strong> i prem
                   <strong>Connecta</strong>.
@@ -220,7 +276,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="5">
-                <li>
+            <li>
                   Quan surti «Connectat a micro:bit», prem
                   <strong>Transfereix</strong>: el programa es transfereix a la
                   placa.
@@ -248,7 +304,7 @@
               </p>
             </details>
           </li>
-          <li>
+            <li>
             <h3>Activitat 0 · El dau (la micro:bit com a «cervell»)</h3>
             <div class="guia-caixa guia-caixa--repte">
               <p class="guia-caixa-titol">Repte · «El Dau de les Emocions»</p>
@@ -259,10 +315,10 @@
               <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>sacsegis la micro:bit (<strong>entrada</strong>);</li>
-                <li>
+            <li>
                   aparegui un <strong>número a l'atzar de l'1 al 6</strong>;
                 </li>
-                <li>
+            <li>
                   passats 100 ms, es mostri una
                   <strong>icona</strong> (<strong>sortida</strong>).
                 </li>
@@ -337,26 +393,26 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
-                <li>
+            <li>
                   <strong>Entrada i sortida:</strong> la placa rep un estímul
                   (el moviment) i executa una resposta (llums).
                 </li>
-                <li>
+            <li>
                   <strong>Esdeveniment:</strong> una acció, com sacsejar la
                   micro:bit, que fa que s'executi el programa.
                 </li>
-                <li>
+            <li>
                   <strong>Nombre a l'atzar:</strong> un valor que la placa tria
                   cada vegada diferent, dins d'un interval.
                 </li>
-                <li>
+            <li>
                   <strong>Pausa:</strong> esperar uns mil·lisegons abans de fer
                   el pas següent.
                 </li>
               </ul>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Activitat 1 · La meva primera pantalla (OLED)</h3>
             <p>
               La pantalla <strong>OLED</strong> és una pantalla petita (128 × 64
@@ -379,11 +435,11 @@
               </p>
               <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
-                <li>
+            <li>
                   la pantalla OLED mostri un
                   <strong>missatge de benvinguda</strong>;
                 </li>
-                <li>
+            <li>
                   <em>Extra:</em> mostri el nom de l'alumne/a en prémer el botó
                   A.
                 </li>
@@ -450,11 +506,11 @@
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
                 <ol class="guia-llista">
-                  <li>
+            <li>
                     A <strong>en iniciar</strong>, inicialitza la pantalla:
                     <code>initialize OLED with width 128 height 64</code>.
                   </li>
-                  <li>
+            <li>
                     A <strong>per sempre</strong>, neteja la pantalla amb
                     <code>clear OLED display</code>, mostra el text amb
                     <code>show string</code> i fes una pausa de 2000 ms.
@@ -494,22 +550,22 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
-                <li>
+            <li>
                   <strong>Inicialitzar:</strong> preparar la pantalla una sola
                   vegada, a <em>en iniciar</em>.
                 </li>
-                <li>
+            <li>
                   <strong>Bucle:</strong> el que va a <em>per sempre</em> es
                   repeteix: cal netejar la pantalla perquè el text no s'acumuli.
                 </li>
-                <li>
+            <li>
                   <strong>Salt de línia:</strong> <code>newline</code> fa que el
                   text següent comenci en una línia nova.
                 </li>
               </ul>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Activitat 2 · El nostre microclima (sensor BME280)</h3>
             <div class="guia-caixa guia-caixa--repte">
               <p class="guia-caixa-titol">Repte · «El Termòmetre de mà»</p>
@@ -519,11 +575,11 @@
               </p>
               <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
-                <li>
+            <li>
                   la pantalla OLED mostri la <strong>temperatura (°C)</strong> i
                   la <strong>humitat (%)</strong> de l'aula;
                 </li>
-                <li>
+            <li>
                   les xifres canviïn quan alguna cosa canvia al voltant del
                   sensor.
                 </li>
@@ -614,22 +670,22 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
-                <li>
+            <li>
                   <strong>Sensor:</strong> un component que converteix una
                   magnitud física en una dada que la placa pot llegir.
                 </li>
-                <li>
+            <li>
                   <strong>Unitats:</strong> cada mesura té la seva: temperatura
                   en °C, humitat en % i pressió en hPa.
                 </li>
-                <li>
+            <li>
                   <strong>Dades en temps real:</strong> les lectures canvien
                   quan canvia l'entorn, com quan bufes sobre el sensor.
                 </li>
               </ul>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Activitat 3 · Es fa de nit! (sensor de llum)</h3>
             <div class="guia-caixa guia-caixa--repte">
               <p class="guia-caixa-titol">Repte · «Far Intel·ligent»</p>
@@ -639,11 +695,11 @@
               </p>
               <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
-                <li>
+            <li>
                   la micro:bit <strong>llegeixi el sensor de llum</strong> i la
                   pantalla OLED en mostri el valor;
                 </li>
-                <li>
+            <li>
                   la <strong>matriu de LEDs de la micro:bit</strong> mostri un
                   missatge diferent segons la llum: <em>si</em> el valor és
                   menor de 50 (fosc), «Bona nit!»; <em>si no</em>, «Bon dia!».
@@ -754,16 +810,16 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
-                <li>
+            <li>
                   <strong>Sensor analògic:</strong> el valor varia de manera
                   contínua segons la llum que rep: com més gran és el número,
                   més claror hi ha.
                 </li>
-                <li>
+            <li>
                   <strong>Llindar:</strong> un valor de referència (aquí, 50)
                   que separa «fosc» de «clar».
                 </li>
-                <li>
+            <li>
                   <strong>Condicional:</strong> <em>si</em> es compleix una
                   condició, <em>llavors</em> fes una cosa; <em>si no</em>,
                   fes-ne una altra.
@@ -771,7 +827,7 @@
               </ul>
             </div>
           </li>
-          <li>
+            <li>
             <h3>Activitat 4 · El vent a les nostres mans (anemòmetre)</h3>
             <div class="guia-caixa guia-caixa--repte">
               <p class="guia-caixa-titol">Repte · «El Repte del Bufit»</p>
@@ -781,11 +837,11 @@
               </p>
               <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
-                <li>
+            <li>
                   la micro:bit <strong>mesuri la velocitat del vent</strong> amb
                   l'anemòmetre;
                 </li>
-                <li>
+            <li>
                   la mostri en <strong>m/s</strong> i en
                   <strong>km/h</strong> (1 m/s = 3,6 km/h).
                 </li>
@@ -886,11 +942,11 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
-                <li>
+            <li>
                   <strong>Moviment a dada:</strong> l'anemòmetre gira amb el
                   vent i la placa ho converteix en un número.
                 </li>
-                <li>
+            <li>
                   <strong>Canvi d'unitats:</strong> el bloc dona m/s; per passar
                   a km/h es multiplica per 3,6.
                 </li>

@@ -54,7 +54,60 @@
           <span class="res-badge res-badge--docent">Docent</span>
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="guia-resum-temps">Temps: uns 60 minuts</span>
-          <span class="guia-resum-necessites"><strong>Necessites:</strong> placa ESP32 STEAMakers, cable USB de dades, pantalla OLED, sensor de llum (TEMT6000) i sensor de pressió baromètrica BMP280 (temperatura, pressió i altitud) i sensor DHT11 (humitat i temperatura). Un ordinador amb el Connector 6 instal·lat i un compte a STEAMakersBlocks.</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> placa ESP32 STEAMakers, cable USB de dades, pantalla OLED, un ordinador amb el Connector 6 instal·lat, un compte a STEAMakersBlocks i <strong>com a mínim un sensor</strong></span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/esp32.png" alt="Placa ESP32 STEAMakers" loading="lazy" />
+              <span>ESP32 STEAMakers</span>
+            </li>
+            <li>
+              <img src="assets/material/oled.png" alt="Pantalla OLED de 0,96 polzades" loading="lazy" />
+              <span>Pantalla OLED</span>
+            </li>
+          </ul>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> els sensors, segons el que tinguis (n'hi ha d'haver almenys un): sensor de llum TEMT6000, sensor BMP280 (temperatura, pressió i altitud), sensor DHT11 (temperatura i humitat), sensor UV i sensor de pols</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/sensor-llum.png" alt="Sensor de llum TEMT6000" loading="lazy" />
+              <span>TEMT6000</span>
+            </li>
+            <li>
+              <img src="assets/material/bmp280.png" alt="Sensor BMP280 de pressió i temperatura" loading="lazy" />
+              <span>BMP280</span>
+            </li>
+            <li>
+              <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
+              <span>DHT11</span>
+            </li>
+            <li>
+              <img src="assets/material/uv.png" alt="Sensor UV Keyestudio" loading="lazy" />
+              <span>Sensor UV</span>
+            </li>
+            <li>
+              <img src="assets/material/pols.png" alt="Sensor òptic de pols" loading="lazy" />
+              <span>Sensor de pols</span>
+            </li>
+          </ul>
+          <p class="guia-resum-variar">
+            <strong>Els sensors poden variar.</strong> A diferència de la
+            micro:bit, l'ESP32 no mesura res d'útil per a l'estació per si
+            sola (el seu sensor de temperatura integrat mesura la del xip, no
+            la de l'aire): per enviar dades a ThingSpeak necessites
+            <strong>com a mínim un sensor</strong>.
+            Fes només el que correspongui als sensors que tinguis. El
+            <strong>BME280</strong> mesura temperatura, humitat i pressió, i
+            amb ell no necessites el DHT11. El <strong>BMP280</strong> mesura
+            temperatura i pressió (i l'altitud, que se'n calcula) però no la
+            humitat: si tens aquest, per a la humitat necessitaràs el
+            <strong>DHT11</strong>, que mesura temperatura i humitat però no
+            pressió. El <strong>TEMT6000</strong> mesura la llum. El nom ve
+            imprès a la placa.
+          </p>
+          <p class="guia-resum-nota">
+            Imatges de productes d'exemple, extretes d'internet amb finalitat
+            didàctica i d'acompanyament docent. El material del teu kit pot
+            ser diferent.
+          </p>
         </div>
         <div class="guia-caixa guia-caixa--important">
           <p class="guia-caixa-titol">Important</p>
@@ -67,8 +120,9 @@
           </p>
         </div>
 
+
         <ol class="guia-passos">
-          <li>
+            <li>
             <h3>Activitat 0 · Prepara l'entorn de programació</h3>
             <div class="guia-caixa guia-caixa--objectiu">
               <p class="guia-caixa-titol">Objectiu</p>
@@ -92,7 +146,7 @@
               sessió.
             </p>
             <ol class="guia-llista">
-              <li>
+            <li>
                 Prem <strong>Inicia sessió</strong> i tria
                 <strong>Inicia sessió amb Google</strong>, amb el compte de
                 centre.
@@ -106,10 +160,10 @@
               />
             </figure>
             <ol class="guia-llista" start="2">
-              <li>
+            <li>
                 A la pantalla d'inici, prem <strong>Nou projecte</strong>.
               </li>
-              <li>
+            <li>
                 <strong>El professorat</strong> tria
                 <strong>Crear un projecte per als meus alumnes</strong>.
                 L'<strong>alumnat</strong> tria
@@ -133,7 +187,7 @@
                 treball de tots.
               </p>
               <ol class="guia-llista" start="4">
-                <li>
+            <li>
                   Al formulari del projecte, tria l'entorn
                   <strong>C++ Arduino</strong> i el tipus de projecte
                   <strong>ESP32 STEAMakers</strong>. Posa-hi un nom, el grup
@@ -180,7 +234,7 @@
                 tenir-lo instal·lat <strong>i obert</strong> mentre programes.
               </p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Obre la
                   <a
                     href="https://www.steamakersblocks.com/web/site/abconnector"
@@ -191,24 +245,24 @@
                   i baixa la <strong>versió 6 (estable)</strong> per al teu
                   sistema.
                 </li>
-                <li>
+            <li>
                   <strong>Ordinadors del centre (Windows, PEDC):</strong> el
                   Connector és al <strong>Portal d'aplicacions</strong> (Company
                   Portal) de la Generalitat, amb el compte de docent. Si
                   l'alumnat no hi té accés, l'ha d'instal·lar el professorat o
                   el coordinador digital.
                 </li>
-                <li>
+            <li>
                   <strong>Altres ordinadors Windows:</strong> executa
                   l'instal·lador (.exe) de la pàgina de descàrrega. Si la
                   descàrrega falla, desactiva temporalment l'antivirus.
                 </li>
-                <li>
+            <li>
                   <strong>macOS:</strong> obre el Terminal, executa
                   <code>xcode-select --install</code>, i descomprimeix el .zip
                   del Connector. Cal tenir Python 3.
                 </li>
-                <li>
+            <li>
                   <strong>Chromebook o Linux:</strong> segueix les instruccions
                   de la mateixa pàgina (paquet .deb).
                 </li>
@@ -258,7 +312,7 @@
 
               <h4>0.4 Connecta la placa i enllaça el Connector amb l'editor</h4>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Connecta la placa a l'ordinador amb un cable USB que
                   <strong>transmeti dades</strong> (alguns només carreguen).
                   <strong>Fes-ho abans d'obrir el Connector</strong>: així el
@@ -266,12 +320,12 @@
                   després, o la canvies de port, tanca el Connector i torna'l a
                   obrir amb la placa connectada.
                 </li>
-                <li>
+            <li>
                   Comprova que el <strong>Connector</strong> és obert i ha
                   arribat a «Libraries version». Deixa'l obert (pots
                   minimitzar-lo).
                 </li>
-                <li>
+            <li>
                   A l'editor de STEAMakersBlocks, prem l'<strong
                     >engranatge</strong
                   >
@@ -286,7 +340,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="4">
-                <li>
+            <li>
                   S'obre la finestra
                   <strong>Connector :: Configuration</strong>. Si el Connector
                   és obert, a <em>Version</em> i <em>System</em> hi surten
@@ -301,7 +355,7 @@
                 />
               </figure>
               <ol class="guia-llista" start="5">
-                <li>
+            <li>
                   Tanca la finestra. A la barra d'eines apareix el
                   <strong>port</strong> de la placa (per exemple
                   <code>COM3</code>). Tria'l, desa el programa i prem
@@ -343,11 +397,11 @@
               <details>
                 <summary><strong>Si no funciona</strong></summary>
                 <ul class="guia-llista">
-                  <li>
+            <li>
                     No surt cap port: prova un altre cable USB, reinstal·la el
                     controlador CP210x i reinicia l'ordinador.
                   </li>
-                  <li>
+            <li>
                     Falla en pujar el programa: tanca el Connector i obre'l de
                     nou <strong>amb la placa ja connectada</strong>, perquè
                     detecti el port COM correcte. Comprova també que el
@@ -356,11 +410,11 @@
                     <em>System</em> han de tenir dades; si hi ha un guionet, el
                     Connector no està connectat.
                   </li>
-                  <li>
+            <li>
                     A macOS el Connector no s'obre: revisa que s'hagi instal·lat
                     <code>xcode-select</code> i Python 3.
                   </li>
-                  <li>
+            <li>
                     A un Mac amb processador Apple (M1 o posterior), la versió 6
                     pot no funcionar bé. La pàgina de descàrrega ofereix una
                     versió 7 (en proves) per a Apple Silicon.
@@ -371,7 +425,7 @@
             <!-- PENDENT: buscar o fer un manual pas a pas explícit (Connector 6 + registre) per adjuntar a la guia -->
           </li>
 
-          <li>
+            <li>
             <h3>Activitat 1 · Hola, monitor sèrie!</h3>
             <div class="guia-caixa guia-caixa--objectiu">
               <p class="guia-caixa-titol">Objectiu</p>
@@ -389,24 +443,24 @@
               </p>
             </div>
             <ol class="guia-llista">
-              <li>
+            <li>
                 A <strong>Comunicacions → Port sèrie</strong>, posa el bloc
                 <code>Iniciar Bauds 115200</code> dins de <em>Inicialitzar</em>.
               </li>
-              <li>
+            <li>
                 A <em>Bucle</em>, posa el bloc <code>Enviar</code> amb el text
                 <code>Hola!</code> i deixa marcat
                 <strong>Salt de línia</strong>.
               </li>
-              <li>
+            <li>
                 Afegeix el bloc <code>Esperar 1000 mil·lisegons</code> (a la
                 categoria <strong>Temps</strong>).
               </li>
-              <li>
+            <li>
                 Puja el programa a la placa (botó <strong>Puja</strong>) i
                 espera que acabi.
               </li>
-              <li>
+            <li>
                 Prem el botó <strong>Consola</strong> de la barra d'eines.
               </li>
             </ol>
@@ -418,13 +472,13 @@
               />
             </figure>
             <ol class="guia-llista" start="6">
-              <li>
+            <li>
                 A la finestra <strong>Consola sèrie</strong>, comprova que la
                 <strong>velocitat (Baud)</strong> és <code>115200</code>, la
                 mateixa que has posat al bloc <code>Iniciar Bauds</code>, i prem
                 <strong>Connectar</strong>.
               </li>
-              <li>
+            <li>
                 Hi apareixeran els missatges de la placa. Els primers (<code
                   >ets Jun 8 2016…</code
                 >, <code>rst:0x1…</code>) són de l'arrencada de l'ESP32 i són
@@ -466,29 +520,29 @@
               </p>
               <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Crea la variable <code>nombre</code> a la categoria
                   <strong>Variables</strong>.
                 </li>
-                <li>
+            <li>
                   A <em>Inicialitzar</em>, afegeix
                   <code>Establir nombre = 0</code>. Es fa
                   <strong>aquí</strong> perquè només s'executa una vegada: així
                   el comptador comença a 0.
                 </li>
-                <li>
+            <li>
                   A <em>Bucle</em>, posa un bloc <code>Enviar</code> amb el text
                   amb el teu nom i <strong>deixa desmarcat</strong>
                   <em>Salt de línia</em>: així el número s'escriurà a
                   continuació, a la mateixa línia.
                 </li>
-                <li>
+            <li>
                   Afegeix un segon bloc <code>Enviar</code> amb la variable
                   <code>nombre</code> i, aquest cop, amb <em>Salt de línia</em>
                   <strong>marcat</strong>, perquè la propera volta comenci en
                   una línia nova.
                 </li>
-                <li>
+            <li>
                   Afegeix <code>Establir nombre = nombre + 1</code>. Va
                   <strong>després</strong> d'enviar el valor: primer es mostra i
                   després s'augmenta.
@@ -532,7 +586,7 @@
             </div>
           </li>
 
-          <li>
+            <li>
             <h3>Activitat 2 · La meva primera pantalla (OLED)</h3>
             <div class="guia-caixa guia-caixa--objectiu">
               <p class="guia-caixa-titol">Objectiu</p>
@@ -628,7 +682,7 @@
               </p>
               <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Connecta la pantalla OLED al connector <strong>I²C</strong> de
                   la placa (<code>GND</code>, <code>VCC</code>,
                   <code>SDA</code>, <code>SCL</code>) amb la placa desconnectada
@@ -665,7 +719,7 @@
                     />
                   </figure>
                 </li>
-                <li>
+            <li>
                   A <em>Inicialitzar</em>, afegeix
                   <strong
                     >Visualització → OLED →
@@ -673,26 +727,26 @@
                   >
                   i deixa marcada la casella <em>Mostra automàticament</em>.
                 </li>
-                <li>
+            <li>
                   A <em>Bucle</em>, afegeix com a primer bloc
                   <code>Netejar</code>: esborra la pantalla abans d'escriure-hi
                   res de nou.
                 </li>
-                <li>
+            <li>
                   Afegeix tres blocs <code>Text</code>, tots amb
                   <code>Led ON</code> i mida <code>medium</code>:
                   <ul>
-                    <li>
+            <li>
                       <code>Text X 0 Y 0</code> amb el text <code>Hola</code>
                     </li>
                     <li><code>Text X 0 Y 20</code> amb el teu nom</li>
-                    <li>
+            <li>
                       <code>Text X 0 Y 40</code> amb la variable
                       <code>nombre</code>
                     </li>
                   </ul>
                 </li>
-                <li>
+            <li>
                   Deixa els blocs <code>Enviar</code>,
                   <code>Establir nombre = nombre + 1</code> i
                   <code>Esperar 1000</code> com al repte anterior.
@@ -751,26 +805,26 @@
                 Recomanacions per afegir línies noves
               </p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   <strong>Calcula Y:</strong> alçada de la lletra + 4 píxels de
                   marge. Cada línia nova és el Y anterior més aquest número.
                 </li>
-                <li>
+            <li>
                   <strong>Vigila l'ample:</strong> si un text és més llarg que
                   el que hi cap en una línia, es talla o salta a la línia
                   següent i es barreja amb el text d'aquella línia. Escriu
                   textos curts o fes servir <code>small</code>.
                 </li>
-                <li>
+            <li>
                   <strong>Mou X</strong> si vols que dues dades surtin a la
                   mateixa línia, una al costat de l'altra (per exemple X = 0 i X
                   = 64).
                 </li>
-                <li>
+            <li>
                   <strong>No et passis de 64:</strong> el que queda per sota de
                   Y = 64 no es veu.
                 </li>
-                <li>
+            <li>
                   <strong
                     >Posa <code>Netejar</code> al principi del bucle:</strong
                   >
@@ -815,7 +869,7 @@
             </div>
           </li>
 
-          <li>
+            <li>
             <h3>Activitat 3 · Es fa de nit! (sensor de llum)</h3>
             <div class="guia-caixa guia-caixa--objectiu">
               <p class="guia-caixa-titol">Objectiu</p>
@@ -859,7 +913,7 @@
               </p>
               <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   <strong>Deixa la pantalla OLED connectada</strong> de
                   l'activitat anterior, amb cables al connector
                   <strong>BUS I2C</strong> (no clavada a la placa, perquè
@@ -893,18 +947,18 @@
                     loading="lazy"
                   />
                 </figure>
-                <li>
+            <li>
                   A <em>Inicialitzar</em>, deixa
                   <code>Iniciar I2C 0x3C</code> (OLED, amb
                   <em>Mostra automàticament</em>). Si vols comprovar que la
                   placa veu la pantalla, afegeix
                   <code>Escaneja dispositius I2C…</code>.
                 </li>
-                <li>
+            <li>
                   A <em>Bucle</em>, afegeix <code>Netejar</code> per esborrar la
                   pantalla.
                 </li>
-                <li>
+            <li>
                   Afegeix un bloc <code>Text X 0 Y 0</code> amb
                   <code>ON</code> i <code>medium</code>. Al lloc del text, posa
                   <code>crear text amb</code> i, dins, el text
@@ -912,7 +966,7 @@
                   <code>Nivell de llum (TEMT6000)</code> amb pin
                   <code>2 (A0)</code> i unitat <code>%</code>.
                 </li>
-                <li>
+            <li>
                   Afegeix un bloc <code>si … fer … si no</code> (categoria
                   <strong>Lògica</strong>) amb la condició:
                   <code>Nivell de llum (TEMT6000) &gt; Text a nombre «50»</code>
@@ -921,12 +975,12 @@
                   <code>50</code> en un número, perquè es pugui comparar amb el
                   valor del sensor.
                   <ul>
-                    <li>
+            <li>
                       <strong>fer</strong> (hi ha prou llum):
                       <code>Text X 0 Y 40</code> amb <code>Bon dia!</code>,
                       <code>ON</code>, <code>medium</code>
                     </li>
-                    <li>
+            <li>
                       <strong>si no</strong> (fosc):
                       <code>Text X 0 Y 40</code> amb <code>Bona nit!</code>,
                       <code>ON</code>, <code>medium</code>
@@ -976,22 +1030,22 @@
             <div class="guia-caixa guia-caixa--practica">
               <p class="guia-caixa-titol">Treballem amb les dades obtingudes</p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   Tapa el sensor amb la mà i anota el valor
                   <strong>mínim</strong> que surt a la pantalla. Després
                   apunta-hi la llum d'un mòbil i anota el
                   <strong>màxim</strong>.
                 </li>
-                <li>
+            <li>
                   Mesura la llum en tres llocs de l'aula (a prop de la finestra,
                   al fons i sota una taula) i compara els valors.
                 </li>
-                <li>
+            <li>
                   Quin <strong>llindar</strong> triaries perquè
                   <em>Bona nit!</em> surti només quan l'aula és realment fosca?
                   Prova-ho canviant el <code>50</code> del programa.
                 </li>
-                <li>
+            <li>
                   Quines altres decisions podria prendre una estació
                   meteorològica amb aquesta dada (per exemple, saber si és de
                   dia o de nit)?
@@ -1000,7 +1054,7 @@
             </div>
           </li>
 
-          <li>
+            <li>
             <h3>
               Activitat 4 · Temperatura, humitat i pressió (BMP280 i DHT11)
             </h3>
@@ -1051,7 +1105,7 @@
               </p>
               <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Deixa la pantalla OLED connectada amb cables al
                   <strong>BUS I2C</strong>. Connecta el BMP280 amb un altre
                   cable de 4 fils a <strong>una altra fila</strong> del mateix
@@ -1080,7 +1134,7 @@
                 </figcaption>
               </figure>
               <ol class="guia-llista" start="2">
-                <li>
+            <li>
                   A <em>Inicialitzar</em>, deixa
                   <code>Iniciar Bauds 115200</code> i
                   <code>Iniciar I2C 0x3C</code> (OLED), i afegeix
@@ -1090,7 +1144,7 @@
                   >), la pantalla (<code>0x3C</code>) i el sensor.
                 </li>
                 <li>A <em>Bucle</em>, afegeix <code>Netejar</code>.</li>
-                <li>
+            <li>
                   Afegeix quatre blocs <code>Text</code> amb mida
                   <code>small</code>, a <code>Y 0</code>, <code>Y 20</code>,
                   <code>Y 30</code> i <code>Y 40</code>. A cada un, fes servir
@@ -1102,7 +1156,7 @@
                   <strong>DHT-11</strong> (<em>Humitat %</em>, pin
                   <code>18 (D13)</code>).
                 </li>
-                <li>
+            <li>
                   Afegeix un bloc <code>Enviar</code> amb la mateixa informació
                   perquè també es vegi a la consola.
                 </li>
@@ -1162,14 +1216,14 @@
             <div class="guia-caixa guia-caixa--concepte">
               <p class="guia-caixa-titol">Conceptes clau</p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   <strong>mbar o hPa?</strong> Són
                   <strong>la mateixa unitat</strong>: 1 mil·libar (mbar) = 1
                   hectopascal (hPa) = 100 pascals. El bloc diu <em>mbar</em>,
                   però als mapes del temps i als informes meteorològics trobaràs
                   <em>hPa</em>.
                 </li>
-                <li>
+            <li>
                   <strong>Pressió:</strong> al nivell del mar la pressió
                   «normal» és d'uns <strong>1013</strong> mbar. Una pressió més
                   alta (anticicló) sol anar amb bon temps; una de més baixa
@@ -1177,21 +1231,21 @@
                   pressió hi ha: per això els valors canvien segons l'altitud
                   del centre i també amb el temps que fa.
                 </li>
-                <li>
+            <li>
                   <strong>Altitud:</strong> el sensor no la mesura, la
                   <strong>calcula</strong> a partir de la pressió, suposant que
                   al nivell del mar hi ha 1013,25 mbar. Per això és només
                   aproximada: si canvia el temps, l'altitud calculada canvia
                   encara que no t'hagis mogut del lloc.
                 </li>
-                <li>
+            <li>
                   <strong>Temperatura i humitat:</strong> el BMP280 i el DHT11
                   mesuren la temperatura i no han de donar exactament el mateix
                   valor (el DHT11 té un error de ±2 °C). L'humitat relativa
                   indica quin percentatge de vapor d'aigua hi ha a l'aire
                   respecte del màxim possible.
                 </li>
-                <li>
+            <li>
                   <strong>Un sol valor no diu gaire:</strong> el que és
                   interessant és com canvia al llarg del dia o dels dies.
                 </li>
@@ -1200,15 +1254,15 @@
             <div class="guia-caixa guia-caixa--practica">
               <p class="guia-caixa-titol">Treballem amb les dades obtingudes</p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   Mesura la pressió a la planta baixa i al pis de dalt. Canvia?
                   Per què?
                 </li>
-                <li>
+            <li>
                   Escalfa el sensor amb la mà. Què passa amb la temperatura? I
                   amb la pressió?
                 </li>
-                <li>
+            <li>
                   La pressió de l'aire canvia amb el temps que fa. Apunta-la al
                   matí i a la tarda durant uns dies: què observes?
                 </li>
@@ -1228,7 +1282,7 @@
                 camí possible:
               </p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Al <em>Bucle</em>, després del bloc <code>Text</code> de la
                   humitat, afegeix un cinquè bloc <code>Text</code> de mida
                   <code>small</code> a <code>Y 50</code>. Amb
@@ -1236,29 +1290,29 @@
                   i el bloc <strong>DHT-11</strong> amb la
                   <em>temperatura</em> i el mateix pin <code>18 (D13)</code>.
                 </li>
-                <li>
+            <li>
                   Perquè no es barregin, canvia l'etiqueta de la temperatura del
                   BMP280 a «Temp BMP280: ».
                 </li>
-                <li>
+            <li>
                   Afegeix també a <code>Enviar</code> la lectura del DHT11, així
                   podràs comparar les dues temperatures a la consola. Recorda
                   escriure les etiquetes sense accents.
                 </li>
-                <li>
+            <li>
                   Carrega el programa i comprova que ara surten
                   <strong>dues temperatures</strong>, una per cada sensor.
                 </li>
               </ol>
               <p class="guia-caixa-sub">Proves amb el DHT11</p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   Bufa sobre el DHT11 (<em
                     >necessites la lectura de temperatura del DHT11 que has
                     afegit al programa</em
                   >). Què passa amb la humitat? I amb la temperatura?
                 </li>
-                <li>
+            <li>
                   Tant el BMP280 com el DHT11 mesuren la temperatura (amb el
                   programa modificat veuràs les dues lectures). Compara-les amb
                   un termòmetre: quina s'hi acosta més? (El DHT11 té un error de
@@ -1268,7 +1322,7 @@
             </div>
           </li>
 
-          <li>
+            <li>
             <h3>Activitat 5 · El quadre de comandament</h3>
             <div class="guia-caixa guia-caixa--objectiu">
               <p class="guia-caixa-titol">Objectiu</p>
@@ -1317,48 +1371,48 @@
 
               <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
-                <li>
+            <li>
                   Deixa els sensors connectats com fins ara: la OLED i el BMP280
                   al BUS I2C, el DHT11 a <code>io18 (D13)</code> i el sensor de
                   llum a <code>io2 (A0)</code>, com a l'activitat 3.
                 </li>
-                <li>
+            <li>
                   Crea cinc variables: <code>llum</code>, <code>temp</code>,
                   <code>hum</code>, <code>pressio</code> i <code>altitud</code>.
                 </li>
-                <li>
+            <li>
                   A <em>Inicialitzar</em>, deixa
                   <code>Iniciar Bauds 115200</code> i
                   <code>Iniciar I2C 0x3C</code> (OLED).
                 </li>
-                <li>
+            <li>
                   A <em>Bucle</em>, desa cada lectura en la seva variable amb
                   <code>Establir … =</code>:
                   <ul>
-                    <li>
+            <li>
                       <code>llum</code> =
                       <code>Nivell de llum (TEMT6000)</code> pin
                       <code>2 (A0)</code> en <code>%</code>
                     </li>
-                    <li>
+            <li>
                       <code>temp</code> = <code>Baromètric BMP280</code>
                       <em>Temperatura °C</em>
                     </li>
-                    <li>
+            <li>
                       <code>hum</code> = <code>DHT-11</code>
                       <em>Humitat %</em> pin <code>18 (D13)</code>
                     </li>
-                    <li>
+            <li>
                       <code>pressio</code> = <code>Baromètric BMP280</code>
                       <em>Pressió (mbar)</em>
                     </li>
-                    <li>
+            <li>
                       <code>altitud</code> = <code>Baromètric BMP280</code>
                       <em>Altitud (m)</em>
                     </li>
                   </ul>
                 </li>
-                <li>
+            <li>
                   Afegeix <code>Netejar</code> i cinc blocs
                   <code>Text</code> amb <code>small</code>, a <code>Y 0</code>,
                   <code>10</code>, <code>30</code>, <code>40</code> i
@@ -1372,7 +1426,7 @@
                   una etiqueta més curta, com <code>Pressio:</code>, ocuparia
                   una sola línia i podries posar els Y a 0, 10, 20, 30 i 40.
                 </li>
-                <li>
+            <li>
                   Afegeix un bloc <code>Enviar</code> per a cada variable, amb
                   el seu nom, i acaba amb
                   <code>Esperar 1000 mil·lisegons</code>.
@@ -1464,7 +1518,7 @@
               </p>
               <p class="guia-caixa-sub">Ara tu</p>
               <ul class="guia-llista">
-                <li>
+            <li>
                   <strong>Canvia una variable:</strong> a l'estació el sensor de
                   llum ha d'anar a <code>io35 (A2)</code> (els pins A0 i A1 no
                   funcionen bé amb el Wi-Fi). Connecta'l a la fila io35 i canvia
@@ -1473,16 +1527,16 @@
                   tocar? Comprova que la consola i la pantalla segueixen
                   mostrant la llum.
                 </li>
-                <li>
+            <li>
                   Tapa el sensor de llum amb la mà: quina variable canvia?
                   Escalfa el sensor de temperatura: canvien alhora la
                   temperatura i la humitat?
                 </li>
-                <li>
+            <li>
                   El BMP280 i el DHT11 mesuren la temperatura. Quina has triat
                   per al camp 1 i per què?
                 </li>
-                <li>
+            <li>
                   Fes que la pantalla mostri, cada dos segons, un grup diferent
                   de dades (llum i temperatura, després humitat i pressió). Com
                   ho resoldries perquè càpiguen a la pantalla?
