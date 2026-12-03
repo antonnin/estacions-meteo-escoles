@@ -15,7 +15,7 @@ const Stations = {
     map: {},
     ready: null,
 
-    COLORS: ['#ff9ff3', '#4ECDC4', '#feca57', '#54a0ff', '#ff6b6b', '#1dd1a1', '#a29bfe', '#fd9644'],
+    COLORS: ['#0F766E', '#DC2626', '#3B82F6', '#D97706', '#6366F1', '#DB2777', '#4D7C0F', '#78716C'],
 
     list({ includeInactive = false } = {}) {
         return Object.values(this.map).filter(s => includeInactive || s.active);

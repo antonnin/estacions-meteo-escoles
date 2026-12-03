@@ -13,17 +13,17 @@
  */
 
 const FIELD_TYPES = {
-    temperature: { name: 'Temperatura', unit: '°C',    icon: '🌡️', color: '#FF6B6B', decimals: 1 },
-    humidity:    { name: 'Humitat',     unit: '%',     icon: '💧', color: '#54a0ff', decimals: 0 },
-    light:       { name: 'Lluminositat', unit: '%',    icon: '☀️', color: '#f1c40f', decimals: 0 },
-    pressure:    { name: 'Pressió',     unit: 'hPa',   icon: '📊', color: '#1dd1a1', decimals: 0 },
-    altitude:    { name: 'Altitud',     unit: 'm',     icon: '⛰️', color: '#a1887f', decimals: 0 },
-    wind:        { name: 'Vent',        unit: 'km/h',  icon: '💨', color: '#a29bfe', decimals: 1 },
-    rain:        { name: 'Pluja',       unit: 'mm',    icon: '🌧️', color: '#0984e3', decimals: 1 },
-    dust:        { name: 'Pols',        unit: 'µg/m³', icon: '🫧', color: '#95a5a6', decimals: 0 },
-    battery:     { name: 'Bateria',     unit: 'V',     icon: '🔋', color: '#fdcb6e', decimals: 2 },
-    signal:      { name: 'Senyal Wi-Fi', unit: 'dBm',  icon: '📶', color: '#b2bec3', decimals: 0 },
-    generic:     { name: 'Valor',       unit: '',      icon: '📈', color: '#636e72', decimals: 1 },
+    temperature: { name: 'Temperatura', unit: '°C',    icon: '🌡️', color: '#DC2626', decimals: 1 },
+    humidity:    { name: 'Humitat',     unit: '%',     icon: '💧', color: '#3B82F6', decimals: 0 },
+    light:       { name: 'Lluminositat', unit: '%',    icon: '☀️', color: '#D97706', decimals: 0 },
+    pressure:    { name: 'Pressió',     unit: 'hPa',   icon: '📊', color: '#DB2777', decimals: 0 },
+    altitude:    { name: 'Altitud',     unit: 'm',     icon: '⛰️', color: '#8D6E63', decimals: 0 },
+    wind:        { name: 'Vent',        unit: 'km/h',  icon: '💨', color: '#6366F1', decimals: 1 },
+    rain:        { name: 'Pluja',       unit: 'mm',    icon: '🌧️', color: '#0369A1', decimals: 1 },
+    dust:        { name: 'Pols',        unit: 'µg/m³', icon: '🫧', color: '#78716C', decimals: 0 },
+    battery:     { name: 'Bateria',     unit: 'V',     icon: '🔋', color: '#4D7C0F', decimals: 2 },
+    signal:      { name: 'Senyal Wi-Fi', unit: 'dBm',  icon: '📶', color: '#475569', decimals: 0 },
+    generic:     { name: 'Valor',       unit: '',      icon: '📈', color: '#44403C', decimals: 1 },
 };
 
 const STANDARD_FIELDS = {
@@ -59,15 +59,15 @@ function detectFieldType(name) {
     const n = String(name || '').toLowerCase()
         .normalize('NFD').replace(/[̀-ͯ]/g, '');
     const rules = [
-        ['temperature', /temp|temperatura|celsius|degree/],
+        ['temperature', /\btemp(\b|erat)|celsius|degree/],
         ['humidity',    /humit|humid|humedad/],
         ['pressure',    /pressi|presion|pressure|hpa|baro/],
         ['altitude',    /altitud|altitude|altura|elevaci/],
         ['wind',        /vent\b|vento|viento|wind|anemo/],
         ['rain',        /pluj|pluv|lluvia|rain|precip/],
+        ['battery',     /bateri|battery|volt/],
         ['light',       /llum|lumin|light|lux|solar|irradi/],
         ['dust',        /pols|polvo|dust|pm ?2|pm ?10|particul/],
-        ['battery',     /bateri|battery|volt/],
         ['signal',      /senyal|signal|rssi|wifi|wi-fi/],
     ];
     for (const [type, re] of rules) if (re.test(n)) return type;

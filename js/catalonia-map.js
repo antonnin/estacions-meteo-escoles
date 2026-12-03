@@ -173,9 +173,9 @@ class CataloniaMap {
         // Escales de color per tipus de magnitud (nom, unitat i icona surten de FIELD_TYPES)
         const scales = {
             temperature: ['#3B82F6', '#10B981', '#FBBF24', '#F97316', '#EF4444'],
-            humidity:    ['#FEE2E2', '#BFDBFE', '#93C5FD', '#3B82F6', '#1E40AF'],
+            humidity:    ['#EFF6FF', '#BFDBFE', '#93C5FD', '#3B82F6', '#1E40AF'],
             light:       ['#FFF9C4', '#FFF176', '#FFEB3B', '#FDD835', '#F9A825'],
-            pressure:    ['#D1FAE5', '#6EE7B7', '#34D399', '#10B981', '#047857'],
+            pressure:    ['#FCE7F3', '#F9A8D4', '#EC4899', '#BE185D', '#831843'],
             altitude:    ['#EFEBE9', '#D7CCC8', '#BCAAA4', '#8D6E63', '#4E342E'],
             wind:        ['#E0E7FF', '#A5B4FC', '#818CF8', '#6366F1', '#4338CA'],
         };
@@ -318,7 +318,7 @@ class CataloniaMap {
             // Show a fallback message
             const container = document.getElementById('catalunya-svg-container');
             if (container) {
-                container.innerHTML = '<p style="color: rgba(255,255,255,0.6); text-align: center; padding: 40px;">Error loading map. Please refresh the page.</p>';
+                container.innerHTML = '<p class="st-muted" style="text-align: center; padding: 40px;">No s\'ha pogut carregar el mapa. Recarrega la pàgina.</p>';
             }
         }
     }
@@ -424,10 +424,11 @@ class CataloniaMap {
             document.dispatchEvent(new CustomEvent('stations-rendered', { detail: { count: 0 } }));
             return;
         }
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         list.innerHTML = stations.map(st => `
-            <li data-station-id="${st.id}">
-                <a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${st.icon} ${st.name}</a>${st.board ? ` <span class="board-badge">${String(st.board).replace(/[<>&"]/g, '')}</span>` : ''}
-                <span style="color:#9ca3af;font-size:0.9em;"> · ${st.location}</span>:
+            <li data-station-id="${esc(st.id)}">
+                <a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${esc(st.icon)} ${esc(st.name)}</a>${st.board ? ` <span class="board-badge">${esc(st.board)}</span>` : ''}
+                <span class="school-loc"> · ${esc(st.location)}</span>:
                 <span class="school-status-value"></span>
             </li>`).join('');
         document.dispatchEvent(new CustomEvent('stations-rendered', { detail: { count: stations.length } }));
@@ -472,9 +473,9 @@ class CataloniaMap {
         btn.style.cssText = `
             width: 40px;
             height: 40px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(15, 23, 42, 0.9);
-            color: white;
+            border: 1px solid rgba(15, 118, 110, 0.35);
+            background: rgba(255, 253, 249, 0.92);
+            color: #115E59;
             border-radius: 8px;
             cursor: pointer;
             font-size: 20px;
@@ -487,14 +488,14 @@ class CataloniaMap {
         `;
         
         btn.onmouseenter = () => {
-            btn.style.background = 'rgba(30, 41, 59, 0.95)';
-            btn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+            btn.style.background = 'rgba(230, 244, 241, 0.96)';
+            btn.style.borderColor = 'rgba(15, 118, 110, 0.55)';
             btn.style.transform = 'scale(1.05)';
         };
         
         btn.onmouseleave = () => {
-            btn.style.background = 'rgba(15, 23, 42, 0.9)';
-            btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+            btn.style.background = 'rgba(255, 253, 249, 0.92)';
+            btn.style.borderColor = 'rgba(15, 118, 110, 0.35)';
             btn.style.transform = 'scale(1)';
         };
         
@@ -707,13 +708,13 @@ class CataloniaMap {
                     if (!span) return;
                     if (value !== null && value !== undefined) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-                        span.innerHTML = `<span style="color:#22c55e;font-weight:600;">${this.formatNumber(value, config.decimals)} ${config.unit}</span> <span style="color:#aaa;font-size:0.92em;">(${d})</span>`;
+                        span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${config.unit}</span> <span class="st-date">(${d})</span>`;
                     } else if (!hasField) {
-                        span.innerHTML = '<span style="color:#9ca3af;">no mesura aquesta magnitud</span>';
+                        span.innerHTML = '<span class="st-muted">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {
-                        span.innerHTML = '<span style="color:#ef4444;font-weight:600;">fora de servei</span>';
+                        span.innerHTML = '<span class="st-off">fora de servei</span>';
                     } else {
-                        span.innerHTML = '<span style="color:#ef4444;font-weight:600;">sense dades recents</span>';
+                        span.innerHTML = '<span class="st-off">sense dades recents</span>';
                     }
                 });
         }
@@ -771,7 +772,7 @@ class CataloniaMap {
 
         const formatTs = (ts) => ts
             ? new Date(ts).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: '2-digit' })
-            : '<span style="color:#aaa">no disponible</span>';
+            : '<span class="st-muted">no disponible</span>';
 
         // Una targeta per cada camp amb valor (mateix estil que la fitxa de l'estació)
         const feeds = data?.feeds || [];

@@ -135,18 +135,12 @@
     
     /* Accent Colors - Weather themed */
     --sun: #F59E0B;
-    --sunrise: #FB923C;
-    --sunset: #EA580C;
-    --rain: #3B82F6;
-    --cloud: #94A3B8;
-    --wind: #06B6D4;
     
     /* Warm Cream/Beige Palette */
     --cream: #FAF8F5;
     --cream-dark: #F5F0E8;
     --warm-white: #FFFDF9;
     --sand: #E8E4DC;
-    --stone: #D4CFC5;
     
     /* Neutrals - Warm tones */
     --white: #FFFFFF;
@@ -158,37 +152,23 @@
     --gray-500: #78716C;
     --gray-600: #57534E;
     --gray-700: #44403C;
-    --gray-800: #292524;
     --gray-900: #1C1917;
-    
-    /* Gradients - Soft weather */
-    --gradient-sky: linear-gradient(135deg, #E8F4FD 0%, #BFDBFE 100%);
-    --gradient-sunset: linear-gradient(135deg, #FED7AA 0%, #FECACA 100%);
-    --gradient-ocean: linear-gradient(135deg, #CFFAFE 0%, #A5F3FC 100%);
-    --gradient-forest: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
-    --gradient-aurora: linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 100%);
-    --gradient-warm: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
     
     /* Shadows - Softer for light theme */
     --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
     --shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
     --shadow-md: 0 4px 16px rgba(28, 25, 23, 0.08);
     --shadow-lg: 0 8px 32px rgba(28, 25, 23, 0.10);
-    --shadow-xl: 0 16px 48px rgba(28, 25, 23, 0.12);
     
     /* Border Radius */
     --radius-sm: 8px;
     --radius: 12px;
-    --radius-md: 16px;
     --radius-lg: 20px;
     --radius-xl: 24px;
-    --radius-2xl: 32px;
     --radius-full: 9999px;
     
     /* Transitions */
-    --transition-fast: 150ms ease;
     --transition: 250ms ease;
-    --transition-slow: 400ms ease;
     --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
     
     /* Typography - New fonts */
@@ -197,9 +177,7 @@
     --font-mono: 'SF Mono', 'Fira Code', Consolas, monospace;
     
     /* Theme colors - Light cream mode */
-    --bg-primary: var(--cream);
     --bg-secondary: var(--warm-white);
-    --bg-tertiary: var(--cream-dark);
     --bg-card: var(--white);
     --bg-card-hover: var(--gray-50);
     --border-color: rgba(28, 25, 23, 0.08);
@@ -207,11 +185,7 @@
     --text-primary: var(--gray-900);
     --text-secondary: var(--gray-700);
     --text-tertiary: var(--gray-500);
-    --text-muted: var(--gray-400);
     --header-bg: rgba(255, 253, 249, 0.9);
-    --map-fill: rgba(59, 130, 246, 0.08);
-    --map-stroke: rgba(59, 130, 246, 0.3);
-    --comarca-stroke: rgba(59, 130, 246, 0.15);
 }
 
 /* Reset & Base */
@@ -260,9 +234,9 @@ body {
     width: 200%;
     height: 200%;
     background: 
-        radial-gradient(circle at 20% 30%, rgba(74, 144, 217, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 20% 30%, rgba(15, 118, 110, 0.06) 0%, transparent 50%),
         radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+        radial-gradient(circle at 50% 50%, rgba(20, 163, 148, 0.04) 0%, transparent 50%);
     animation: aurora 30s ease-in-out infinite;
 }
 
@@ -498,25 +472,6 @@ body {
 .hero-content {
     max-width: 900px;
     margin: 0 auto;
-}
-
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 24px;
-    background: rgba(74, 144, 217, 0.1);
-    border: 1px solid rgba(74, 144, 217, 0.2);
-    border-radius: var(--radius-full);
-    color: var(--sky-deep);
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 32px;
-    animation: float-up 1s ease-out;
-}
-
-.hero-badge span:first-child {
-    font-size: 1.25rem;
 }
 
 @keyframes float-up {
@@ -770,26 +725,6 @@ body {
     box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }
 
-/* School color themes */
-.school-card[data-school="1"] .school-card-header {
-    background: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%);
-}
-.school-card[data-school="2"] .school-card-header {
-    background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
-}
-.school-card[data-school="3"] .school-card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-.school-card[data-school="4"] .school-card-header {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-.school-card[data-school="5"] .school-card-header {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
-.school-card[data-school="6"] .school-card-header {
-    background: linear-gradient(135deg, #FA709A 0%, #FEE140 100%);
-}
-
 /* Dashboard Specific */
 .dashboard {
     padding: 40px 0 80px;
@@ -895,7 +830,7 @@ body {
 .date-input-group input:focus {
     outline: none;
     border-color: var(--sky-primary);
-    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
 .btn {
@@ -1010,8 +945,8 @@ body {
 }
 
 .weather-card-icon.pressure {
-    background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    background: linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 100%);
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.15);
 }
 
 .weather-card-icon.wind {
@@ -1743,26 +1678,9 @@ body {
 }
 
 /* Animations & Micro-interactions */
-@keyframes shimmer {
-    0% { background-position: -1000px 0; }
-    100% { background-position: 1000px 0; }
-}
-
-.shimmer {
-    animation: shimmer 2s infinite;
-    background: linear-gradient(
-        to right,
-        var(--bg-card) 0%,
-        var(--bg-card-hover) 20%,
-        var(--bg-card) 40%,
-        var(--bg-card) 100%
-    );
-    background-size: 1000px 100%;
-}
-
 /* Accessibility */
 :focus-visible {
-    outline: 2px solid var(--sky-primary);
+    outline: 2px solid var(--sky-deep);
     outline-offset: 2px;
 }
 
@@ -1948,7 +1866,7 @@ body {
 .res-chip { font: inherit; font-size: .95rem; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--gray-300); background: var(--white); color: var(--gray-700); cursor: pointer; }
 .res-chip:hover { border-color: var(--sky-primary); }
 .res-chip.is-active { background: rgba(15, 118, 110, 0.12); border-color: rgba(15, 118, 110, 0.55); color: var(--sky-dark); }
-.res-chip:focus-visible, .res-card:focus-visible { outline: 3px solid var(--sky-primary); outline-offset: 2px; }
+.res-chip:focus-visible, .res-card:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
 .res-phase { margin-bottom: 2.25rem; }
 .res-phase h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; color: var(--gray-900); }
 .res-num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); color: var(--sky-dark); font-size: .95rem; font-weight: 700; }
@@ -2086,7 +2004,7 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .res-row .res-action { font-size: .85rem; }
 .res-row--soon { background: var(--gray-50); border-style: dashed; }
 .res-row--soon .res-action { color: var(--gray-500); font-weight: 500; }
-.res-row:focus-visible { outline: 3px solid var(--sky-primary); outline-offset: 2px; }
+.res-row:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
 @media (max-width: 1100px) { .res-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .res-board { grid-template-columns: 1fr; } .res-col--wide { grid-column: span 1; } .res-col--wide .res-col-guides { grid-template-columns: 1fr; } }
 
@@ -2198,3 +2116,10 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
     white-space: nowrap;
     border: 0;
 }
+
+/* Llistat d'estacions i missatges del mapa (colors del tema clar, contrast >= 4,5:1) */
+.school-loc { color: var(--text-tertiary); font-size: 0.9em; }
+.st-val { color: var(--sky-deep); font-weight: 600; }
+.st-date, .st-muted { color: var(--text-tertiary); }
+.st-date { font-size: 0.92em; }
+.st-off { color: #B91C1C; font-weight: 600; }

@@ -59,8 +59,7 @@ const CONFIG = {
     charts: {
         // Colors per defecte de les gràfiques
         defaultColors: [
-            '#FF6B6B', '#54a0ff', '#1dd1a1', '#ffeaa7',
-            '#00cec9', '#fd79a8', '#74b9ff', '#a29bfe'
+            '#0F766E', '#DC2626', '#3B82F6', '#D97706', '#6366F1', '#DB2777', '#4D7C0F', '#78716C'
         ],
         // Opcions globals de Chart.js
         options: {

@@ -183,15 +183,15 @@ function boardFromLabel_(label) {
 function detectType_(name) {
   var n = norm_(name);
   var rules = [
-    ['temperature', /temp|temperatura|celsius|degree/],
+    ['temperature', /\btemp(\b|erat)|celsius|degree/],
     ['humidity', /humit|humid|humedad/],
     ['pressure', /pressi|presion|pressure|hpa|baro/],
     ['altitude', /altitud|altitude|altura|elevaci/],
     ['wind', /vent\b|vento|viento|wind|anemo/],
     ['rain', /pluj|pluv|lluvia|rain|precip/],
+    ['battery', /bateri|battery|volt/],
     ['light', /llum|lumin|light|lux|solar|irradi/],
     ['dust', /pols|polvo|dust|pm ?2|pm ?10|particul/],
-    ['battery', /bateri|battery|volt/],
     ['signal', /senyal|signal|rssi|wifi|wi-fi/]
   ];
   for (var i = 0; i < rules.length; i++) if (rules[i][1].test(n)) return rules[i][0];
