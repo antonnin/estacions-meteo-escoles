@@ -50,7 +50,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
         <div class="section-title section-title--left">
           <h2>Alta a ThingSpeak i connexió de la placa</h2>
@@ -224,15 +224,18 @@
                 </tr>
               </tbody>
             </table>
-            <p class="guia-av">
-              <strong>Important:</strong> si el nom del camp no conté cap
-              d'aquestes paraules (per exemple, només <em>Camp 1</em> o
-              <em>Sensor A</em>), el web mostrarà el valor tal com arriba, però
-              <strong>no sabrà de quina magnitud és</strong> i no el podrà
-              comparar amb altres estacions. Els camps dels sensors que no
-              tinguis, deixa'ls sense activar ni nomenar. Fes scroll avall fins
-              al final del formulari i prem <strong>Save Channel</strong>.
-            </p>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                Si el nom del camp no conté cap d'aquestes paraules (per
+                exemple, només <em>Camp 1</em> o <em>Sensor A</em>), el web
+                mostrarà el valor tal com arriba, però <strong>no sabrà de
+                quina magnitud és</strong> i no el podrà comparar amb altres
+                estacions. Els camps dels sensors que no tinguis, deixa'ls
+                sense activar ni nomenar. Fes scroll avall fins al final del
+                formulari i prem <strong>Save Channel</strong>.
+              </p>
+            </div>
             <p>
               <em>Nota:</em> els programes d'aquesta guia (micro:bit i ESP32)
               envien temperatura, humitat, lluminositat, pressió i altitud als
@@ -279,14 +282,16 @@
               número que surt a sota del nom del canal): el necessitaràs per a
               l'alta al web.
             </p>
-            <p class="guia-av">
-              <strong>La Write API Key no es comparteix mai</strong>: qui la
-              tingui pot escriure dades al teu canal. No la publiquis ni la
-              pugis a git. Si fas servir una ESP32, mira també l'<a
-                href="#annex-mqtt"
-                >annex</a
-              >: necessitaràs un dispositiu MQTT.
-            </p>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>La Write API Key no es comparteix mai</strong>: qui la
+                tingui pot escriure dades al teu canal. No la publiquis ni la
+                pugis a git. Si fas servir una ESP32, mira també l'<a
+                href="#annex-mqtt" >annex</a >: necessitaràs un dispositiu
+                MQTT.
+              </p>
+            </div>
             <figure class="guia-fig">
               <img
                 src="assets/guies/thingspeak/08-api-keys.png"
@@ -406,11 +411,14 @@
                 </figure>
               </li>
             </ol>
-            <p class="guia-av">
-              <strong>Les credencials no es comparteixen mai</strong>: qui les
-              tingui pot escriure dades al teu canal. No les publiquis ni les
-              pugis a git, i no les posis en captures.
-            </p>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>Les credencials no es comparteixen mai</strong>: qui
+                les tingui pot escriure dades al teu canal. No les publiquis
+                ni les pugis a git, i no les posis en captures.
+              </p>
+            </div>
             <p>
               Aquestes tres credencials les posaràs al bloc
               <strong>MQTT · Iniciar</strong> a la guia

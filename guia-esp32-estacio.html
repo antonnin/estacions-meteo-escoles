@@ -39,7 +39,7 @@
     <div id="site-header"></div>
 
           <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
         <div class="section-title section-title--left">
           <h2>Programa l'estació ESP32</h2>
@@ -55,13 +55,17 @@
           <span>Necessites: la placa i els sensors de la guia anterior, Google Chrome, el Connector 6, el Wi-Fi del centre i el dispositiu MQTT de ThingSpeak</span>
         </div>
 
-        <p class="guia-concepte">
-          <strong>Abans de començar:</strong> la placa ha de tenir la MAC
-          registrada a la xarxa del centre
-          (<a href="guia-wifi-centre.html">Wi-Fi del centre</a>) i has de tenir
-          les credencials del dispositiu MQTT
-          (<a href="guia-thingspeak.html#annex-mqtt">annex de la guia ThingSpeak</a>).
-        </p>
+        <div class="guia-caixa guia-caixa--important">
+          <p class="guia-caixa-titol">Important</p>
+          <p>
+            <strong>Abans de començar:</strong> la placa ha de tenir la MAC
+            registrada a la xarxa del centre (<a
+            href="guia-wifi-centre.html">Wi-Fi del centre</a>) i has de tenir
+            les credencials del dispositiu MQTT (<a
+            href="guia-thingspeak.html#annex-mqtt">annex de la guia
+            ThingSpeak</a>).
+          </p>
+        </div>
 
         <ol class="guia-passos">
           <li>
@@ -119,10 +123,14 @@
                 i el BMP280 (<code>0x76</code>).
               </li>
             </ol>
-            <p class="guia-av">
-              <strong>Les credencials no es comparteixen mai.</strong> No les
-              posis en captures que pugis a la web ni en fitxers que es publiquin.
-            </p>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>Les credencials no es comparteixen mai.</strong> No
+                les posis en captures que pugis a la web ni en fitxers que es
+                publiquin.
+              </p>
+            </div>
           </li>
           <li>
             <h3>Bloc Bucle: visió general i lectura dels sensors</h3>
@@ -143,13 +151,17 @@
                 <tr><td><strong>F</strong> · Pausa</td><td>Espera entre una volta i la següent.</td></tr>
               </tbody>
             </table>
-            <p class="guia-concepte">
-              <strong>Per què hi ha condicionals?</strong> El Wi-Fi o la connexió amb
-              ThingSpeak es poden perdre uns segons. Les parts A, B i C no en
-              depenen: l'estació <strong>segueix mesurant i mostrant dades</strong>.
-              Només l'enviament (part E) comprova la xarxa i, si cal, es torna a
-              connectar sola en comptes de quedar-se encallada.
-            </p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                <strong>Per què hi ha condicionals?</strong> El Wi-Fi o la
+                connexió amb ThingSpeak es poden perdre uns segons. Les parts
+                A, B i C no en depenen: l'estació <strong>segueix mesurant i
+                mostrant dades</strong>. Només l'enviament (part E) comprova
+                la xarxa i, si cal, es torna a connectar sola en comptes de
+                quedar-se encallada.
+              </p>
+            </div>
             <h4 class="guia-part"><span class="guia-part-lletra" aria-hidden="true">A</span><span class="guia-part-text"><span class="visually-hidden">Part A · </span>Lectura dels sensors</span></h4>
             <p>
               Guarda cada lectura en una variable, amb un bloc <code>Establir</code>
@@ -167,11 +179,15 @@
                 <tr><td><code>pressio</code></td><td>Baromètric BMP280</td><td>Pressió (mbar, el mateix que hPa)</td></tr>
               </tbody>
             </table>
-            <p class="guia-concepte">
-              <strong>El sensor de llum, al pin <code>35 (A2)</code>.</strong> El
-              bloc l'anomena <code>35 (A2) *WiFi/BT</code>: és un dels pins que
-              funcionen amb el Wi-Fi. A0 i A1 no.
-            </p>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                <strong>El sensor de llum, al pin <code>35
+                (A2)</code>.</strong> El bloc l'anomena <code>35 (A2)
+                *WiFi/BT</code>: és un dels pins que funcionen amb el Wi-Fi.
+                A0 i A1 no.
+              </p>
+            </div>
 
 
           </li>
@@ -197,11 +213,14 @@
               separades perquè no se superposin.
             </p>
             <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06c-pantalla.png" alt="Bloc Netejar de la OLED i cinc blocs Text a Y 0, 10, 30, 40 i 50 amb la mida small" loading="lazy" /></figure>
-            <p class="guia-concepte">
-              <strong>Sense accents ni símbols especials</strong> als textos de la
-              consola i de la pantalla: la placa no els mostra bé («Connexió» surt
-              com «ConnexiÃ³»).
-            </p>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                <strong>Sense accents ni símbols especials</strong> als textos
+                de la consola i de la pantalla: la placa no els mostra bé
+                («Connexió» surt com «ConnexiÃ³»).
+              </p>
+            </div>
 
 
           </li>
@@ -285,11 +304,6 @@ si no
             </ul>
 
             <figure class="guia-fig"><img src="assets/guies/esp32-estacio/06e3-publicar.png" alt="Bloc MQTT Publicar amb multi publish Channel ID al Tema i multi publish Values amb els camps field1 a field5 al Valor" loading="lazy" /></figure>
-            <p class="guia-concepte">
-              <strong>Pot passar que alguna lectura no arribi.</strong> La volta en què
-              es reconnecta la primera publicació pot perdre's. No és un error del teu
-              programa: les dades següents sí que hi arriben.
-            </p>
             <h4 class="guia-subpart"><span class="guia-subpart-id">E4</span> «Si no → Connectar a WiFi»</h4>
             <p>
               Si no hi havia Wi-Fi, el bloc <code>Connectar a WiFi</code> (el mateix de

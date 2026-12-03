@@ -36,7 +36,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
 
         <div class="section-title section-title--left">
@@ -51,15 +51,29 @@
           <span>Necessites: [[ordinador amb Windows / macOS / Linux, Google Chrome, placa ESP32 i cable USB de dades…]]</span>
         </div>
 
+        <!--
+          CAIXES DE COLOR (una sola classe base + un modificador per tipus; el títol sempre és el nom del tipus):
+            guia-caixa--important  avisos i errors típics        guia-caixa--seguretat  credencials, claus, contrasenyes
+            guia-caixa--objectiu   què s'aconsegueix             guia-caixa--concepte   idea clau (paràgraf o llista)
+            guia-caixa--repte      activitat per a l'alumnat     guia-caixa--practica   preguntes amb les dades / posar a prova
+            guia-caixa--docent     només per al docent           guia-caixa--pendent    contingut «Properament»
+          Per amagar contingut a l'alumnat: data-audience="docent" (la caixa docent ja el porta).
+        -->
         <!-- Avís destacat (opcional) -->
-        <p class="guia-concepte"><strong>Navegador:</strong> [[fes servir sempre Google Chrome…]]</p>
+        <div class="guia-caixa guia-caixa--important">
+          <p class="guia-caixa-titol">Important</p>
+          <p><strong>Navegador:</strong> [[fes servir sempre Google Chrome…]]</p>
+        </div>
 
         <ol class="guia-passos">
 
           <!-- ============ PAS 1 ============ -->
           <li>
             <h3>Pas 1 · [[Instal·la el Connector a Windows (Microsoft Store)]]</h3>
-            <p><strong>Objectiu:</strong> [[què s'aconsegueix en aquest pas]].</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>[[què s'aconsegueix en aquest pas]].</p>
+            </div>
 
             <ol class="guia-llista">
               <li>Obre l'enllaç de la <a href="[[ENLLAÇ_MICROSOFT_STORE]]" target="_blank" rel="noopener">Microsoft Store</a>.</li>
@@ -70,22 +84,28 @@
             <!-- Captura: desa el fitxer a assets/guies/connector/ -->
             <figure class="guia-fig"><img src="assets/guies/connector/01-microsoft-store.png" alt="[[Descripció de la captura per a lectors de pantalla]]" loading="lazy" /></figure>
 
-            <!-- Nota de concepte (groc) -->
-            <p class="guia-concepte"><strong>Concepte clau:</strong> [[idea que cal recordar]].</p>
+            <!-- Concepte clau (mostassa) -->
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>[[idea que cal recordar]].</p>
+            </div>
           </li>
 
           <!-- ============ PAS 2 ============ -->
           <li>
             <h3>Pas 2 · [[Altres sistemes (macOS, Linux, Chromebook): app web PWA]]</h3>
-            <p><strong>Objectiu:</strong> [[…]].</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>[[…]].</p>
+            </div>
             <ol class="guia-llista">
               <li>Obre l'<a href="[[ENLLAÇ_PWA]]" target="_blank" rel="noopener">aplicació web (PWA)</a> amb Google Chrome.</li>
               <li>Prem la icona d'instal·lació de la barra d'adreces i tria <strong>Instal·la</strong>.</li>
             </ol>
             <figure class="guia-fig"><img src="assets/guies/connector/02-pwa-instalacio.png" alt="[[…]]" loading="lazy" /></figure>
 
-            <!-- Contingut llarg o opcional: desplegable -->
-            <details class="guia-solucio">
+            <!-- Contingut llarg o opcional: desplegable (a la web s'hi aplica la classe guia-solucio en integrar-lo) -->
+            <details>
               <summary>[[Tutorial de configuració detallat (Linux, Chromebook…)]]</summary>
               <ol class="guia-llista">
                 <li>[[Pas]]</li>
@@ -97,16 +117,19 @@
           <!-- ============ PAS 3 ============ -->
           <li>
             <h3>Pas 3 · [[Configura'l a STEAMakersBlocks]]</h3>
-            <p><strong>Objectiu:</strong> [[…]].</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>[[…]].</p>
+            </div>
             <ol class="guia-llista">
               <li>Fes servir <code>[[text literal: botons, valors, ports com localhost:9987]]</code> per a text que s'ha d'escriure tal qual.</li>
             </ol>
 
-            <!-- Repte (blau): enunciat, teoria i solució dins del desplegable -->
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «[[Nom del repte]]»</p>
+            <!-- Repte (índigo): enunciat, teoria i solució dins del desplegable -->
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «[[Nom del repte]]»</p>
               <p><strong>Enunciat:</strong> [[…]]</p>
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista"><li>[[…]]</li></ol>
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
@@ -114,15 +137,15 @@
               </details>
             </div>
 
-            <!-- Posem a prova (verd): preguntes per treballar amb el que s'ha après -->
-            <div class="guia-prova">
-              <p class="guia-prova-titol">[[Posem a prova… / Treballem amb les dades obtingudes]]</p>
+            <!-- Posem a prova (blau): preguntes per treballar amb el que s'ha après -->
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">[[Posem a prova la programació / Treballem amb les dades obtingudes]]</p>
               <ul class="guia-llista"><li>[[Pregunta o activitat]]</li></ul>
             </div>
 
-            <!-- Conceptes clau (taronja): resum de l'activitat -->
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <!-- Conceptes clau (mostassa): resum de l'activitat; accepta paràgraf o llista de termes -->
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul><li>[[Concepte]]</li></ul>
             </div>
           </li>

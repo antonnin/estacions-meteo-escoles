@@ -40,7 +40,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
         <div class="section-title section-title--left">
           <h2>ESP32 STEAMakers: aprèn els sensors</h2>
@@ -61,22 +61,27 @@
             a STEAMakersBlocks.</span
           >
         </div>
-        <p class="guia-av">
-          <strong>Navegador:</strong> fes servir sempre
-          <strong>Google Chrome</strong> per treballar amb STEAMakersBlocks. Amb
-          altres navegadors l'editor no s'enllaça amb la placa i no es pot pujar
-          el programa. Si la placa no es connecta, el primer que cal comprovar
-          és quin navegador s'està fent servir.
-        </p>
+        <div class="guia-caixa guia-caixa--important">
+          <p class="guia-caixa-titol">Important</p>
+          <p>
+            <strong>Navegador:</strong> fes servir sempre <strong>Google
+            Chrome</strong> per treballar amb STEAMakersBlocks. Amb altres
+            navegadors l'editor no s'enllaça amb la placa i no es pot pujar el
+            programa. Si la placa no es connecta, el primer que cal comprovar
+            és quin navegador s'està fent servir.
+          </p>
+        </div>
 
         <ol class="guia-passos">
           <li>
             <h3>Activitat 0 · Prepara l'entorn de programació</h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> aconseguir que l'ordinador «vegi» la
-              placa i poder-hi pujar un programa. Només cal fer-ho una vegada
-              per ordinador.
-            </p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Aconseguir que l'ordinador «vegi» la placa i poder-hi pujar un
+                programa. Només cal fer-ho una vegada per ordinador.
+              </p>
+            </div>
 
             <h4>0.1 Entra a STEAMakersBlocks i crea el projecte</h4>
             <p>
@@ -125,9 +130,9 @@
                 loading="lazy"
               />
             </figure>
-            <details class="guia-solucio">
+            <details class="guia-solucio" data-audience="docent">
               <summary>Per al docent: crea el projecte de la classe</summary>
-              <p class="guia-conceptes">
+              <p>
                 Crea un únic projecte per a la classe. Cada alumne hi treballa
                 amb el seu compte i tu pots supervisar, valorar i comentar el
                 treball de tots.
@@ -240,10 +245,12 @@
                   loading="lazy"
                 />
               </figure>
-              <p class="guia-concepte">
-                <strong>Important:</strong> descarrega la versió 6 (estable) i
-                no la 7 (en proves).
-              </p>
+              <div class="guia-caixa guia-caixa--important">
+                <p class="guia-caixa-titol">Important</p>
+                <p>
+                  Descarrega la versió 6 (estable) i no la 7 (en proves).
+                </p>
+              </div>
 
               <h4>0.3 Instal·la el controlador de la placa</h4>
               <p>
@@ -333,7 +340,7 @@
                   loading="lazy"
                 />
               </figure>
-              <p class="guia-concepte">
+              <p>
                 <strong>Ja ho tens:</strong> amb el Connector obert i la placa
                 connectada, l'editor et deixa triar el port i pujar-hi
                 programes.
@@ -371,12 +378,21 @@
 
           <li>
             <h3>Activitat 1 · Hola, monitor sèrie!</h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> entendre com la placa «parla» amb
-              l'ordinador. El <strong>monitor sèrie</strong> (la consola de
-              STEAMakersBlocks) és com un xat entre la placa i tu: la placa
-              escriu missatges i tu els llegeixes a la pantalla.
-            </p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Entendre com la placa «parla» amb l'ordinador.
+              </p>
+            </div>
+
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                El <strong>monitor sèrie</strong> (la consola de
+                STEAMakersBlocks) és com un xat entre la placa i tu: la placa
+                escriu missatges i tu els llegeixes a la pantalla.
+              </p>
+            </div>
             <ol class="guia-llista">
               <li>
                 A <strong>Comunicacions → Port sèrie</strong>, posa el bloc
@@ -427,14 +443,17 @@
                 loading="lazy"
               />
             </figure>
-            <p class="guia-conceptes">
-              <strong>Concepte clau:</strong> la velocitat (bauds) ha de ser la
-              mateixa al bloc de la placa i a la consola (aquí,
-              <code>115200</code>). Si veus símbols estranys, no coincideix:
-              canvia el <em>Baud</em> de la consola.
-            </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                La velocitat (bauds) ha de ser la mateixa al bloc de la placa
+                i a la consola (aquí, <code>115200</code>). Si veus símbols
+                estranys, no coincideix: canvia el <em>Baud</em> de la
+                consola.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">
                 Repte · «El teu nom i un comptador»
               </p>
               <p>
@@ -442,7 +461,7 @@
                 nom i, a continuació, un número que augmenti d'1 en 1 cada
                 segon.
               </p>
-              <p class="guia-repte-sub">Teoria: què és una variable?</p>
+              <p class="guia-caixa-sub">Teoria: què és una variable?</p>
               <p>
                 Una <em>variable</em> és una «caixa» amb un nom on la placa
                 guarda una dada que pot canviar. Aquí en farem una que es dirà
@@ -450,7 +469,7 @@
                 volta del bucle en llegirem el valor, l'escriurem i li sumarem
                 1.
               </p>
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>
                   Crea la variable <code>nombre</code> a la categoria
@@ -481,22 +500,24 @@
                 </li>
                 <li>Acaba amb <code>Esperar 1000 mil·lisegons</code>.</li>
               </ol>
-              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <p class="guia-caixa-sub">Per què en aquest ordre?</p>
               <p>
                 La placa executa els blocs de dalt a baix i repeteix el bucle
                 sense parar. Si posessis <code>Establir nombre = 0</code> dins
                 del bucle, el comptador es reiniciaria a cada volta i sempre
                 veuries el mateix número.
               </p>
-              <p class="guia-concepte">
-                <strong
-                  >Escriu els textos sense accents ni símbols especials.</strong
-                >
-                La consola i la pantalla OLED de la placa no els mostren bé: una
-                «ó» pot sortir com «Ã³». Per això escriu el teu nom sense
-                accents (<em>Nuria</em> en lloc de <em>Núria</em>) i fes el
-                mateix a tots els textos dels programes.
-              </p>
+              <div class="guia-caixa guia-caixa--important">
+                <p class="guia-caixa-titol">Important</p>
+                <p>
+                  <strong >Escriu els textos sense accents ni símbols
+                  especials.</strong > La consola i la pantalla OLED de la
+                  placa no els mostren bé: una «ó» pot sortir com «Ã³». Per
+                  això escriu el teu nom sense accents (<em>Nuria</em> en lloc
+                  de <em>Núria</em>) i fes el mateix a tots els textos dels
+                  programes.
+                </p>
+              </div>
               <details class="guia-solucio">
                 <summary>Mostra la solució</summary>
                 <figure class="guia-fig guia-fig--gran">
@@ -518,13 +539,22 @@
 
           <li>
             <h3>Activitat 2 · La meva primera pantalla (OLED)</h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> mostrar dades fora de l'ordinador. Fins
-              ara has llegit els missatges a la consola; ara la placa els
-              escriurà en una pantalla OLED, de manera que l'estació podrà
-              mostrar dades sense cap ordinador.
-            </p>
-            <p class="guia-repte-sub">Monitor sèrie o pantalla OLED?</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Mostrar dades fora de l'ordinador.
+              </p>
+            </div>
+
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                Fins ara has llegit els missatges a la consola; ara la placa
+                els escriurà en una pantalla OLED, de manera que l'estació
+                podrà mostrar dades sense cap ordinador.
+              </p>
+            </div>
+            <p class="guia-caixa-sub">Monitor sèrie o pantalla OLED?</p>
             <table class="guia-taula">
               <thead>
                 <tr>
@@ -583,13 +613,16 @@
                 </tr>
               </tbody>
             </table>
-            <p class="guia-conceptes">
-              <strong>Concepte clau:</strong> la consola serveix per
-              <em>depurar</em> (veure què fa la placa); la pantalla OLED serveix
-              per <em>mostrar</em> dades a l'usuari.
-            </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                La consola serveix per <em>depurar</em> (veure què fa la
+                placa); la pantalla OLED serveix per <em>mostrar</em> dades a
+                l'usuari.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">
                 Repte · «El teu nom i el comptador a la pantalla»
               </p>
               <p>
@@ -598,7 +631,7 @@
                 <em>Hola</em>, el teu nom i el número del comptador. Continua
                 escrivint-lo també a la consola. Quines diferències hi veus?
               </p>
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>
                   Connecta la pantalla OLED al connector <strong>I²C</strong> de
@@ -670,7 +703,7 @@
                   <code>Esperar 1000</code> com al repte anterior.
                 </li>
               </ol>
-              <p class="guia-repte-sub">X i Y: on s'escriu el text?</p>
+              <p class="guia-caixa-sub">X i Y: on s'escriu el text?</p>
               <p>
                 X i Y no són números de línia, són <strong>píxels</strong>. La
                 pantalla fa <strong>128 píxels d'ample (X)</strong> i
@@ -719,7 +752,7 @@
                   </tr>
                 </tbody>
               </table>
-              <p class="guia-repte-sub">
+              <p class="guia-caixa-sub">
                 Recomanacions per afegir línies noves
               </p>
               <ul class="guia-llista">
@@ -767,12 +800,6 @@
                   per comprovar que la placa «veu» la pantalla (l'adreça
                   <code>0x3C</code> apareix a la consola).
                 </p>
-                <p class="guia-concepte">
-                  <strong>Recorda:</strong> a la pantalla OLED també cal
-                  escriure els textos
-                  <strong>sense accents ni símbols especials</strong>
-                  (<em>Nuria</em>, no <em>Núria</em>).
-                </p>
                 <figure class="guia-fig">
                   <img
                     src="assets/guies/esp32-sensors/20-escaneig-i2c.png"
@@ -795,17 +822,30 @@
 
           <li>
             <h3>Activitat 3 · Es fa de nit! (sensor de llum)</h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> llegir una dada analògica, mostrar-la a
-              la pantalla OLED i prendre decisions. El sensor de llum (TEMT6000)
-              dona un valor més gran quan hi ha més claror.
-            </p>
-            <p class="guia-conceptes">
-              <strong>Concepte clau:</strong> un senyal analògic canvia de
-              manera contínua (aquí, de 0 % a 100 % de llum); els condicionals
-              ens deixen decidir a partir d'un llindar.
-            </p>
-            <p class="guia-repte-sub">Pins analògics de la placa</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Llegir una dada analògica, mostrar-la a la pantalla OLED i
+                prendre decisions.
+              </p>
+            </div>
+
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                El sensor de llum (TEMT6000) dona un valor més gran quan hi ha
+                més claror.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                Un senyal analògic canvia de manera contínua (aquí, de 0 % a
+                100 % de llum); els condicionals ens deixen decidir a partir
+                d'un llindar.
+              </p>
+            </div>
+            <p class="guia-caixa-sub">Pins analògics de la placa</p>
             <p>
               El connector <strong>ANALOG</strong> té quatre pins:
               <code>A0 (io2)</code>, <code>A1 (io4)</code>,
@@ -815,14 +855,14 @@
               analògics a <strong>A2 o A3</strong>: A0 i A1 fan servir el
               convertidor ADC2, que no funciona quan el Wi-Fi està activat.
             </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «Es fa de nit!»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «Es fa de nit!»</p>
               <p>
                 <strong>Enunciat:</strong> mostra a la pantalla OLED el nivell
                 de llum en percentatge i un missatge: <em>Bona nit!</em> si hi
                 ha poca llum o <em>Bon dia!</em> si n'hi ha prou.
               </p>
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>
                   <strong>Deixa la pantalla OLED connectada</strong> de
@@ -900,7 +940,7 @@
                 </li>
                 <li>Acaba amb <code>Esperar 1000 mil·lisegons</code>.</li>
               </ol>
-              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <p class="guia-caixa-sub">Per què en aquest ordre?</p>
               <p>
                 Primer <code>Netejar</code> i després els textos, perquè el
                 valor anterior no es barregi amb el nou. Els textos van a Y 0 i
@@ -925,25 +965,21 @@
                     loading="lazy"
                   />
                 </figure>
-                <p class="guia-concepte">
-                  <strong>Compte amb l'ample!</strong> Amb mida
-                  <code>medium</code> només hi caben uns 10 caràcters per línia.
-                  <code>Llum: 27.00</code> en té 11, i per això l'últim zero
-                  salta a la línia següent. Si et passa, escurça el text (per
-                  exemple <code>Llum</code> sense dos punts) o canvia la mida a
-                  <code>small</code>.
-                </p>
-                <p class="guia-concepte">
-                  <strong>Sense accents als textos.</strong> Els missatges de la
-                  pantalla (<code>Llum:</code>, <em>Bona nit!</em>,
-                  <em>Bon dia!</em>) no porten accents ni símbols especials,
-                  perquè la OLED no els mostra bé. Si vols fer-ne de nous,
-                  escriu-los igual.
-                </p>
+                <div class="guia-caixa guia-caixa--concepte">
+                  <p class="guia-caixa-titol">Concepte clau</p>
+                  <p>
+                    <strong>Compte amb l'ample!</strong> Amb mida
+                    <code>medium</code> només hi caben uns 10 caràcters per
+                    línia. <code>Llum: 27.00</code> en té 11, i per això
+                    l'últim zero salta a la línia següent. Si et passa,
+                    escurça el text (per exemple <code>Llum</code> sense dos
+                    punts) o canvia la mida a <code>small</code>.
+                  </p>
+                </div>
               </details>
             </div>
-            <div class="guia-prova">
-              <p class="guia-prova-titol">Treballem amb les dades obtingudes</p>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Treballem amb les dades obtingudes</p>
               <ul class="guia-llista">
                 <li>
                   Tapa el sensor amb la mà i anota el valor
@@ -973,20 +1009,25 @@
             <h3>
               Activitat 4 · Temperatura, humitat i pressió (BMP280 i DHT11)
             </h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> mesurar la pressió i l'altitud amb el
-              sensor I²C BMP280, la humitat (i una segona temperatura) amb el
-              DHT11, i mostrar-ho tot a la pantalla OLED.
-            </p>
-            <p class="guia-conceptes">
-              <strong>Concepte clau:</strong> el bus I²C permet connectar
-              diversos dispositius amb els mateixos quatre fils; cada un té una
-              adreça diferent (la pantalla OLED és la <code>0x3C</code>). Per
-              això la OLED i el BMP280 poden compartir el connector
-              <strong>BUS I2C</strong>.
-            </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Mesurar la pressió i l'altitud amb el sensor I²C BMP280, la
+                humitat (i una segona temperatura) amb el DHT11, i mostrar-ho
+                tot a la pantalla OLED.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                El bus I²C permet connectar diversos dispositius amb els
+                mateixos quatre fils; cada un té una adreça diferent (la
+                pantalla OLED és la <code>0x3C</code>). Per això la OLED i el
+                BMP280 poden compartir el connector <strong>BUS I2C</strong>.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">
                 Repte · «Temperatura, humitat i pressió a la pantalla»
               </p>
               <p>
@@ -995,7 +1036,7 @@
                 (m) del lloc on ets, cada una amb el seu nom, i escriu-les també
                 a la consola.
               </p>
-              <p class="guia-repte-sub">Teoria: què mesura cada sensor?</p>
+              <p class="guia-caixa-sub">Teoria: què mesura cada sensor?</p>
               <p>
                 El BMP280 és un sensor barométric: mesura la
                 <strong>pressió</strong> de l'aire (en mil·libars, mb, que
@@ -1013,7 +1054,7 @@
                 pins analògics (io34 i io35) són només d'entrada i no hi
                 serveixen.
               </p>
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>
                   Deixa la pantalla OLED connectada amb cables al
@@ -1072,20 +1113,21 @@
                 </li>
                 <li>Acaba amb <code>Esperar 1000 mil·lisegons</code>.</li>
               </ol>
-              <p class="guia-concepte">
-                <strong>Si surt <code>nan</code>:</strong> comprova que al bloc
-                <code>Baromètric</code> el sensor triat és
-                <strong>BMP280</strong> i no BME280. El BME280 és un altre xip
-                (amb humitat) i la llibreria no reconeix el BMP280, de manera
-                que dona <code>nan</code> (<em>not a number</em>) a totes les
-                lectures. L'escaneig I²C et confirma que el sensor hi és (<code
-                  >0x76</code
-                >
-                o <code>0x77</code>), encara que la lectura falli. Si veus
-                <code>Humitat 0.00</code>, també és que el bloc està en mode
-                BME280.
-              </p>
-              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <div class="guia-caixa guia-caixa--important">
+                <p class="guia-caixa-titol">Important</p>
+                <p>
+                  <strong>Si surt <code>nan</code>:</strong> comprova que al
+                  bloc <code>Baromètric</code> el sensor triat és
+                  <strong>BMP280</strong> i no BME280. El BME280 és un altre
+                  xip (amb humitat) i la llibreria no reconeix el BMP280, de
+                  manera que dona <code>nan</code> (<em>not a number</em>) a
+                  totes les lectures. L'escaneig I²C et confirma que el sensor
+                  hi és (<code >0x76</code > o <code>0x77</code>), encara que
+                  la lectura falli. Si veus <code>Humitat 0.00</code>, també
+                  és que el bloc està en mode BME280.
+                </p>
+              </div>
+              <p class="guia-caixa-sub">Per què en aquest ordre?</p>
               <p>
                 Primer es neteja la pantalla i després s'hi escriu cada línia,
                 de dalt a baix. Les quatre línies a Y 0, 20, 30 i 40 caben bé
@@ -1122,8 +1164,8 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-conceptes">
-              <p class="guia-repte-titol">Com entendre les dades</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul class="guia-llista">
                 <li>
                   <strong>mbar o hPa?</strong> Són
@@ -1160,8 +1202,8 @@
                 </li>
               </ul>
             </div>
-            <div class="guia-prova">
-              <p class="guia-prova-titol">Treballem amb les dades obtingudes</p>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Treballem amb les dades obtingudes</p>
               <ul class="guia-llista">
                 <li>
                   Mesura la pressió a la planta baixa i al pis de dalt. Canvia?
@@ -1176,7 +1218,7 @@
                   matí i a la tarda durant uns dies: què observes?
                 </li>
               </ul>
-              <p class="guia-repte-sub">
+              <p class="guia-caixa-sub">
                 Abans de fer les següents proves amb el sensor DHT11 modifica el
                 programa:
               </p>
@@ -1213,7 +1255,7 @@
                   <strong>dues temperatures</strong>, una per cada sensor.
                 </li>
               </ol>
-              <p class="guia-repte-sub">Proves amb el DHT11</p>
+              <p class="guia-caixa-sub">Proves amb el DHT11</p>
               <ul class="guia-llista">
                 <li>
                   Bufa sobre el DHT11 (<em
@@ -1233,35 +1275,39 @@
 
           <li>
             <h3>Activitat 5 · El quadre de comandament</h3>
-            <p class="guia-conceptes">
-              <strong>Objectiu:</strong> reunir totes les dades en un sol
-              programa, tal com farà l'estació: llegir cada sensor, guardar el
-              valor en una variable i mostrar-lo a la pantalla i a la consola.
-            </p>
-            <p class="guia-conceptes">
-              <strong>Concepte clau: les variables.</strong> Fixa't que cada
-              sensor només es llegeix en un lloc, al bloc
-              <code>Establir llum = …</code> (o <code>temp</code>,
-              <code>hum</code>…). A la consola i a la pantalla només hi fem
-              servir el <em>nom</em> de la variable. Si algun dia canvies la
-              definició (per exemple, el pin del sensor, o fer servir el DHT11
-              en comptes del BMP280 per a la temperatura), ho fas
-              <strong>una sola vegada</strong> i
-              <strong
-                >s'actualitza automàticament a tots els llocs on la variable
-                està referenciada</strong
-              >: a la consola, a la pantalla i, més endavant, a ThingSpeak.
-              Sense variables, hauries de repassar un a un tots els blocs.
-            </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «El quadre de comandament»</p>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>
+                Reunir totes les dades en un sol programa, tal com farà
+                l'estació: llegir cada sensor, guardar el valor en una
+                variable i mostrar-lo a la pantalla i a la consola.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                <strong>Les variables.</strong> Fixa't que cada sensor només
+                es llegeix en un lloc, al bloc <code>Establir llum = …</code>
+                (o <code>temp</code>, <code>hum</code>…). A la consola i a la
+                pantalla només hi fem servir el <em>nom</em> de la variable.
+                Si algun dia canvies la definició (per exemple, el pin del
+                sensor, o fer servir el DHT11 en comptes del BMP280 per a la
+                temperatura), ho fas <strong>una sola vegada</strong> i
+                <strong >s'actualitza automàticament a tots els llocs on la
+                variable està referenciada</strong >: a la consola, a la
+                pantalla i, més endavant, a ThingSpeak. Sense variables,
+                hauries de repassar un a un tots els blocs.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «El quadre de comandament»</p>
               <p>
                 <strong>Enunciat:</strong> fes un únic programa que llegeixi la
                 llum, la temperatura, la humitat, la pressió i l'altitud, i les
                 mostri a la pantalla OLED i a la consola, cada una amb el seu
                 nom.
               </p>
-              <p class="guia-repte-sub">
+              <p class="guia-caixa-sub">
                 Teoria: per què una variable per a cada mesura?
               </p>
               <p>
@@ -1274,7 +1320,7 @@
                 la mateixa mesura.
               </p>
 
-              <p class="guia-repte-sub">Pas a pas</p>
+              <p class="guia-caixa-sub">Pas a pas</p>
               <ol class="guia-llista">
                 <li>
                   Deixa els sensors connectats com fins ara: la OLED i el BMP280
@@ -1337,7 +1383,7 @@
                   <code>Esperar 1000 mil·lisegons</code>.
                 </li>
               </ol>
-              <p class="guia-repte-sub">Per què en aquest ordre?</p>
+              <p class="guia-caixa-sub">Per què en aquest ordre?</p>
               <p>
                 Primer es llegeixen tots els sensors, després es neteja la
                 pantalla i, finalment, es dibuixa. Així la pantalla mai no es
@@ -1364,9 +1410,9 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-prova">
-              <p class="guia-prova-titol">Treballem amb les dades obtingudes</p>
-              <p class="guia-repte-sub">Cap a l'estació</p>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Treballem amb les dades obtingudes</p>
+              <p class="guia-caixa-sub">Cap a l'estació</p>
               <p>
                 L'estació enviarà cada mesura a un camp numerat d'un canal de
                 ThingSpeak. Aquesta és la <strong>proposta d'ordre</strong> amb
@@ -1421,7 +1467,7 @@
                 calcula a partir de la pressió, però també s'envia. Posar les
                 mesures en variables ara fa més fàcil el pas següent.
               </p>
-              <p class="guia-repte-sub">Ara tu</p>
+              <p class="guia-caixa-sub">Ara tu</p>
               <ul class="guia-llista">
                 <li>
                   <strong>Canvia una variable:</strong> a l'estació el sensor de

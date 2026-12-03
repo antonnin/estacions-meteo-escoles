@@ -41,7 +41,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas">
           <a href="recursos.html">← Guies pas a pas</a>
         </p>
@@ -61,14 +61,17 @@
             proves), BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span
           >
         </div>
-        <p class="guia-av">
-          <strong>Navegador:</strong> fes servir sempre
-          <strong>Google Chrome</strong>. Per transferir el programa, el
-          navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i
-          això només ho permeten Chrome i els navegadors basats en Chromium. Amb
-          Firefox o Safari, MakeCode no troba la placa i el botó Transfereix no
-          la connecta.
-        </p>
+        <div class="guia-caixa guia-caixa--important">
+          <p class="guia-caixa-titol">Important</p>
+          <p>
+            <strong>Navegador:</strong> fes servir sempre <strong>Google
+            Chrome</strong>. Per transferir el programa, el navegador ha de
+            poder comunicar-se amb la micro:bit pel cable USB, i això només ho
+            permeten Chrome i els navegadors basats en Chromium. Amb Firefox o
+            Safari, MakeCode no troba la placa i el botó Transfereix no la
+            connecta.
+          </p>
+        </div>
 
         <ol class="guia-passos">
           <li>
@@ -158,7 +161,7 @@
               Els blocs de cada sensor són els de la taula del pas 6; els de la
               pantalla els tens a continuació.
             </p>
-            <p class="guia-repte-sub">Categories i blocs que necessitaràs</p>
+            <p class="guia-caixa-sub">Categories i blocs que necessitaràs</p>
             <div class="guia-cats">
               <img
                 src="assets/guies/microbit-sensors/30-categoria-oled.png"
@@ -383,11 +386,14 @@
                 </tr>
               </tbody>
             </table>
-            <p class="guia-av">
-              <strong>La Write API Key no es comparteix mai</strong>: no la
-              publiquis, no la pugis a git i no comparteixis el fitxer
-              <code>.hex</code> un cop hi has posat la clau i el Wi-Fi.
-            </p>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>La Write API Key no es comparteix mai</strong>: no la
+                publiquis, no la pugis a git i no comparteixis el fitxer
+                <code>.hex</code> un cop hi has posat la clau i el Wi-Fi.
+              </p>
+            </div>
             <ul>
               <li>
                 <strong>Vent:</strong> l'anemòmetre dona m/s; multiplicat per

@@ -40,7 +40,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
         <div class="section-title section-title--left">
           <h2>Wi-Fi del centre: alta de la MAC</h2>
@@ -84,15 +84,20 @@
               (<code>A0-B1-C2-D3-E4-F5</code>) o un punt, o no n'hi ha cap. Cal
               consultar-la a l'equip.
             </p>
-            <p class="guia-av">
-              <strong>Important:</strong> si l'equip té l'opció de connectar-se
-              amb <em>MAC aleatòria</em>, s'ha de desactivar; si no, l'adreça
-              canvia i la placa deixa de ser reconeguda.
-            </p>
-            <p class="guia-concepte">
-              <strong>Properament:</strong> afegirem com es llegeix l'adreça MAC
-              a l'IoT:bit i a l'ESP32.
-            </p>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                Si l'equip té l'opció de connectar-se amb <em>MAC
+                aleatòria</em>, s'ha de desactivar; si no, l'adreça canvia i
+                la placa deixa de ser reconeguda.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--pendent">
+              <p class="guia-caixa-titol">Properament</p>
+              <p>
+                Afegirem com es llegeix l'adreça MAC a l'IoT:bit i a l'ESP32.
+              </p>
+            </div>
           </li>
           <li>
             <h3>Entra al portal ATOM</h3>
@@ -237,11 +242,14 @@
               Si no coneixes la contrasenya, el centre la pot demanar per ATOM o
               al gestor TIC de territori.
             </p>
-            <p class="guia-av">
-              <strong>La contrasenya de la wifi no es comparteix:</strong> no la
-              publiquis, no la pugis a git i no comparteixis el fitxer
-              <code>.hex</code> un cop hi has posat la contrasenya.
-            </p>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>La contrasenya de la wifi no es comparteix:</strong>
+                no la publiquis, no la pugis a git i no comparteixis el fitxer
+                <code>.hex</code> un cop hi has posat la contrasenya.
+              </p>
+            </div>
           </li>
         </ol>
 

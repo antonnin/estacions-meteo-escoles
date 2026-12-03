@@ -799,7 +799,7 @@ class CataloniaMap {
                         <h4></h4>
                         <p></p>
                     </div>
-                    <a href="estacio.html?id=${encodeURIComponent(stationId)}" class="view-data-btn">Veure dades completes →</a>
+                    <a href="estacio.html?id=${encodeURIComponent(stationId)}" class="view-data-btn">Veure històric d'aquesta estació meteorològica →</a>
                 </div>
                 <div class="current-weather station-info-cards">${cards}</div>
             </div>

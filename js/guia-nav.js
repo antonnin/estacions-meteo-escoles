@@ -2,6 +2,7 @@
  * Navegació de les guies pas a pas:
  *  1. Índex lateral (generat a partir dels <h3> de cada guia, amb el pas actual ressaltat).
  *  2. Botó flotant "Guies pas a pas" per tornar al menú des de qualsevol subapartat.
+ *  3. Botó "Vista alumnat" (només si la guia té contingut data-audience="docent").
  * Només cal incloure <script src="js/guia-nav.js"></script> després de layout.js.
  */
 (function () {
@@ -69,6 +70,24 @@
             );
             items.forEach((it) => obs.observe(it.el));
         }
+    }
+
+    /* ---------- 3. Vista alumnat: amaga el contingut marcat com a docent ---------- */
+    if (document.querySelector('[data-audience="docent"]')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'guia-boto-vista';
+        const refresca = () => {
+            const on = document.body.classList.contains('guia-vista-alumnat');
+            btn.textContent = on ? 'Vista docent: mostra-ho tot' : 'Vista alumnat: amaga el contingut docent';
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        };
+        btn.addEventListener('click', () => {
+            document.body.classList.toggle('guia-vista-alumnat');
+            refresca();
+        });
+        refresca();
+        document.body.appendChild(btn);
     }
 
 })();

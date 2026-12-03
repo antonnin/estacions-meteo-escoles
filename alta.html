@@ -30,48 +30,55 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-        <div class="container" style="max-width: 900px;">
-            <a href="index.html" class="back-link">← Tornar a l'inici</a>
+        <div class="container guia-pagina" style="max-width: 900px">
+            <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
             <div class="section-title section-title--left">
-                <h2>➕ Afegeix la teva placa a la xarxa</h2>
+                <h2>Afegeix la teva placa a la xarxa</h2>
                 <p>Quatre passos. Les dades continuen sent teves a ThingSpeak; aquí només es mostren i s'arxiven.</p>
             </div>
 
-            <div class="chart-card" style="margin-bottom:1.5rem;">
-                <h3>1. Camps: posa-los nom clar</h3>
-                <div id="profiles"></div>
+            <div class="guia-resum">
+                <span class="res-badge res-badge--docent">Docent</span>
+                <span>Necessites: un canal públic de ThingSpeak amb els camps amb nom i la placa enviant-hi dades.</span>
             </div>
 
-            <div class="chart-card" style="margin-bottom:1.5rem;">
-                <h3>2. Prepara el canal de ThingSpeak</h3>
-                <p style="margin:0.25rem 0 0.75rem;">Abans de continuar necessites un canal públic a ThingSpeak amb els camps amb nom i la placa enviant-hi dades. Ho tens explicat pas a pas a la guia:</p>
-                <p style="margin:0;"><a class="btn btn-primary" href="guia-thingspeak.html">📘 Guia pas a pas: alta a ThingSpeak i connexió de la placa</a></p>
-            </div>
+            <ol class="guia-passos">
+                <li>
+                    <h3>Pas 1 · Camps: posa'ls un nom clar</h3>
+                    <div id="profiles"></div>
+                </li>
 
-            <div class="chart-card" style="margin-bottom:1.5rem;">
-                <h3>3. Comprova que el canal funciona</h3>
-                <div class="date-controls" style="margin-top:0.5rem;">
-                    <div class="date-input-group">
-                        <label for="chId">Channel ID</label>
-                        <input type="text" id="chId" inputmode="numeric" placeholder="p. ex. 3185873">
+                <li>
+                    <h3>Pas 2 · Prepara el canal de ThingSpeak</h3>
+                    <p>Abans de continuar necessites un canal públic a ThingSpeak amb els camps amb nom i la placa enviant-hi dades. Ho tens explicat pas a pas a la guia:</p>
+                    <p><a class="btn btn-primary" href="guia-thingspeak.html">Guia pas a pas: alta a ThingSpeak i connexió de la placa</a></p>
+                </li>
+
+                <li>
+                    <h3>Pas 3 · Comprova que el canal funciona</h3>
+                    <div class="date-controls">
+                        <div class="date-input-group">
+                            <label for="chId">Channel ID</label>
+                            <input type="text" id="chId" inputmode="numeric" placeholder="p. ex. 3185873">
+                        </div>
+                        <div class="date-input-group">
+                            <label for="chKey">Read API Key (només si el canal és privat)</label>
+                            <input type="text" id="chKey" placeholder="opcional">
+                        </div>
+                        <button class="btn btn-primary" id="chCheck">Comprovar</button>
                     </div>
-                    <div class="date-input-group">
-                        <label for="chKey">Read API Key (només si el canal és privat)</label>
-                        <input type="text" id="chKey" placeholder="opcional">
-                    </div>
-                    <button class="btn btn-primary" id="chCheck">🔎 Comprovar</button>
-                </div>
-                <div id="chResult" style="margin-top:1rem;"></div>
-            </div>
+                    <div id="chResult" style="margin-top:1rem;"></div>
+                </li>
 
-            <div class="chart-card" style="margin-bottom:1.5rem;">
-                <h3>4. Omple el formulari d'alta</h3>
-                <div id="formBox"></div>
-                <p style="color:var(--gray-500);font-size:0.9rem;margin-top:0.75rem;">
-                    Una persona responsable revisarà l'alta. Quan l'aprovi, l'estació apareixerà al mapa
-                    i les seves dades començaran a arxivar-se al full de càlcul cada hora.
-                </p>
-            </div>
+                <li>
+                    <h3>Pas 4 · Omple el formulari d'alta</h3>
+                    <div id="formBox"></div>
+                    <div class="guia-caixa guia-caixa--important">
+                        <p class="guia-caixa-titol">Important</p>
+                        <p>Una persona responsable revisarà l'alta. Quan l'aprovi, l'estació apareixerà al mapa i les seves dades començaran a arxivar-se al full de càlcul cada hora.</p>
+                    </div>
+                </li>
+            </ol>
         </div>
     </main>
     <div id="site-footer"></div>

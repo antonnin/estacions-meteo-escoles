@@ -41,7 +41,7 @@
     <div id="site-header"></div>
 
     <main class="dashboard">
-      <div class="container" style="max-width: 900px">
+      <div class="container guia-pagina" style="max-width: 900px">
         <p class="guia-migas">
           <a href="recursos.html">← Guies pas a pas</a>
         </p>
@@ -51,30 +51,37 @@
             Abans de programar l'estació, comprova cada sensor per separat amb
             la pantalla OLED.
           </p>
-          <p class="guia-docent-nota">
-            Cada activitat és un repte: l'alumnat l'intenta primer i, quan ho
-            tingui, es comprova en grup desplegant «Mostra la solució». No cal
-            tenir tots els sensors: fes només els reptes dels sensors que
-            tinguis (el BME280 en cobreix tres: temperatura, humitat i pressió).
-          </p>
+          <div class="guia-caixa guia-caixa--docent" data-audience="docent">
+            <p class="guia-caixa-titol">Per al docent</p>
+            <p>
+              Cada activitat és un repte: l'alumnat l'intenta primer i, quan
+              ho tingui, es comprova en grup desplegant «Mostra la solució».
+              No cal tenir tots els sensors: fes només els reptes dels sensors
+              que tinguis (el BME280 en cobreix tres: temperatura, humitat i
+              pressió).
+            </p>
+          </div>
         </div>
 
         <div class="guia-resum">
           <span class="res-badge res-badge--alumnat">Alumnat</span>
           <span class="res-badge res-badge--docent">Docent</span>
-          <span class="guia-concepte"
+          <span
             >Necessites: micro:bit, extensió IoT:bit, pantalla OLED, BME280,
             sensor de llum, anemòmetre i un ordinador amb MakeCode</span
           >
         </div>
-        <p class="guia-av">
-          <strong>Navegador:</strong> fes servir sempre
-          <strong>Google Chrome</strong>. Per transferir el programa, el
-          navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i
-          això només ho permeten Chrome i els navegadors basats en Chromium. Amb
-          Firefox o Safari, MakeCode no troba la placa i el botó Transfereix no
-          la connecta.
-        </p>
+        <div class="guia-caixa guia-caixa--important">
+          <p class="guia-caixa-titol">Important</p>
+          <p>
+            <strong>Navegador:</strong> fes servir sempre <strong>Google
+            Chrome</strong>. Per transferir el programa, el navegador ha de
+            poder comunicar-se amb la micro:bit pel cable USB, i això només ho
+            permeten Chrome i els navegadors basats en Chromium. Amb Firefox o
+            Safari, MakeCode no troba la placa i el botó Transfereix no la
+            connecta.
+          </p>
+        </div>
 
         <ol class="guia-passos">
           <li>
@@ -227,10 +234,11 @@
                   loading="lazy"
                 />
               </figure>
-              <div class="guia-av">
+              <div class="guia-caixa guia-caixa--important">
+                <p class="guia-caixa-titol">Important</p>
                 <p>
-                  <strong>Si dona error la connexió,</strong> prova de connectar
-                  la micro:bit amb un altre port USB.
+                  <strong>Si dona error la connexió,</strong> prova de
+                  connectar la micro:bit amb un altre port USB.
                 </p>
               </div>
               <p>
@@ -243,13 +251,13 @@
           </li>
           <li>
             <h3>Activitat 0 · El dau (la micro:bit com a «cervell»)</h3>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «El Dau de les Emocions»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «El Dau de les Emocions»</p>
               <p>
                 <strong>Objectiu:</strong> entendre què és una entrada i una
                 sortida.
               </p>
-              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>sacsegis la micro:bit (<strong>entrada</strong>);</li>
                 <li>
@@ -260,7 +268,7 @@
                   <strong>icona</strong> (<strong>sortida</strong>).
                 </li>
               </ul>
-              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p class="guia-caixa-sub">Blocs que et poden ajudar</p>
               <p>
                 Cada bloc surt a la categoria que s'indica. Fixa't bé en el
                 valor de cadascun: potser caldrà canviar-lo.
@@ -327,8 +335,8 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
                 <li>
                   <strong>Entrada i sortida:</strong> la placa rep un estímul
@@ -364,13 +372,13 @@
               <strong>OLED</strong> de la barra d'eines, que ha aparegut en
               afegir l'extensió del kit.
             </p>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «Cartell Digital»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «Cartell Digital»</p>
               <p>
                 <strong>Objectiu:</strong> veure dades fora de la matriu de
                 LEDs.
               </p>
-              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>
                   la pantalla OLED mostri un
@@ -381,7 +389,7 @@
                   A.
                 </li>
               </ul>
-              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p class="guia-caixa-sub">Blocs que et poden ajudar</p>
               <p>
                 Cada bloc surt a la categoria que s'indica. El bloc
                 <em>en prémer el botó A</em> és per a l'extra.
@@ -436,7 +444,7 @@
                   />
                 </div>
               </div>
-              <p class="guia-pista">
+              <p>
                 <strong>Pista:</strong> la pantalla s'inicialitza a
                 <em>en iniciar</em> i es neteja a <em>per sempre</em>.
               </p>
@@ -484,8 +492,8 @@
                 />
               </figure>
             </details>
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
                 <li>
                   <strong>Inicialitzar:</strong> preparar la pantalla una sola
@@ -504,13 +512,13 @@
           </li>
           <li>
             <h3>Activitat 2 · El nostre microclima (sensor BME280)</h3>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «El Termòmetre de mà»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «El Termòmetre de mà»</p>
               <p>
                 <strong>Objectiu:</strong> veure com canvien les dades físiques
                 en temps real.
               </p>
-              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>
                   la pantalla OLED mostri la <strong>temperatura (°C)</strong> i
@@ -521,7 +529,7 @@
                   sensor.
                 </li>
               </ul>
-              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p class="guia-caixa-sub">Blocs que et poden ajudar</p>
               <p>
                 Cada bloc surt a la categoria que s'indica. Fixa't bé en el
                 valor de cadascun: potser caldrà canviar-lo.
@@ -597,15 +605,15 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-prova">
-              <p class="guia-prova-titol">Posem a prova la programació</p>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Posem a prova la programació</p>
               <p>
                 Bufa sobre el sensor o tapa'l amb la mà. Què passa amb la
                 humitat? I amb la temperatura?
               </p>
             </div>
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
                 <li>
                   <strong>Sensor:</strong> un component que converteix una
@@ -624,13 +632,13 @@
           </li>
           <li>
             <h3>Activitat 3 · Es fa de nit! (sensor de llum)</h3>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «Far Intel·ligent»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «Far Intel·ligent»</p>
               <p>
                 <strong>Objectiu:</strong> fer servir dades numèriques per
                 prendre decisions automàtiques.
               </p>
-              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>
                   la micro:bit <strong>llegeixi el sensor de llum</strong> i la
@@ -642,7 +650,7 @@
                   menor de 50 (fosc), «Bona nit!»; <em>si no</em>, «Bon dia!».
                 </li>
               </ul>
-              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p class="guia-caixa-sub">Blocs que et poden ajudar</p>
               <p>
                 Cada bloc surt a la categoria que s'indica. Fixa't bé en el
                 valor de cadascun: potser caldrà canviar-lo.
@@ -744,8 +752,8 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
                 <li>
                   <strong>Sensor analògic:</strong> el valor varia de manera
@@ -766,13 +774,13 @@
           </li>
           <li>
             <h3>Activitat 4 · El vent a les nostres mans (anemòmetre)</h3>
-            <div class="guia-repte">
-              <p class="guia-repte-titol">Repte · «El Repte del Bufit»</p>
+            <div class="guia-caixa guia-caixa--repte">
+              <p class="guia-caixa-titol">Repte · «El Repte del Bufit»</p>
               <p>
                 <strong>Objectiu:</strong> convertir moviment mecànic en dades
                 digitals.
               </p>
-              <p class="guia-repte-sub">Has d'aconseguir que…</p>
+              <p class="guia-caixa-sub">Has d'aconseguir que…</p>
               <ul>
                 <li>
                   la micro:bit <strong>mesuri la velocitat del vent</strong> amb
@@ -783,7 +791,7 @@
                   <strong>km/h</strong> (1 m/s = 3,6 km/h).
                 </li>
               </ul>
-              <p class="guia-repte-sub">Blocs que et poden ajudar</p>
+              <p class="guia-caixa-sub">Blocs que et poden ajudar</p>
               <p>
                 Cada bloc surt a la categoria que s'indica. Fixa't bé en el
                 valor de cadascun: potser caldrà canviar-lo.
@@ -876,8 +884,8 @@
                 </figure>
               </details>
             </div>
-            <div class="guia-conceptes">
-              <p class="guia-conceptes-titol">Conceptes clau</p>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Conceptes clau</p>
               <ul>
                 <li>
                   <strong>Moviment a dada:</strong> l'anemòmetre gira amb el
@@ -889,8 +897,8 @@
                 </li>
               </ul>
             </div>
-            <div class="guia-prova">
-              <p class="guia-prova-titol">Posem a prova la programació</p>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Posem a prova la programació</p>
               <p>Qui pot fer girar l'anemòmetre més ràpid només bufant?</p>
             </div>
           </li>

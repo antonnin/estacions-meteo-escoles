@@ -43,11 +43,17 @@ Posa'ls sempre amb `target="_blank" rel="noopener"`.
 | Llista de passos | `<ol class="guia-llista">` |
 | Text literal (botons, ports, codi) | `<code>…</code>` |
 | Imatge | `<figure class="guia-fig"><img … /></figure>` |
-| Avís o idea clau (groc) | `<p class="guia-concepte">` |
-| Repte (blau) | `<div class="guia-repte">` |
-| Posem a prova (verd) | `<div class="guia-prova">` |
-| Conceptes clau (taronja) | `<div class="guia-conceptes">` |
-| Contingut desplegable | `<details class="guia-solucio"><summary>…</summary>…</details>` |
+| Avís o error típic (rosa-vermell) | `<div class="guia-caixa guia-caixa--important"><p class="guia-caixa-titol">Important</p><p>…</p></div>` |
+| Credencials, claus, contrasenyes (vermell fosc) | `guia-caixa--seguretat`, títol «Seguretat» |
+| Què s'aconsegueix (verd) | `guia-caixa--objectiu`, títol «Objectiu» |
+| Idea clau (mostassa; paràgraf o llista) | `guia-caixa--concepte`, títol «Concepte clau» o «Conceptes clau» |
+| Repte (índigo) | `guia-caixa--repte`, títol «Repte · «Nom»» |
+| Posem a prova / treballem amb les dades (blau) | `guia-caixa--practica` |
+| Només per al docent (terracota) | `guia-caixa--docent` amb `data-audience="docent"`; el botó «Vista alumnat» l'amaga |
+| Contingut «Properament» (gris) | `guia-caixa--pendent` |
+| Contingut desplegable (solució, ajuda, extra) | `<details class="guia-solucio"><summary>…</summary>…</details>`; afegeix `data-audience="docent"` si només és per al docent |
+
+Tots els tipus de caixa comparteixen la classe base `guia-caixa` i el títol `guia-caixa-titol`. El títol porta sempre la paraula clau del tipus.
 
 Vegeu exemples complets a `guia-esp32-sensors.html`.
 

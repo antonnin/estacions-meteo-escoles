@@ -8,7 +8,7 @@ function renderProfiles() {
     const box = document.getElementById('profiles');
     const known = Object.entries(FIELD_TYPES).filter(([k]) => k !== 'generic').map(([, t]) => `<li>${t.icon} ${esc(t.name)} (${esc(t.unit)})</li>`).join('');
     box.innerHTML = `<p style="margin:0 0 0.5rem;">No cal seguir cap ordre: la web llegeix els <strong>noms</strong> que posis als camps de ThingSpeak (fins a 8) i en deduïx la magnitud. Els camps sense nom s'ignoren.</p>
-        <details style="margin:0.5rem 0;"><summary style="cursor:pointer;font-weight:600;">Magnituds que es reconeixen</summary>
+        <details class="guia-solucio"><summary>Magnituds que es reconeixen</summary>
         <ul style="columns:2;margin:0.5rem 0 0 1.2rem;">${known}</ul>
         <p style="margin:0.5rem 0 0;color:var(--gray-500);font-size:0.9rem;">Exemples de noms: <em>Temperatura (ºC)</em>, <em>Humitat (%)</em>, <em>Lluminositat (%)</em>, <em>Pressió (hPa)</em>, <em>Altitud (m)</em>, <em>Vent (km/h)</em>. Un nom no reconegut es mostra igualment amb el teu text, però no es compara amb altres estacions.</p></details>`;
 }
