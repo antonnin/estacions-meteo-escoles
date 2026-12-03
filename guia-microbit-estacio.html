@@ -56,20 +56,18 @@
         <div class="guia-resum">
           <span class="res-badge res-badge--docent">Docent</span>
           <span class="res-badge res-badge--alumnat">Alumnat</span>
-          <span
-            >Necessites: micro:bit, extensió IoT:bit, pantalla OLED (per a les
-            proves), BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span
-          >
+          <span class="guia-resum-temps">Temps: uns 45 minuts</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> micro:bit, extensió IoT:bit, pantalla OLED (per a les proves), BME280, sensor de llum, anemòmetre, cable USB i Wi-Fi</span>
         </div>
         <div class="guia-caixa guia-caixa--important">
           <p class="guia-caixa-titol">Important</p>
           <p>
-            <strong>Navegador:</strong> fes servir sempre <strong>Google
-            Chrome</strong>. Per transferir el programa, el navegador ha de
-            poder comunicar-se amb la micro:bit pel cable USB, i això només ho
-            permeten Chrome i els navegadors basats en Chromium. Amb Firefox o
-            Safari, MakeCode no troba la placa i el botó Transfereix no la
-            connecta.
+            <strong>Navegador:</strong> fes servir sempre
+            <strong>Google Chrome</strong>. Per transferir el programa, el
+            navegador ha de poder comunicar-se amb la micro:bit pel cable USB, i
+            això només ho permeten Chrome i els navegadors basats en Chromium.
+            Amb Firefox o Safari, MakeCode no troba la placa i el botó
+            Transfereix no la connecta.
           </p>
         </div>
 
@@ -341,6 +339,14 @@
                 només l'exemple amb els sensors del kit (5 camps).
               </li>
               <li>
+                <strong>Vent:</strong> l'anemòmetre dona m/s; multiplicat per
+                3,6 són km/h.
+              </li>
+              <li>
+                <strong>Pausa:</strong> ThingSpeak accepta una escriptura cada
+                15 s com a màxim, així que no pot ser inferior a 15000 ms.
+              </li>
+              <li>
                 <strong>Sensors que no tens:</strong> a ThingSpeak activa i posa
                 nom només als camps dels teus sensors: el web ignora els camps
                 sense nom. Si no tens l'últim de la llista, treu-ne el camp del
@@ -394,16 +400,6 @@
                 <code>.hex</code> un cop hi has posat la clau i el Wi-Fi.
               </p>
             </div>
-            <ul>
-              <li>
-                <strong>Vent:</strong> l'anemòmetre dona m/s; multiplicat per
-                3,6 són km/h.
-              </li>
-              <li>
-                <strong>Pausa:</strong> ThingSpeak accepta una escriptura cada
-                15 s com a màxim, així que no pot ser inferior a 15000 ms.
-              </li>
-            </ul>
           </li>
           <li>
             <h3>Transfereix el programa a la micro:bit</h3>

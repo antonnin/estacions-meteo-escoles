@@ -59,6 +59,7 @@
           "title": "1. Aprèn els sensors",
           "description": "BME280, llum i anemòmetre un a un, amb la pantalla OLED.",
           "audience": [
+            "docent",
             "alumnat"
           ],
           "status": "available",
@@ -88,6 +89,7 @@
           "title": "1. Aprèn els sensors",
           "description": "Monitor sèrie, pantalla OLED, llum, temperatura, humitat, pressió i altitud un a un.",
           "audience": [
+            "docent",
             "alumnat"
           ],
           "status": "available",

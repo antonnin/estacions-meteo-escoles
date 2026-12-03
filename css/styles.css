@@ -1892,7 +1892,11 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 /* ===== Pàgines de guia pas a pas ===== */
 .guia-migas { margin: 0 0 .5rem; }
 .guia-migas a { text-decoration: none; }
-.guia-resum { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: 0 0 2rem; font-size: .95rem; }
+.guia-resum { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: 0 0 2rem; padding: .85rem 1.1rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md, 8px); font-size: .95rem; color: var(--gray-700); }
+.guia-resum-temps { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--sky-dark); }
+.guia-resum-temps::before { content: ''; width: 1.05rem; height: 1.05rem; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.guia-resum-necessites { flex: 1 1 100%; line-height: 1.55; }
+.guia-resum-necessites strong { color: var(--gray-900); }
 .guia-passos { list-style: none; counter-reset: pas; padding: 0; margin: 0; }
 .guia-passos > li { counter-increment: pas; position: relative; padding: 0 0 2rem 3.2rem; }
 .guia-passos > li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); box-sizing: border-box; color: var(--sky-dark); font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -2040,7 +2044,8 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .res-guide .res-docs { font-size: .8rem; margin-top: .4rem; }
 
 /* Captures de programes ampliables (clic per veure-les a mida real) */
-.guia-fig--gran img { cursor: zoom-in; }
+.guia-pagina img { cursor: zoom-in; }
+.guia-zoom img { cursor: zoom-out; }
 .guia-fig--gran::after { content: 'Clica la imatge per ampliar-la'; display: block; margin-top: .35rem; font-size: .85rem; color: var(--gray-600, #475569); }
 .guia-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, .88); overflow: auto; padding: 3rem 1rem 2rem; text-align: center; }
 .guia-zoom img { max-width: none; width: auto; height: auto; background: #fff; border-radius: 6px; cursor: zoom-out; }

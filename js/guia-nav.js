@@ -92,12 +92,12 @@
 
 })();
 
-// Ampliació de captures de programes: clic a una imatge .guia-fig--gran per veure-la a mida real.
+// Ampliació de captures: clic a qualsevol imatge del contingut d'una guia (.guia-pagina) per veure-la a mida real.
 (function () {
     'use strict';
     document.addEventListener('click', function (e) {
-        var img = e.target.closest && e.target.closest('.guia-fig--gran img');
-        if (!img) return;
+        var img = e.target.closest && e.target.closest('.guia-pagina img');
+        if (!img || img.closest('a, .guia-zoom')) return;
         var fons = document.createElement('div');
         fons.className = 'guia-zoom';
         fons.setAttribute('role', 'dialog');
