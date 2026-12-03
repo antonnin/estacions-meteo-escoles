@@ -114,7 +114,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            await Stations.load();
+            // El mapa carrega el registre i l'SVG alhora (no cal esperar l'Apps Script aquí)
             initCataloniaMap();
             // El mapa carrega les dades quan l'SVG està llest; actualitzem comptadors quan acabi
             const wait = setInterval(() => {

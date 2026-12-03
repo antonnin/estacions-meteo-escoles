@@ -191,7 +191,7 @@ class ThingSpeakService {
         const { channelId, readApiKey } = school.thingspeak;
         const key = this.keyQuery(readApiKey);
         const url = `${this.baseUrl}/channels/${channelId}/feeds.json${key ? key + '&' : '?'}results=${count}`;
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: Stations._timeout(10000) });
         if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
         const data = await response.json();
         return (data.feeds || []).map(f => this.processEntry(f, school));
@@ -213,7 +213,7 @@ class ThingSpeakService {
         const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1${readApiKey ? `&api_key=${encodeURIComponent(readApiKey)}` : ''}`;
 
         try {
-            const response = await fetch(url);
+            const response = await fetch(url, { signal: Stations._timeout(10000) });
             if (!response.ok) {
                 throw new Error(`Error HTTP: ${response.status}`);
             }

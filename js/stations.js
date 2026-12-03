@@ -25,39 +25,69 @@ const Stations = {
         return this.map[id] || null;
     },
 
-    /** Carrega el registre (una sola vegada) */
-    load() {
-        if (!this.ready) this.ready = this._load();
+    /**
+     * Carrega el registre (una sola vegada).
+     * Amb { fast: true } i una còpia local, es fa servir a l'instant i s'actualitza
+     * en segon pla (esdeveniment 'stations-refreshed' si ha canviat). Sense fast,
+     * es demana sempre a l'API primer (pàgines que necessiten el registre al dia).
+     */
+    load({ fast = false } = {}) {
+        if (!this.ready) this.ready = this._load(fast);
         return this.ready;
     },
 
-    async _load() {
+    async _load(fast = false) {
         let raw = null;
         if (CONFIG.api.url) {
-            try {
-                raw = await this._fromApi();
-                this._saveCache(raw);
-            } catch (e) {
-                console.warn('Registre: API no disponible, uso còpia local', e);
-                raw = this._loadCache();
+            const cached = fast ? this._loadCache() : null;
+            if (cached) {
+                raw = cached;
+                this._refreshInBackground(cached);
+            } else {
+                try {
+                    raw = await this._fromApi();
+                    this._saveCache(raw);
+                } catch (e) {
+                    console.warn('Registre: API no disponible, uso còpia local', e);
+                    raw = this._loadCache();
+                }
             }
         }
         if (!raw) raw = await this._fromSeed();
 
+        this._apply(raw);
+        return this.map;
+    },
+
+    _apply(raw) {
         this.map = {};
         raw.forEach((r, i) => {
             const st = this.build(r, i);
             if (st) this.map[st.id] = st;
         });
-        return this.map;
+    },
+
+    /** Actualitza el registre sense bloquejar la pàgina */
+    _refreshInBackground(previous) {
+        this._fromApi().then(fresh => {
+            this._saveCache(fresh);
+            if (JSON.stringify(fresh) === JSON.stringify(previous)) return;
+            this._apply(fresh);
+            document.dispatchEvent(new CustomEvent('stations-refreshed'));
+        }).catch(e => console.warn('Registre: no s\'ha pogut actualitzar en segon pla', e.message));
     },
 
     async _fromApi() {
-        const res = await fetch(`${CONFIG.api.url}?action=stations`);
+        const res = await fetch(`${CONFIG.api.url}?action=stations`, { signal: this._timeout(10000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (!Array.isArray(json.stations)) throw new Error('Resposta sense estacions');
         return json.stations;
+    },
+
+    /** Senyal de cancel·lació per temps (undefined si el navegador no l'admet) */
+    _timeout(ms) {
+        return typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
     },
 
     async _fromSeed() {

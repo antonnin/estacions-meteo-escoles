@@ -191,10 +191,26 @@ class CataloniaMap {
     
     init() {
         this.render();
-        // Les dades (llistat i lectures de ThingSpeak) es demanen alhora que l'SVG del mapa;
-        // els marcadors es pinten quan les dues coses són llestes.
-        this._dades = this.fetchData().catch(e => console.warn('No s\'han pogut carregar les dades:', e.message));
+        // El registre (amb còpia local si n'hi ha) i l'SVG es carreguen alhora; els marcadors
+        // surten quan tots dos són llestes i van agafant color a mesura que arriben les lectures.
+        this._carregant = true;
+        this._registre = Stations.load({ fast: true });
+        this._dades = this._registre
+            .then(() => this.fetchData({ onProgress: () => this.scheduleRepaint() }))
+            .catch(e => console.warn('No s\'han pogut carregar les dades:', e.message))
+            .finally(() => { this._carregant = false; this.scheduleRepaint(); });
+        // Si el registre s'actualitza en segon pla amb canvis (estació nova...), es torna a pintar
+        document.addEventListener('stations-refreshed', () => this.loadData());
         this.loadCatalunyaMap();
+    }
+
+    /** Repinta marcadors i llistat com a màxim un cop cada 150 ms (les lectures arriben a ratxes) */
+    scheduleRepaint() {
+        if (this._repaintTimer) return;
+        this._repaintTimer = setTimeout(() => {
+            this._repaintTimer = null;
+            this.updateMarkers();
+        }, 150);
     }
     
     async loadCatalunyaMap() {
@@ -304,7 +320,7 @@ class CataloniaMap {
                 console.log('Map loaded successfully!');
                 
                 // L'SVG ja és al DOM: quan arribin les dades, pinta els marcadors
-                this._dades.then(() => { this.createMarkers(); this.updateMarkers(); });
+                this._registre.then(() => { this.createMarkers(); this.updateMarkers(); });
             } else {
                 console.error('SVG element not found after insertion');
             }
@@ -391,27 +407,37 @@ class CataloniaMap {
     }
     
     /** Carrega el llistat d'estacions i les últimes lectures (no toca el mapa) */
-    async fetchData() {
+    async fetchData({ onProgress } = {}) {
         await Stations.load();
-        this.stationData = {};
         const stations = Stations.list();
+        // Es conserven les lectures anteriors mentre en arriben de noves (sense parpelleig)
+        const ids = new Set(stations.map(st => st.id));
+        this.stationData = Object.fromEntries(
+            Object.entries(this.stationData || {}).filter(([id]) => ids.has(id)));
         this.renderStationList(stations);
 
-        // Una sola petició lleugera per estació (última lectura), totes en paral·lel
+        // Una sola petició lleugera per estació (última lectura), totes en paral·lel;
+        // cada estació es pinta quan arriba la seva resposta, sense esperar les altres.
         await Promise.all(stations.map(async (station) => {
             try {
                 const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
                 if (feeds.length) this.stationData[station.id] = { feeds };
+                else delete this.stationData[station.id];
             } catch (e) {
                 console.warn(`Sense dades de ${station.id}:`, e.message);
+                delete this.stationData[station.id];
+            } finally {
+                if (onProgress) onProgress();
             }
         }));
     }
 
     /** Refresca dades i marcadors (refresc periòdic de la portada) */
     async loadData() {
-        await this.fetchData();
-        this.createMarkers();
+        await this.fetchData({ onProgress: () => this.scheduleRepaint() });
+        // Els marcadors només es tornen a crear si ha canviat el nombre d'estacions amb coordenades
+        const n = Stations.list().filter(st => st.coordinates).length;
+        if (this.markers.length !== n) this.createMarkers();
         this.updateMarkers();
     }
 
@@ -685,6 +711,8 @@ class CataloniaMap {
                     if (value !== null && value !== undefined) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
                         span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${escapeHtml(config.unit)}</span> <span class="st-date">(${d})</span>`;
+                    } else if (this._carregant && !this.stationData[stationId]) {
+                        span.innerHTML = '<span class="st-muted">carregant…</span>';
                     } else if (!hasField) {
                         span.innerHTML = '<span class="st-muted">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {
