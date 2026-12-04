@@ -43,7 +43,7 @@ function toggleMenu() {
                 </a>
                 <button class="mobile-menu-btn" onclick="toggleMenu()" aria-label="Menú">☰</button>
                 <nav class="nav" id="mainNav">
-                    ${SITE.nav.map(n => `<a href="${n.href}" class="nav-link${n.id === page ? ' active' : ''}">${n.label}</a>`).join('\n                    ')}
+                    ${SITE.nav.map(n => `<a href="${n.href}" class="nav-link${n.id === page ? ' active' : ''}"${n.id === page ? ' aria-current="page"' : ''}>${n.label}</a>`).join('\n                    ')}
                 </nav>
             </div>
         </div>
