@@ -1993,6 +1993,9 @@ a.res-card:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-md
 .guia-solucio[data-audience="docent"] > summary { color: #9A3412; }
 .guia-solucio[data-audience="docent"] > summary::before { border-color: #C2410C; }
 [data-audience="docent"]:not(.guia-caixa):not(.guia-solucio) { border-left: 3px solid #C2410C; padding-left: 0.75rem; }
+/* Passos docents: sense la barra terracota lateral, perquè ja porten la numeració i la línia de pas */
+.guia-passos > li[data-audience="docent"]:not(.guia-caixa):not(.guia-solucio) { border-left: 0; padding-left: 3.2rem; }
+.guia-passos > li[data-audience="docent"] > h3::after { content: "Docent"; display: inline-block; margin-left: .6rem; padding: .1rem .55rem; border-radius: 999px; background: #F4C2A8; color: #7C2D12; font-size: .72rem; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
 body.guia-vista-alumnat [data-audience="docent"] { display: none !important; }
 
 /* Botó «Vista alumnat» (generat per guia-nav.js) */
@@ -2042,6 +2045,10 @@ body.guia-vista-alumnat [data-audience="docent"] { display: none !important; }
 .res-col--wide { grid-column: span 2; }
 .res-col--wide .res-col-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .res-col--wide .res-guide + .res-guide { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Tres plaques a la mateixa fase: la columna s'eixampla a tres i el tauler passa a sis columnes */
+.res-board--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.res-col--wide3 { grid-column: span 3; }
+.res-col--wide3 .res-col-guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .res-col { background: rgba(255,255,255,.7); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: .85rem; }
 .res-col > h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .7rem; font-size: 1.02rem; color: var(--gray-900); }
 .res-guide + .res-guide { margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed var(--gray-300); }
@@ -2055,8 +2062,8 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .res-row--soon { background: var(--gray-50); border-style: dashed; }
 .res-row--soon .res-action { color: var(--gray-500); font-weight: 500; }
 .res-row:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
-@media (max-width: 1100px) { .res-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .res-board { grid-template-columns: 1fr; } .res-col--wide { grid-column: span 1; } .res-col--wide .res-col-guides { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .res-board, .res-board--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .res-col--wide3 { grid-column: span 2; } .res-col--wide3 .res-col-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .res-board, .res-board--6 { grid-template-columns: 1fr; } .res-col--wide, .res-col--wide3 { grid-column: span 1; } .res-col--wide .res-col-guides, .res-col--wide3 .res-col-guides { grid-template-columns: 1fr; } }
 
 /* Botó flotant per tornar al menú de guies */
 .guia-boto-guies { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: inline-flex; align-items: center; gap: .4rem; padding: .65rem 1.1rem; border-radius: 999px; background: rgba(230, 244, 241, 0.92); backdrop-filter: blur(6px); border: 1px solid rgba(15, 118, 110, 0.35); color: var(--sky-dark); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-md); }
@@ -2170,3 +2177,8 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 /* Eina «Llegeix la MAC» */
 .mac-valor { margin: 0.25rem 0 0.75rem; }
 .mac-valor code { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.04em; user-select: all; }
+
+/* Espais reservats per a captures i fotos pendents (esborrar en afegir la imatge) */
+.guia-fig-pendent { margin: 1rem 0; }
+.guia-fig-pendent-caixa { border: 2px dashed #A8A29E; background: #F5F5F4; color: #57534E; border-radius: var(--radius, 8px); padding: 1.1rem 1.25rem; text-align: center; line-height: 1.5; }
+.guia-fig-pendent-caixa strong { display: block; color: #44403C; margin-bottom: .2rem; }

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Converteix el muntatge de micro:bit amb ordinador en una estació i publica les dades a ThingSpeak"
+    />
+    <title>micro:bit amb ordinador: programa l'estació | Estacions Meteorològiques en Xarxa</title>
+
+    <!-- Fonts: DM Serif Display for headings, Source Sans 3 for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>"
+    />
+  </head>
+  <body data-page="recursos">
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    <div class="clouds">
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+    </div>
+    <div id="site-header"></div>
+
+    <main class="dashboard">
+      <div class="container guia-pagina" style="max-width: 900px">
+        <p class="guia-migas"><a href="recursos.html">← Guies pas a pas</a></p>
+        <div class="section-title section-title--left">
+          <h2>micro:bit amb ordinador: programa l'estació</h2>
+          <p>
+            Converteix el muntatge en una estació: allarga la pausa, publica les dades a ThingSpeak amb el connector i comprova-les. Parteix de la <a href="guia-microbit-ordinador-sensors.html">part 1</a>.
+          </p>
+        </div>
+
+        <div class="guia-resum">
+          <span class="res-badge res-badge--docent">Docent</span>
+          <span class="guia-resum-temps">Temps: uns 40 minuts</span>
+          <span class="guia-resum-necessites"><strong>Necessites:</strong> dues micro:bits (emissora i receptora), una placa d'extensió <strong>micro:shield</strong> per a l'emissora (porta la bateria recarregable i els connectors dels sensors), un cable USB de dades i un ordinador amb Google Chrome. No cal Internet ni cap compte.</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/microbit.png" alt="Placa micro:bit" loading="lazy" />
+              <span>micro:bit</span>
+            </li>
+            <li>
+              <img src="assets/material/microshield.png" alt="Placa d'extensió micro:shield amb la bateria recarregable" loading="lazy" />
+              <span>micro:shield</span>
+            </li>
+          </ul>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> sensors per mesurar més magnituds: BME280 (temperatura, humitat i pressió), BMP280 (temperatura i pressió) o DHT11 (temperatura i humitat), sensor de llum, anemòmetre, sensor UV i sensor de pols</span>
+          <ul class="guia-resum-material">
+            <li>
+              <img src="assets/material/bmp280.png" alt="Sensor BME280 o BMP280 de pressió i temperatura" loading="lazy" />
+              <span>BME280 / BMP280</span>
+            </li>
+            <li>
+              <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
+              <span>DHT11</span>
+            </li>
+            <li>
+              <img src="assets/material/sensor-llum.png" alt="Sensor de llum Keyestudio" loading="lazy" />
+              <span>Sensor de llum</span>
+            </li>
+            <li>
+              <img src="assets/material/anemometre.png" alt="Anemòmetre de tres cassoletes" loading="lazy" />
+              <span>Anemòmetre</span>
+            </li>
+            <li>
+              <img src="assets/material/uv.png" alt="Sensor UV Keyestudio" loading="lazy" />
+              <span>Sensor UV</span>
+            </li>
+            <li>
+              <img src="assets/material/pols.png" alt="Sensor òptic de pols" loading="lazy" />
+              <span>Sensor de pols</span>
+            </li>
+          </ul>
+          <p class="guia-resum-variar">
+            <strong>Fem servir tots els sensors disponibles.</strong> L'exemple d'aquesta guia envia tres valors (temperatura, humitat i llum), però pots afegir-ne tants com en tinguis (fins a vuit) adaptant el programa i l'assignació de camps. Compte amb el sensor d'ambient: el <strong>BME280</strong> mesura temperatura, humitat i pressió; el <strong>BMP280</strong>, molt semblant a la vista, només temperatura i pressió. Si tens un BMP280 necessitaràs un sensor d'humitat a part, com el <strong>DHT11</strong>. El nom ve imprès a la placa.
+          </p>
+          <p class="guia-resum-nota">
+            Imatge d'un producte d'exemple, extreta d'internet amb finalitat
+            didàctica i d'acompanyament docent. El material del teu kit pot ser
+            diferent.
+          </p>
+
+          <span class="guia-resum-necessites"><strong>Per publicar, a més:</strong> haver fet la <a href="guia-microbit-ordinador-sensors.html">part 1</a>, un ordinador sempre encès i amb Internet, un compte de ThingSpeak i Windows (connector) o Google Chrome (aplicació web).</span>
+        </div>
+
+        <div class="guia-caixa guia-caixa--concepte">
+          <p class="guia-caixa-titol">Concepte clau</p>
+          <p>
+            <strong>Tria el connector.</strong> A <strong>Windows</strong> pots
+            fer servir l'aplicació de la Microsoft Store. A
+            <strong>Chromebook, macOS i Linux</strong> (i també a Windows) pots
+            fer servir l'aplicació web amb Google Chrome, la mateixa de la
+            part 1, ara amb la clau de ThingSpeak.
+          </p>
+        </div>
+
+        <div class="guia-caixa guia-caixa--docent">
+          <p class="guia-caixa-titol">Per al docent</p>
+          <p>
+            Les eines de connexió (l'aplicació de Windows i l'aplicació web) són
+            <strong>independents d'aquest projecte</strong>: les manté l'Ignasi
+            Sánchez (CRP Anoia) i s'hi introdueix la <em>Write API Key</em> del
+            canal. Fes servir la clau d'un canal propi i regenera-la si l'has de
+            compartir. El codi publicat de l'aplicació de Windows és una
+            reconstrucció documentada de la versió 5.1.4 i pot no ser idèntic a
+            la versió de la Microsoft Store: a l'aula, fes servir la de la
+            botiga.
+          </p>
+        </div>
+
+        <ol class="guia-passos">
+          <li id="estacio">
+            <h3>Prepara l'emissora com a estació</h3>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>Deixar l'emissora mesurant i enviant dades sense supervisió.</p>
+            </div>
+            <ol class="guia-llista">
+              <li>
+                Al programa de l'emissora, posa la pausa del bloc «per sempre» segons la fase: a les <strong>proves</strong>, 15 segons (15000 ms), que és el mínim que accepta ThingSpeak; a la <strong>versió final</strong>, 15 minuts (900000 ms).
+              </li>
+              <li>
+                Alimenta l'emissora amb la micro:shield (vegeu més avall) i col·loca-la a l'exterior, a l'ombra i ventilada,
+                protegida de la pluja. La receptora es queda connectada per USB a l'ordinador. Mira l'apartat «Instal·lació definitiva» per a l'alimentació.
+              </li>
+              <li>
+                Comprova les lectures a l'Observatori de sensors, com a la part 1, abans de publicar-les.
+              </li>
+            </ol>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-1</strong>Captura del programa de l'emissora que envia les dades al port sèrie, amb la pausa de proves (15 segons, 15000 ms) i una altra amb la pausa final (15 minuts, 900000 ms).</div>
+            </figure>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-2</strong>Foto de l'emissora instal·lada a l'exterior, dins d'un envàs transparent i protegida de la pluja, amb la micro:shield alimentada.</div>
+            </figure>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                El DHT11 només mesura entre 0 i 50 °C. A l'hivern, a
+                l'exterior, pot sortir del seu rang i deixar de donar lectures
+                fiables.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                Si fas servir el sensor de llum de la pròpia micro:bit, l'estació
+                ha d'estar dins d'un envàs transparent; si no, les lectures de
+                llum seran errònies.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--pendent">
+              <p class="guia-caixa-titol">Pendent de confirmar</p>
+              <p>
+                Falta la captura del programa de l'emissora que envia les dades
+                al port sèrie per al connector de Windows, amb la pausa de proves
+                (15 segons) i amb la pausa final (15 minuts).
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                <strong>La micro:shield com a alimentació.</strong> La bateria
+                recarregable de la placa (2200 mAh, 3,7 V) es carrega pel port
+                micro-USB i s'engega amb l'interruptor general. També accepta una
+                font externa pel connector jack: el manual indica entre 6,5 i
+                9 V, i als consells de seguretat entre 6 i 9 V, així que fes
+                servir un valor dins dels dos marges. Mantén la placa en un
+                entorn sec i net i no la manipulis encesa amb eines o materials
+                conductors.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--pendent">
+              <p class="guia-caixa-titol">Pendent de confirmar</p>
+              <p>
+                Falten l'autonomia real de l'emissora amb la bateria de la
+                micro:shield (si només cal recarregar-la o cal alimentar-la
+                sempre amb el connector jack), una foto del muntatge amb el
+                DHT11 endollat a la micro:shield (ja es confirma que funciona) i l'abast de la ràdio entre
+                l'emissora i la receptora per a una estació a l'exterior.
+              </p>
+            </div>
+          </li>
+
+          <li id="canal">
+            <h3>Prepara el canal de ThingSpeak (si vols publicar)</h3>
+            <p>
+              Amb l'aplicació de Windows necessites un canal de ThingSpeak. Amb
+              l'aplicació web pots saltar aquest pas i començar pel mode local.
+            </p>
+            <ol class="guia-llista">
+              <li>
+                Segueix la <a href="guia-thingspeak.html">guia d'alta a
+                ThingSpeak</a> i crea un canal nou.
+              </li>
+              <li>
+                Activa els camps de l'exemple: <code>Field 1</code>
+                Temperatura (°C), <code>Field 2</code> Humitat (%) i
+                <code>Field 3</code> Llum. Desa amb <strong>Save Channel</strong>.
+              </li>
+              <li>
+                A <strong>API Keys</strong>, copia la
+                <strong>Write API Key</strong> del canal (no la Read API Key).
+              </li>
+            </ol>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-3</strong>Captura del canal de ThingSpeak amb els camps activats i els noms posats (Temperatura, Humitat, Llum…).</div>
+            </figure>
+            <div class="guia-caixa guia-caixa--seguretat">
+              <p class="guia-caixa-titol">Seguretat</p>
+              <p>
+                <strong>La Write API Key no es comparteix mai.</strong> Només
+                s'escriu al connector: no la publiquis ni la posis en captures,
+                codi, repositoris o documents.
+              </p>
+            </div>
+          </li>
+
+          <li id="windows">
+            <h3>Windows: instal·la i configura el connector</h3>
+            <div class="guia-caixa guia-caixa--objectiu">
+              <p class="guia-caixa-titol">Objectiu</p>
+              <p>Enviar automàticament les lectures del port USB a ThingSpeak.</p>
+            </div>
+            <ol class="guia-llista">
+              <li>
+                Obre la fitxa del
+                <a href="https://apps.microsoft.com/detail/9N7V4D4QMJC3" target="_blank" rel="noopener">Connector microbit-thingspeak a la Microsoft Store</a>
+                i instal·la l'aplicació, que és gratuïta. Si el centre
+                restringeix les instal·lacions, consulta l'administració TIC.
+              </li>
+              <li>
+                Connecta la micro:bit receptora amb el cable USB de dades i obre
+                l'aplicació: detecta sola el port sèrie.
+              </li>
+              <li>
+                Introdueix la Write API Key del canal quan te la demani. Per
+                canviar-la, fes servir «Canvia API Key».
+              </li>
+              <li>
+                Comprova l'estat. Si no troba la placa, revisa el cable i el
+                port i prem «Reinicia pont».
+              </li>
+            </ol>
+            <figure class="guia-fig">
+              <img src="assets/guies/connector-microbit/08-microsoft-store.png" alt="Fitxa del connector a la Microsoft Store amb el botó Instal·la destacat en vermell" loading="lazy" />
+              <figcaption>Fitxa pública de la Microsoft Store: prem el botó d'instal·lació.</figcaption>
+            </figure>
+            <figure class="guia-fig">
+              <img src="assets/guies/connector-microbit/01-connector-windows.png" alt="Finestra del connector de Windows amb l'estat i els botons Reinicia pont i Canvia API Key" loading="lazy" />
+              <figcaption>Interfície del connector, sense cap micro:bit connectada.</figcaption>
+            </figure>
+            <figure class="guia-fig">
+              <img src="assets/guies/connector-microbit/07-enviament-windows.png" alt="Finestra d'una versió anterior del connector amb l'estat Enviant a ThingSpeak" loading="lazy" />
+              <figcaption>Captura d'una versió anterior, amb una sola dada: la interfície actual pot variar.</figcaption>
+            </figure>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-4</strong>Captura actual del connector de Windows amb l'estat «Enviant a ThingSpeak», amb l'interval de 15 s a les proves i la clau ocultada.</div>
+            </figure>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                El connector admet fins a vuit camps separats per comes i no
+                envia més d'una vegada cada 15 segons. Mantén l'ordinador
+                encès, amb Internet i amb el connector obert.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                <strong>L'ordinador ha d'estar connectat 24 hores al dia, 7 dies
+                a la setmana.</strong> Desactiva-hi la suspensió i l'apagat
+                automàtic, i deixa el connector obert. Si es tanca o
+                s'apaga, l'estació deixa d'enviar dades.
+              </p>
+            </div>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                <strong>Si el centre no té cap ordinador Windows disponible</strong>
+                hi ha dues alternatives:
+              </p>
+              <ul class="guia-llista">
+                <li>Fer servir l'aplicació web amb Google Chrome en un Chromebook, macOS o Linux. Té les mateixes condicions: ordinador encès sempre i la pàgina oberta.</li>
+                <li>Triar un altre camí de placa, com la micro:bit amb IoT:bit o l'ESP32, que envien les dades per Wi-Fi sense necessitat de cap ordinador.</li>
+              </ul>
+            </div>
+            <details class="guia-solucio">
+              <summary>Codi i documentació tècnica</summary>
+              <p>
+                Consulta el
+                <a href="https://github.com/isanch45/connector-microbit-thingspeak" target="_blank" rel="noopener">repositori del connector de Windows</a>.
+              </p>
+            </details>
+          </li>
+
+          <li id="publicar">
+            <h3>Publica les dades a ThingSpeak i comprova-les</h3>
+            <ol class="guia-llista">
+              <li>
+                A l'aplicació web, al quadre «ThingSpeak · opcional», enganxa la
+                Write API Key i prem «Desa la clau». Per tornar al mode local,
+                prem «Desactiva l'enviament».
+              </li>
+              <li>
+                Comprova que els camps del canal, l'ordre de la cadena i els
+                sensors assignats coincideixen.
+              </li>
+              <li>
+                Mira «Última lectura rebuda» i «Últim enviament a ThingSpeak».
+                L'aplicació diferencia la lectura USB de la petició al núvol, i
+                deixa 15 segons entre peticions; que s'hagi enviat no vol dir
+                que el servidor l'hagi acceptat.
+              </li>
+              <li>
+                Obre el canal a ThingSpeak i mira «Private View» per
+                comprovar-ne les lectures. Per incorporar l'estació a aquest
+                web, fes públic el canal i segueix el
+                <a href="alta.html">formulari d'alta</a>. Comparteix l'enllaç
+                del canal, mai la clau d'escriptura.
+              </li>
+            </ol>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-5</strong>Captura del quadre «ThingSpeak · opcional» de l'Observatori, amb una clau fictícia, i de «Última lectura rebuda» i «Últim enviament a ThingSpeak».</div>
+            </figure>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-6</strong>Captura de la vista pública del canal de ThingSpeak amb les dades arribant cada 15 minuts.</div>
+            </figure>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                <strong>Funcionament continu.</strong> Deixa el connector o
+                l'aplicació web oberts i l'ordinador connectat al corrent. Si
+                es tanca la pàgina o l'ordinador se suspèn, deixen d'arribar
+                dades.
+              </p>
+            </div>
+          </li>
+
+          <li id="sensors">
+            <h3>Afegeix més sensors a l'estació</h3>
+            <p>
+              Pots ampliar l'estació sense refer-ho tot. L'emissora pot enviar
+              fins a vuit valors separats per comes.
+            </p>
+            <ol class="guia-llista">
+              <li>
+                Connecta el sensor nou a l'emissora i afegeix l'extensió de
+                MakeCode que el llegeix.
+              </li>
+              <li>
+                Afegeix el valor al final de la cadena, separat per una coma, i
+                torna a carregar el programa.
+              </li>
+              <li>
+                Al canal de ThingSpeak, activa un camp nou i posa-li un nom que
+                el web reconegui: Temperatura, Humitat, Pressió, Vent, Llum, UV,
+                Pols...
+              </li>
+              <li>
+                A l'aplicació web, assigna el valor nou al camp corresponent. Al
+                connector de Windows, comprova que l'ordre de la cadena coincideix
+                amb l'ordre dels camps del canal.
+              </li>
+            </ol>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-7</strong>Captura del programa de l'emissora amb un sensor addicional afegit al final de la cadena.</div>
+            </figure>
+            <div class="guia-caixa guia-caixa--concepte">
+              <p class="guia-caixa-titol">Concepte clau</p>
+              <p>
+                El web identifica cada mesura pel <strong>nom del camp</strong>
+                a ThingSpeak: amb un nom reconegut, posa la unitat, la icona i
+                els gràfics adequats.
+              </p>
+            </div>
+          </li>
+
+          <li id="installacio">
+            <h3>Instal·lació definitiva</h3>
+            <div class="guia-caixa guia-caixa--important">
+              <p class="guia-caixa-titol">Important</p>
+              <p>
+                Aquesta recomanació val per a <strong>totes les estacions</strong>
+                del projecte, siguin del tipus que siguin.
+              </p>
+            </div>
+            <p>
+              <strong>Recomanació:</strong> porta un cable d'alimentació des de
+              l'edifici de l'escola fins al lloc de l'estació i col·loca-hi un
+              endoll amb un transformador que alimenti la placa. Així l'estació
+              funciona sempre, sense haver de recarregar res.
+            </p>
+            <ul class="guia-llista">
+              <li>Encarrega la instal·lació al servei de manteniment del centre.</li>
+              <li>Procura que a l'exterior només arribi baixa tensió, amb el transformador a l'interior de l'edifici o ben protegit de la pluja.</li>
+            </ul>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent P2-8</strong>Esquema o foto de la instal·lació recomanada: cable des de l'edifici, endoll estanc i transformador que alimenta la micro:shield.</div>
+            </figure>
+            <details class="guia-solucio">
+              <summary>Per què no fem servir una powerbank</summary>
+              <ul class="guia-llista">
+                <li>No informa de la càrrega que li queda: no saps quan s'esgotarà.</li>
+                <li>Moltes s'apaguen soles quan el consum és molt baix, com el d'una placa que dorm entre mesures.</li>
+                <li>La calor i el fred de l'exterior en redueixen la durada i la vida útil.</li>
+                <li>Cal anar-la a recarregar o a canviar: no és una solució a llarg termini a l'exterior.</li>
+                <li>Només és apta per a proves de curta durada, dins d'una caixa estanca.</li>
+              </ul>
+            </details>
+            <details class="guia-solucio">
+              <summary>Per què no una estació solar</summary>
+              <p>
+                Un panell solar, un regulador de càrrega, una bateria recarregable
+                i una caixa estanca suposen un <strong>cost extra</strong> i més
+                feina de muntatge i manteniment. A l'hivern hi ha menys hores de
+                sol, i s'ha de vigilar l'estat de la bateria. Només té sentit
+                si no es pot arribar a cap endoll.
+              </p>
+            </details>
+            <div class="guia-caixa guia-caixa--pendent">
+              <p class="guia-caixa-titol">Pendent de confirmar</p>
+              <p>
+                Falta comprovar com es comporta la micro:shield alimentada pel
+                connector jack: si l'emissora funciona sempre amb el
+                transformador i la bateria només fa de reserva.
+              </p>
+            </div>
+          </li>
+
+          <li id="prova">
+            <h3>Posem a prova el sistema</h3>
+            <div class="guia-caixa guia-caixa--practica">
+              <p class="guia-caixa-titol">Posem a prova la programació</p>
+              <ul class="guia-llista">
+                <li>L'emissora té la pausa de l'estació i la receptora envia línies per USB a 115200 bauds.</li>
+                
+                <li>Els gràfics o l'estat del connector mostren les lectures esperades.</li>
+                <li>Si publiques, les dades arriben al canal de ThingSpeak amb els camps correctes.</li>
+              </ul>
+            </div>
+            <details class="guia-solucio">
+              <summary>Solució de problemes habituals</summary>
+              <ul class="guia-llista">
+                <li>El connector no detecta la placa: revisa el cable USB de dades, el port, els permisos de Web Serial i les consoles sèrie obertes.</li>
+
+                <li>No arriben lectures: comprova que la micro:shield de l'emissora estigui encesa i amb bateria, que el grup de ràdio coincideixi i la velocitat sèrie.</li>
+
+                
+                <li>No hi ha dades al canal: comprova Internet, la clau d'escriptura, els camps activats i l'interval d'enviament.</li>
+              </ul>
+            </details>
+          </li>
+
+          <li id="materials">
+            <h3>Materials, autoria i llicències</h3>
+            <p>
+              Material del projecte Estació Meteorològica en Xarxa, en el marc de
+              la Mentoria 4.0. Ideació, disseny pedagògic i coordinació del
+              desenvolupament de l'aplicació web: Ignasi Sánchez Rodríguez (CRP
+              Anoia); desenvolupament tecnològic assistit amb IA.
+            </p>
+            <p>
+              Materials educatius originals sota llicència CC BY-NC-SA 4.0,
+              segons el tutorial del connector. El repositori del connector de
+              Windows documenta que el codi és sota llicència EUPL 1.2. Consulta
+              els repositoris per als crèdits i les condicions.
+            </p>
+            <ul class="guia-llista">
+              <li><a href="https://github.com/isanch45/connector-microbit-thingspeak" target="_blank" rel="noopener">Connector de Windows · codi i documentació</a></li>
+              <li><a href="https://github.com/isanch45/microbit-thingspeak-pwa" target="_blank" rel="noopener">Aplicació web · codi i exemples MicroPython</a></li>
+              <li><a href="https://docs.google.com/presentation/d/1vF8iM3wMjZRLCHrQ9oocjXtkYCR-ep5gRJLy78oiKas/edit" target="_blank" rel="noopener">Tutorial del connector de Windows</a></li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="js/layout.js"></script>
+    <script src="js/guia-nav.js"></script>
+  </body>
+</html>

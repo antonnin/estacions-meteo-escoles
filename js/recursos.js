@@ -70,15 +70,17 @@ function render() {
             </div>`;
         })
         .join("");
-      const ampla = guies.length > 1 && guies.some((g) => g.board);
-      return `<section class="res-col${ampla ? " res-col--wide" : ""}" aria-labelledby="fase-${f.id}-titol">
+      const nPlaques = guies.filter((g) => g.board).length;
+      const ampla = guies.length > 1 && nPlaques > 0;
+      const ampla3 = ampla && nPlaques >= 3;
+      return `<section class="res-col${ampla ? " res-col--wide" : ""}${ampla3 ? " res-col--wide3" : ""}" aria-labelledby="fase-${f.id}-titol">
             <h3 id="fase-${f.id}-titol"><span class="res-num">${f.id}</span>${esc(f.title)}</h3>
             <div class="res-col-guides">${blocs}</div>
         </section>`;
     })
     .join("");
   box.innerHTML = html
-    ? `<div class="res-board">${html}</div>`
+    ? `<div class="res-board${html.includes("res-col--wide3") ? " res-board--6" : ""}">${html}</div>`
     : "<p>No hi ha guies per a aquesta placa.</p>";
 }
 

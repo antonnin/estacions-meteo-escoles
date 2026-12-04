@@ -7,6 +7,10 @@
     {
       "id": "esp32",
       "label": "ESP32"
+    },
+    {
+      "id": "microbit-usb",
+      "label": "micro:bit + ordinador"
     }
   ],
   "guides": [
@@ -56,7 +60,7 @@
       "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
       "parts": [
         {
-          "title": "1. Aprèn els sensors",
+          "title": "1. Aprèn sobre els sensors",
           "description": "BME280, llum i anemòmetre un a un, amb la pantalla OLED.",
           "audience": [
             "docent",
@@ -86,7 +90,7 @@
       "description": "Des de provar els sensors fins a tenir l'estació enviant dades.",
       "parts": [
         {
-          "title": "1. Aprèn els sensors",
+          "title": "1. Aprèn sobre els sensors",
           "description": "Monitor sèrie, pantalla OLED, llum, temperatura, humitat, pressió i altitud un a un.",
           "audience": [
             "docent",
@@ -104,6 +108,35 @@
           ],
           "status": "available",
           "url": "guia-esp32-estacio.html"
+        }
+      ],
+      "fase": 2
+    },
+    {
+      "id": "connector-microbit",
+      "num": 7,
+      "board": "microbit-usb",
+      "title": "micro:bit",
+      "description": "Des de provar els sensors fins a tenir l'estació enviant dades, amb la micro:bit connectada per USB a l'ordinador.",
+      "parts": [
+        {
+          "title": "1. Aprèn sobre els sensors",
+          "description": "Dues micro:bits per ràdio i l'aplicació web en mode local: llegeix i visualitza els sensors, sense cap compte.",
+          "audience": [
+            "docent",
+            "alumnat"
+          ],
+          "status": "available",
+          "url": "guia-microbit-ordinador-sensors.html"
+        },
+        {
+          "title": "2. Programa l'estació",
+          "description": "Allarga la pausa, publica les dades a ThingSpeak amb el connector i afegeix més sensors.",
+          "audience": [
+            "docent"
+          ],
+          "url": "guia-microbit-ordinador-estacio.html",
+          "status": "available"
         }
       ],
       "fase": 2
