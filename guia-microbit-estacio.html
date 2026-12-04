@@ -68,11 +68,15 @@
               <span>Extensió IoT:bit</span>
             </li>
           </ul>
-          <span class="guia-resum-opcional"><strong>Opcional:</strong> pantalla OLED (per a les proves) i sensors: BME280 (temperatura, humitat i pressió) o DHT11 (temperatura i humitat), sensor de llum, anemòmetre, sensor UV i sensor de pols</span>
+          <span class="guia-resum-opcional"><strong>Opcional:</strong> pantalla OLED (per a les proves) i sensors: BME280 (temperatura, humitat i pressió), BMP280 (temperatura i pressió) o DHT11 (temperatura i humitat), sensor de llum, anemòmetre, sensor UV i sensor de pols</span>
           <ul class="guia-resum-material">
             <li>
               <img src="assets/material/oled.png" alt="Pantalla OLED de 0,96 polzades" loading="lazy" />
               <span>Pantalla OLED</span>
+            </li>
+            <li>
+              <img src="assets/material/bmp280.png" alt="Sensor BME280 o BMP280 de pressió i temperatura" loading="lazy" />
+              <span>BME280 / BMP280</span>
             </li>
             <li>
               <img src="assets/material/dht11.png" alt="Sensor DHT11 d'humitat i temperatura" loading="lazy" />
@@ -144,7 +148,7 @@
             <h3>Comprova les connexions</h3>
             <p>
               Si has fet la guia
-              <a href="guia-microbit-sensors.html">Aprèn els sensors</a>, ja
+              <a href="guia-microbit-sensors.html">Aprèn sobre els sensors</a>, ja
               tens els sensors connectats a l'extensió IoT:bit. Comprova que
               cadascun continua connectat al seu pin (amb l'extensió i la placa
               micro:bit apagades):
@@ -161,6 +165,9 @@
                 loading="lazy"
               />
             </figure>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent M2-1</strong>Foto real de l'estació muntada amb tots els sensors connectats i els pins visibles.</div>
+            </figure>
           </li>
             <li>
             <h3>Prepara MakeCode</h3>
@@ -174,7 +181,7 @@
               >
               i afegeix l'extensió <strong>iot-environment-kit</strong>. Si no
               ho has fet mai, segueix els passos de la guia
-              <a href="guia-microbit-sensors.html">Aprèn els sensors</a>, on
+              <a href="guia-microbit-sensors.html">Aprèn sobre els sensors</a>, on
               també pots provar cada sensor per separat abans de programar
               l'estació completa.
             </p>
@@ -184,7 +191,7 @@
             <p>
               Abans d'enviar res, comprova que els sensors donen bons valors
               mostrant-los a la pantalla OLED, com a la guia
-              <a href="guia-microbit-sensors.html">Aprèn els sensors</a>.
+              <a href="guia-microbit-sensors.html">Aprèn sobre els sensors</a>.
               Aquesta pantalla només la faràs servir durant les proves.
             </p>
             <ol class="guia-llista">
@@ -363,7 +370,7 @@
               </li>
             <li>
                 <strong>Pausa final:</strong> 15000 ms (15 s) a les proves;
-                60000 ms (1 minut) a la versió final.
+                900000 ms (15 minuts) a la versió final.
               </li>
             </ol>
             <figure class="guia-fig">
@@ -484,6 +491,9 @@
               (amb la diferència d'uns segons entre lectures) i en les mateixes
               unitats.
             </p>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent M2-2</strong>Captura del canal de ThingSpeak amb les dades arribant, amb la pausa de proves (15 s), i la foto de l'OLED amb les mesures.</div>
+            </figure>
           </li>
             <li>
             <h3>Versió final: elimina la pantalla OLED</h3>
@@ -503,8 +513,7 @@
                 i <code>insert newline</code> de la pantalla.
               </li>
             <li>
-                Posa la pausa final a <strong>60000 ms</strong> (una mesura per
-                minut).
+                Posa la pausa final a <strong>900000 ms</strong> (una mesura cada 15 minuts).
               </li>
               <li>Transfereix de nou el programa a la micro:bit.</li>
             </ol>
@@ -526,6 +535,9 @@
               Si hi ha dades a ThingSpeak, ja pots
               <a href="alta.html">donar d'alta l'estació al mapa</a>.
             </p>
+            <figure class="guia-fig guia-fig-pendent">
+              <div class="guia-fig-pendent-caixa"><strong>Captura pendent M2-3</strong>Captures actualitzades dels blocs «en iniciar» i «per sempre» de la versió final amb la pausa de 900000 ms (15 minuts), i del canal de ThingSpeak amb dades cada 15 minuts.</div>
+            </figure>
           </li>
         </ol>
 
