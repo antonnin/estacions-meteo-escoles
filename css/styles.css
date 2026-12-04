@@ -2136,3 +2136,89 @@ a.res-row:hover { border-color: var(--sky-primary); box-shadow: var(--shadow-sm)
 .guia-fig-pendent { margin: 1rem 0; }
 .guia-fig-pendent-caixa { border: 2px dashed #A8A29E; background: #F5F5F4; color: #57534E; border-radius: var(--radius, 8px); padding: 1.1rem 1.25rem; text-align: center; line-height: 1.5; }
 .guia-fig-pendent-caixa strong { display: block; color: #44403C; margin-bottom: .2rem; }
+
+/* Mòbil: els botons de dades del mapa mostren només la icona (el nom queda a title/aria-label) */
+@media (max-width: 600px) {
+    .sensor-selector { gap: 8px; }
+    .sensor-btn { padding: 10px 14px; }
+    .sensor-btn .sensor-btn-nom { display: none; }
+}
+
+/* Mapa de Catalunya: el contenidor ocupa l'amplada disponible (l'SVG s'hi escala amb viewBox) */
+#catalunya-svg-container { width: 100%; max-width: 790px; }
+@media (max-width: 768px) {
+    /* Sense l'alçada mínima de l'escriptori (700 px) ni la llegenda superposada al mapa */
+    .map-container { min-height: 0; padding-bottom: 0; flex-direction: column; align-items: center; }
+    .map-legend { position: static; width: 100%; max-width: 260px; margin: 12px auto 16px; box-sizing: border-box; }
+}
+
+/* Navegació del mapa: pista, targetes clicables i botó final cap al detall de l'estació */
+.map-info > p.map-info-pista { color: var(--text-secondary); font-size: 0.95rem; }
+a.weather-card--link { position: relative; text-decoration: none; color: inherit; cursor: pointer; transition: border-color var(--transition), background var(--transition); }
+a.weather-card--link:hover, a.weather-card--link:focus-visible { border-color: rgba(15, 118, 110, 0.55); background: rgba(15, 118, 110, 0.06); }
+.weather-card-go { position: absolute; top: 10px; right: 12px; color: var(--sky-dark); font-weight: 700; opacity: 0.45; transition: opacity var(--transition), transform var(--transition); }
+a.weather-card--link:hover .weather-card-go, a.weather-card--link:focus-visible .weather-card-go { opacity: 1; transform: translateX(3px); }
+.station-info-foot { margin-top: 16px; text-align: center; }
+.station-info-foot .view-data-btn { white-space: normal; justify-content: center; text-align: center; }
+.chart-card--destacat { outline: 3px solid rgba(15, 118, 110, 0.55); outline-offset: 4px; transition: outline-color .6s; }
+
+/* Portada, pantalles amples: el llistat d'estacions va a la dreta del mapa, en vertical i amb scroll propi */
+@media (min-width: 992px) {
+    .map-hero-rectangle { flex-direction: row; align-items: stretch; }
+    .map-wrapper { flex: 1 1 0; min-width: 0; }
+    .school-list-panel {
+        flex: 0 0 340px;
+        width: 340px;
+        display: flex;
+        flex-direction: column;
+        border-top: 0;
+        border-left: 1px solid var(--border-color);
+        contain: size;          /* l'alçada la marca el mapa; el llistat fa scroll dins */
+        min-height: 0;
+    }
+    #school-list-header { pointer-events: none; cursor: default; flex: 0 0 auto; }
+    #school-list-toggle { display: none; }
+    #school-list { display: block !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+}
+
+.map-pista { text-align: center; color: var(--text-secondary); font-size: 0.95rem; margin: 0 0 12px; padding: 0 12px; }
+
+/* Botons de magnitud del mapa en 2 files (4 + 3), centrats i amb la mateixa amplada */
+@media (min-width: 601px) {
+    .sensor-selector { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .sensor-btn { flex: 0 0 calc(25% - 9px); justify-content: center; box-sizing: border-box; padding-left: 12px; padding-right: 12px; }
+}
+
+/* Quadre d'informació d'estació com a modal (<dialog>) */
+dialog.station-modal {
+    position: fixed; inset: 0; margin: auto;   /* el reset global (* { margin: 0 }) l'enviava a la cantonada */
+    padding: 0; border: 0; background: var(--bg-card); color: var(--text-primary);
+    width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 48px); overflow: auto;
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
+    text-align: left;
+}
+dialog.station-modal::backdrop { background: rgba(15, 30, 28, 0.45); }
+dialog.station-modal .station-info-panel { position: relative; border: 0; box-shadow: none; border-radius: 0; padding: 24px; }
+dialog.station-modal .station-info-head { padding-right: 36px; }
+.station-modal-tancar {
+    position: absolute; top: 14px; right: 14px; width: 34px; height: 34px;
+    border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card);
+    color: var(--text-secondary); font-size: 1rem; line-height: 1; cursor: pointer;
+}
+.station-modal-tancar:hover, .station-modal-tancar:focus-visible { background: var(--bg-card-hover); color: var(--text-primary); }
+body:has(dialog.station-modal[open]) { overflow: hidden; }
+@media (max-width: 600px) {
+    /* A mòbil, full que surt des de baix */
+    dialog.station-modal { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 85vh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+    dialog.station-modal .station-info-panel { padding: 20px 16px; }
+}
+
+/* Llistat d'estacions: nom + placa / població / última dada registrada, en tres línies */
+#school-list li { display: flex; flex-direction: column; gap: 2px; }
+#school-list .school-loc { font-size: 0.85rem; color: var(--text-tertiary); }
+#school-list .school-status-value { font-size: 0.85rem; }
+
+/* Llistat: el model de placa sempre en línia amb el nom de l'estació (el nom s'escurta amb «…» si no hi cap) */
+#school-list .st-linia-nom { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+#school-list .st-linia-nom .school-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#school-list .st-linia-nom .board-badge { flex: 0 0 auto; margin-left: 0; }

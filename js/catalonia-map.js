@@ -239,8 +239,16 @@ class CataloniaMap {
             if (svg) {
                 console.log('SVG element found');
                 svg.id = 'catalonia-svg';
+                // L'SVG original té width/height fixos i cap viewBox: en pantalles estretes es retallava.
+                // Amb viewBox (mateixes coordenades) l'SVG s'escala a l'amplada disponible.
+                if (!svg.getAttribute('viewBox')) {
+                    const w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+                    if (w > 0 && h > 0) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+                }
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
                 svg.style.width = '100%';
-                svg.style.maxWidth = '900px';
+                svg.style.maxWidth = '790px';
                 svg.style.height = 'auto';
                 
                 // Create a wrapper for zoom/pan functionality
@@ -373,8 +381,9 @@ class CataloniaMap {
                 </div>
                 <div class="sensor-selector">
                     ${Object.entries(this.sensorConfig).map(([type, c]) => `
-                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}"><span>${c.icon}</span><span>${c.name}</span></button>`).join('')}
+                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}" title="${c.name}" aria-label="${c.name}"><span>${c.icon}</span><span class="sensor-btn-nom">${c.name}</span></button>`).join('')}
                 </div>
+                <p class="map-pista">👆 Clica una estació del mapa per veure'n les dades actuals. Des d'allà podràs obrir-ne l'històric i els gràfics.</p>
                 <div class="map-container">
                     <div id="catalunya-svg-container"></div>
                     <div class="map-legend" id="map-legend">
@@ -386,9 +395,7 @@ class CataloniaMap {
                         </div>
                     </div>
                 </div>
-                <div class="map-info" id="map-info">
-                    <p>Fes clic a una estació per veure més detalls</p>
-                </div>
+                <dialog class="station-modal" id="map-info" aria-label="Dades de l'estació"></dialog>
             </div>
         `;
         this.bindEvents();
@@ -453,10 +460,21 @@ class CataloniaMap {
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         list.innerHTML = stations.map(st => `
             <li data-station-id="${esc(st.id)}">
-                <a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${esc(st.icon)} ${esc(st.name)}</a>${st.board ? ` <span class="board-badge">${esc(st.board)}</span>` : ''}
-                <span class="school-loc"> · ${esc(st.location)}</span>:
-                <span class="school-status-value"></span>
+                <div class="st-linia st-linia-nom"><a class="school-name" href="estacio.html?id=${encodeURIComponent(st.id)}">${esc(st.icon)} ${esc(st.name)}</a>${st.board ? ` <span class="board-badge">${esc(st.board)}</span>` : ''}</div>
+                <div class="school-loc">${esc(st.location)}</div>
+                <div class="school-status-value"></div>
             </li>`).join('');
+        if (!list.dataset.modalLligat) {
+            list.dataset.modalLligat = '1';
+            list.addEventListener('click', (e) => {
+                const a = e.target.closest('a.school-name');
+                if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                const id = a.closest('li')?.dataset.stationId;
+                if (!id) return;
+                e.preventDefault();
+                this.showStationInfo(id);
+            });
+        }
         document.dispatchEvent(new CustomEvent('stations-rendered', { detail: { count: stations.length } }));
     }
     
@@ -785,27 +803,31 @@ class CataloniaMap {
             const feed = [...feeds].reverse().find(x => x[key] !== null && x[key] !== undefined);
             if (!feed) return '';
             return `
-                <div class="weather-card">
+                <a class="weather-card weather-card--link" href="estacio.html?id=${encodeURIComponent(stationId)}&camp=${encodeURIComponent(key)}" title="Veure el gràfic de ${escapeHtml(f.name)}">
                     <div class="weather-card-icon ${escapeHtml(f.type || '')}">${escapeHtml(f.icon)}</div>
                     <div class="weather-card-content">
                         <h3>${escapeHtml(f.name)}</h3>
                         <div class="weather-card-value">${this.formatNumber(feed[key], f.decimals ?? 1)} <small>${escapeHtml(f.unit)}</small></div>
                         <div class="info-ts">${formatTs(feed.timestamp || feed.created_at)}</div>
                     </div>
-                </div>`;
+                    <span class="weather-card-go" aria-hidden="true">→</span>
+                </a>`;
         }).join('') || '<p class="info-empty">Sense dades recents d\'aquesta estació.</p>';
 
         infoBox.innerHTML = `
             <div class="station-info-panel">
+                <button type="button" class="station-modal-tancar" aria-label="Tanca">✕</button>
                 <div class="station-info-head">
                     <span class="school-icon"></span>
                     <div class="station-info-title">
                         <h4></h4>
                         <p></p>
                     </div>
-                    <a href="estacio.html?id=${encodeURIComponent(stationId)}" class="view-data-btn">Veure històric d'aquesta estació meteorològica →</a>
                 </div>
                 <div class="current-weather station-info-cards">${cards}</div>
+                <div class="station-info-foot">
+                    <a href="estacio.html?id=${encodeURIComponent(stationId)}" class="view-data-btn">Veure gràfics i històric de <span class="station-info-nom"></span> →</a>
+                </div>
             </div>
         `;
         // textContent per evitar HTML injectat des del registre
@@ -818,7 +840,13 @@ class CataloniaMap {
             badge.textContent = station.board;
             title.appendChild(badge);
         }
-        infoBox.querySelector('p').textContent = station.location;
+        infoBox.querySelector('.station-info-title p').textContent = station.location;
+        infoBox.querySelector('.station-info-nom').textContent = station.name;
+
+        // Modal: es tanca amb la creu, clicant fora o amb Esc (el <dialog> ja gestiona Esc i el focus)
+        infoBox.querySelector('.station-modal-tancar').onclick = () => infoBox.close();
+        infoBox.onclick = (e) => { if (e.target === infoBox) infoBox.close(); };
+        if (!infoBox.open) infoBox.showModal();
     }
 
     updateStationData(stationId, sensorData) {

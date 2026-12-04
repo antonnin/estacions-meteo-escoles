@@ -52,6 +52,23 @@ const elements = {
 };
 
 /**
+ * Si s'arriba des del mapa amb ?camp=<camp>, baixa fins al gràfic d'aquesta magnitud
+ * i el ressalta un moment (només la primera vegada).
+ */
+let graficDestacat = false;
+function destacaGrafic() {
+    if (graficDestacat) return;
+    const camp = new URLSearchParams(window.location.search).get('camp');
+    if (!camp) return;
+    const card = Array.from(document.querySelectorAll('.chart-card')).find(c => c.dataset.field === camp);
+    if (!card) return;
+    graficDestacat = true;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('chart-card--destacat');
+    setTimeout(() => card.classList.remove('chart-card--destacat'), 2500);
+}
+
+/**
  * Inicialització
  */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -221,6 +238,7 @@ async function loadData({ silent = false } = {}) {
         showNoData(false);
         elements.currentWeather.style.display = '';
         elements.chartsGrid.style.display = '';
+        destacaGrafic();
         
     } catch (error) {
         console.error('Error carregant dades:', error);
