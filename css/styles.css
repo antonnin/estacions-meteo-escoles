@@ -2222,3 +2222,6 @@ body:has(dialog.station-modal[open]) { overflow: hidden; }
 #school-list .st-linia-nom { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 #school-list .st-linia-nom .school-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #school-list .st-linia-nom .board-badge { flex: 0 0 auto; margin-left: 0; }
+
+/* Crèdits de guia: autoria i llicència al peu */
+.guia-credits { margin: 2.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--gray-200); font-size: .85rem; line-height: 1.55; color: var(--gray-600, #475569); }
