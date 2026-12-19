@@ -107,6 +107,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         showError(`No s'ha pogut llegir el canal de ThingSpeak (${e.message}). Comprova que és públic.`);
         return;
     }
+
+    if (!currentSchool.fields || !Object.keys(currentSchool.fields).length) {
+        showError('Aquesta estació no té camps amb nom a ThingSpeak. Cal que el centre posi nom als camps del canal per poder mostrar dades.');
+        return;
+    }
     
     // Inicialitzar UI
     initializeUI();

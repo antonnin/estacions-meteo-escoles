@@ -34,8 +34,8 @@ function crearFormulari() {
     .requireNumber()
     .build();
   var coordenades = FormApp.createTextValidation()
-    .setHelpText('Format: latitud, longitud (p. ex. 41.3416, 1.6356).')
-    .requireTextMatchesPattern('^\\s*-?\\d{1,2}(\\.\\d+)?\\s*,\\s*-?\\d{1,3}(\\.\\d+)?\\s*$')
+    .setHelpText('Format: latitud, longitud amb punt decimal (p. ex. 41.3416, 1.6356), dins de Catalunya.')
+    .requireTextMatchesPattern('^\\s*4[0-2](\\.\\d+)?\\s*,\\s*[0-3](\\.\\d+)?\\s*$')
     .build();
   var enter = FormApp.createTextValidation()
     .setHelpText('Introdueix només el número del canal.')

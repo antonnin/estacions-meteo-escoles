@@ -231,7 +231,7 @@ function onFormSubmit(e) {
     var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', readKey, 'results=1'), { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) {
       estat = 'error';
-      notes = 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.';
+      notes = addNote_(notes, 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.');
     } else {
       var info = JSON.parse(res.getContentText()).channel || {}; // feeds.json porta els noms dels camps a 'channel'
       // Sempre es desen els camps pel nom que tenen a ThingSpeak (sense mapa fix per posició)
@@ -246,19 +246,27 @@ function onFormSubmit(e) {
         if (type === 'generic' && um) def.unit = um[1];
         spec['field' + i] = def;
       }
-      if (Object.keys(spec).length) fields = JSON.stringify(spec);
-      else notes = 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.';
-      if (readKey) notes = 'Canal privat: la Read API Key serà pública a la web.';
+      if (Object.keys(spec).length) {
+        fields = JSON.stringify(spec);
+      } else {
+        estat = STATUS.ERROR;
+        notes = addNote_(notes, 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.');
+      }
+      if (readKey) notes = addNote_(notes, 'Canal privat: la Read API Key serà pública a la web.');
     }
   } catch (err) {
     estat = 'error';
-    notes = 'No s\'ha pogut validar el canal: ' + err;
+    notes = addNote_(notes, 'No s\'ha pogut validar el canal: ' + err);
   }
 
   var coords = parseCoords_(pick_(nv, ['coordenades', 'latitud']), pick_(nv, ['longitud']));
-  if (coords.lat === '' || coords.lng === '') {
-    estat = 'error';
-    notes = (notes ? notes + ' ' : '') + 'Coordenades no vàlides: cal "latitud, longitud" (p. ex. 41.3416, 1.6356).';
+  var validCoords = typeof coords.lat === 'number' && isFinite(coords.lat) &&
+    typeof coords.lng === 'number' && isFinite(coords.lng) &&
+    coords.lat >= 40.5 && coords.lat <= 42.9 && coords.lng >= 0.1 && coords.lng <= 3.4;
+  if (!validCoords) {
+    estat = STATUS.ERROR;
+    notes = addNote_(notes, 'Coordenades no vàlides: cal "latitud, longitud" dins de Catalunya (p. ex. 41.3416, 1.6356).');
+    coords = { lat: '', lng: '' };
   }
 
   var row = {
@@ -284,10 +292,20 @@ function safe_(v) {
   return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
 }
 
+/** Concatena una nota a les existents sense sobreescriure-les */
+function addNote_(notes, text) {
+  return notes ? notes + ' ' + text : text;
+}
+
 /** Accepta "41.3416, 1.6356" (còpia directa de Google Maps) o, per compatibilitat, latitud i longitud separades */
 function parseCoords_(first, second) {
-  var nums = String(first).match(/-?\d+(?:\.\d+)?/g) || [];
-  if (nums.length >= 2) return { lat: parseFloat(nums[0]), lng: parseFloat(nums[1]) };
+  var nums = String(first).match(/-?\d+(?:[.,]\d+)?/g) || [];
+  if (nums.length >= 2) {
+    return {
+      lat: parseFloat(nums[0].replace(',', '.')),
+      lng: parseFloat(nums[1].replace(',', '.'))
+    };
+  }
   return { lat: toNumber_(first), lng: toNumber_(second) };
 }
 
@@ -347,7 +365,8 @@ function collectAll() {
         sh.getRange(st._row, colLast).setValue(new Date());
       } catch (err) {
         console.error(st.id + ': ' + err);
-        sh.getRange(st._row, colNotes).setValue('Última recollida fallida: ' + err);
+        var prev = sh.getRange(st._row, colNotes).getValue();
+        sh.getRange(st._row, colNotes).setValue(addNote_(String(prev || ''), 'Última recollida fallida: ' + err));
       }
     }
   } finally {
