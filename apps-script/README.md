@@ -86,6 +86,7 @@ Per esborrar del tot una estació (p. ex. una alta de prova): a la fulla `estaci
 - Una fulla per estació amb la mitjana horària: unes 8.800 files/any (el límit d'un full és de 10 milions de cel·les).
 - `ARCHIVE_FROM` (Propietats de l'script) fixa des de quan s'arxiva en donar d'alta una estació (per defecte `2025-01-01`).
 - `ADMIN_EMAIL` (Propietats de l'script, opcional): rep un correu a cada alta i a cada missatge de contacte.
+- Formulari de contacte: màxim 5 missatges per hora i per correu; el motiu es valida contra les opcions del formulari (`Altres` si no coincideix) i es netegen els salts de línia.
 - L'script s'atura als 4,5 min i continua l'hora següent; amb centenars d'estacions caldria partir-lo.
 - Si canvies el codi i fas servir el formulari de contacte, **redesplega** com a nova versió (la URL no canvia).
 - Cap clau d'**escriptura** passa mai per aquí. L'aplicació només admet canals públics i no demana cap clau de lectura.

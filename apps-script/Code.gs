@@ -27,6 +27,14 @@ var TS_BASE = 'https://api.thingspeak.com';
 var MAX_HISTORY_ROWS = 20000;
 var RUN_BUDGET_MS = 4.5 * 60 * 1000; // l'script té 6 min; parem abans i continuem la propera hora
 var STATUS = { PENDING: 'pendent', APPROVED: 'aprovada', REJECTED: 'rebutjada', INACTIVE: 'inactiva', ERROR: 'error' };
+// Opcions exactes del select #cTopic de contacte.html (qualsevol altre valor es desa com a 'Altres')
+var CONTACT_TOPICS = [
+  'Dubte sobre l\'alta d\'una estació',
+  'Problema tècnic amb una estació',
+  'Proposta de col·laboració',
+  'Altres'
+];
+var CONTACT_MAX_PER_HOUR = 5; // màxim de missatges per hora i per correu
 
 // ============================================================
 // INSTAL·LACIÓ I MENÚ
@@ -483,14 +491,17 @@ function clip_(t, n) {
 /** Desa un missatge del formulari de contacte i avisa l'administrador (ADMIN_EMAIL) */
 function saveContact_(d) {
   if (d.website) return { ok: true }; // camp parany: és un robot, ho ignorem sense avisar
-  var name = clip_(d.name, 100), email = clip_(d.email, 150), topic = clip_(d.topic, 80), msg = clip_(d.message, 3000);
+  var name = clip_(d.name, 100), email = clip_(d.email, 150), msg = clip_(d.message, 3000);
+  var topic = clip_(String(d.topic == null ? '' : d.topic).replace(/[\r\n]+/g, ' '), 80);
+  if (CONTACT_TOPICS.indexOf(topic) === -1) topic = 'Altres';
   if (!name || !msg || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Dades incompletes');
 
-  // Límit simple anti-spam: 30 missatges per hora en total
+  // Anti-spam per correu: màxim 5 missatges per hora per remitent
   var cache = CacheService.getScriptCache();
-  var n = parseInt(cache.get('contact_n') || '0', 10);
-  if (n >= 30) throw new Error('Massa missatges; torna-ho a provar més tard');
-  cache.put('contact_n', String(n + 1), 3600);
+  var emailKey = 'contact_' + email.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 120);
+  var n = parseInt(cache.get(emailKey) || '0', 10);
+  if (n >= CONTACT_MAX_PER_HOUR) throw new Error('Massa missatges; torna-ho a provar més tard');
+  cache.put(emailKey, String(n + 1), 3600);
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET_CONTACTS) || ss.insertSheet(SHEET_CONTACTS);
