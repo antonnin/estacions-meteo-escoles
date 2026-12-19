@@ -1,7 +1,8 @@
 /**
  * Formulari de contacte: envia el missatge a l'Apps Script (fulla "contactes").
  * Fa un POST "no-cors" (la resposta d'Apps Script no es pot llegir des d'un altre domini),
- * així que només podem saber si l'enviament s'ha pogut fer, no si s'ha desat.
+ * així que només podem saber si l'enviament s'ha pogut fer, no si s'ha desat;
+ * per això el missatge d'èxit ho adverteix i demana tornar-ho a provar si no hi ha resposta.
  */
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactForm');
@@ -43,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify(payload),
             });
             form.reset();
-            say('✅ Missatge enviat. Gràcies! Et respondrem al correu indicat.', true);
+            say('✅ Missatge enviat. El navegador no pot confirmar la resposta del servidor; si no reps resposta en uns dies, torna-ho a provar.', true);
         } catch (err) {
             say('No s\'ha pogut enviar el missatge. Torna-ho a provar més tard.', false);
         } finally {

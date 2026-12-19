@@ -141,14 +141,21 @@ const Stations = {
             fields: null,
             fieldsPending: false,
         };
-        if (fieldsSpec) station.fields = this.expandFields(fieldsSpec);
-        else station.fieldsPending = true;
+        if (fieldsSpec) {
+            station.fields = this.expandFields(fieldsSpec);
+            // Només són vàlides les claus field1..8; si no en queda cap, es tracta com a pendent
+            if (!Object.keys(station.fields).length) { station.fields = null; station.fieldsPending = true; }
+        } else {
+            station.fieldsPending = true;
+        }
         return station;
     },
 
     expandFields(spec) {
         const out = {};
-        for (const [key, def] of Object.entries(spec)) if (def) out[key] = expandField(def);
+        for (const [key, def] of Object.entries(spec)) {
+            if (def && /^field[1-8]$/.test(key)) out[key] = expandField(def);
+        }
         return out;
     },
 

@@ -213,6 +213,26 @@ class CataloniaMap {
         }, 150);
     }
     
+    /** Analitza un SVG i el valida abans d'inserir-lo al DOM (retorna el node <svg>) */
+    static parseSvgSegur(svgText) {
+        const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+        const root = doc.documentElement;
+        if (!root || root.localName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) {
+            throw new Error('L\'SVG del mapa no és vàlid.');
+        }
+        if (doc.querySelector('script, foreignObject, image')) {
+            throw new Error('L\'SVG del mapa conté elements no permesos.');
+        }
+        for (const el of doc.querySelectorAll('*')) {
+            for (const attr of el.attributes) {
+                if (/^on/i.test(attr.name)) {
+                    throw new Error('L\'SVG del mapa conté atributs no permesos.');
+                }
+            }
+        }
+        return root;
+    }
+
     async loadCatalunyaMap() {
         try {
             console.log('Loading Catalunya map...');
@@ -231,7 +251,11 @@ class CataloniaMap {
                 return;
             }
             
-            container.innerHTML = svgText;
+            // Es valida abans d'inserir: només un <svg> sense scripts, foreignObject,
+            // imatges ni atributs on* (si no, llança error i es mostra el missatge de fallback)
+            const svgEl = CataloniaMap.parseSvgSegur(svgText);
+            container.textContent = '';
+            container.appendChild(document.importNode(svgEl, true));
             console.log('SVG inserted into container');
             
             // Get the SVG element and apply our styles
@@ -693,6 +717,10 @@ class CataloniaMap {
     /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació */
     latestValue(stationId, type) {
         const station = Stations.get(stationId);
+        // Encara no sabem quins camps té (registre pendent o sense fields): hasField null
+        if (!station || !station.fields || station.fieldsPending) {
+            return { value: null, timestamp: null, hasField: null };
+        }
         const feeds = this.stationData[stationId]?.feeds || [];
         const key = Stations.fieldKeyFor(station, type);
         if (!key) return { value: null, timestamp: null, hasField: false };
@@ -755,6 +783,8 @@ class CataloniaMap {
                         span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${escapeHtml(config.unit)}</span> <span class="st-date">(${d})</span>`;
                     } else if (this._carregant && !this.stationData[stationId]) {
                         span.innerHTML = '<span class="st-muted">carregant…</span>';
+                    } else if (hasField === null || Stations.get(stationId)?.fieldsPending) {
+                        span.innerHTML = '<span class="st-muted">carregant…</span>';
                     } else if (!hasField) {
                         span.innerHTML = '<span class="st-muted">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {
@@ -801,7 +831,7 @@ class CataloniaMap {
             gradient.style.background = `linear-gradient(to right, ${config.colorScale.join(', ')})`;
         }
         
-        const decimals = this.currentSensor === 'field2' || this.currentSensor === 'field3' ? 0 : 1;
+        const decimals = config.decimals ?? 1;
         if (minLabel) {
             minLabel.textContent = `${this.formatNumber(min, decimals)}${config.unit}`;
         }

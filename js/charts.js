@@ -106,7 +106,7 @@ class ChartManager {
                         label: (context) => {
                             const v = context.parsed.y;
                             if (v === null || v === undefined) return '';
-                            return `${fieldConfig.name}: ${v.toFixed(1)} ${fieldConfig.unit}`;
+                            return `${fieldConfig.name}: ${formatNumber(v, fieldConfig.decimals ?? 1)} ${fieldConfig.unit}`;
                         }
                     }
                 }

@@ -43,7 +43,7 @@
                 </div>
                 <div class="hero-stats">
                     <div class="stat-item"><span class="stat-number" id="statStations">–</span><span class="stat-label">Estacions</span></div>
-                    <div class="stat-item"><span class="stat-number" id="statOnline">–</span><span class="stat-label">Amb dades avui</span></div>
+                    <div class="stat-item"><span class="stat-number" id="statOnline">–</span><span class="stat-label">Amb dades 24 h</span></div>
                     <div class="stat-item"><span class="stat-number">24/7</span><span class="stat-label">Dades en temps real</span></div>
                 </div>
             </div>
@@ -109,7 +109,15 @@
         // Comptadors de la portada (surten del mateix registre que el mapa i el llistat)
         function updateHeroStats() {
             const total = Stations.list().length;
-            const online = cataloniaMap ? Object.values(cataloniaMap.stationData || {}).filter(d => d.feeds && d.feeds.length).length : 0;
+            // Mateixa finestra de 24 h que latestValue() del mapa: alguna lectura recent
+            const DAY_MS = 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const online = cataloniaMap ? Object.values(cataloniaMap.stationData || {}).filter(d =>
+                (d.feeds || []).some(f => {
+                    const t = f.timestamp || f.created_at;
+                    return t && now - new Date(t).getTime() <= DAY_MS;
+                })
+            ).length : 0;
             document.getElementById('statStations').textContent = total;
             document.getElementById('statOnline').textContent = online;
         }

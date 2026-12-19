@@ -169,11 +169,11 @@ function generateWeatherCards() {
     for (const [fieldKey, field] of Object.entries(fields)) {
         const iconClass = field.type || 'temp';
         html += `
-            <div class="weather-card" data-field="${fieldKey}">
+            <div class="weather-card" data-field="${escapeHtml(fieldKey)}">
                 <div class="weather-card-icon ${escapeHtml(iconClass)}">${escapeHtml(field.icon)}</div>
                 <div class="weather-card-content">
                     <h3>${escapeHtml(field.name)}</h3>
-                    <div class="weather-card-value" id="current_${fieldKey}">
+                    <div class="weather-card-value" id="current_${escapeHtml(fieldKey)}">
                         -- <span>${escapeHtml(field.unit)}</span>
                     </div>
                 </div>
@@ -193,13 +193,13 @@ function generateChartContainers() {
     
     for (const [fieldKey, field] of Object.entries(fields)) {
         html += `
-            <div class="chart-card" data-field="${fieldKey}">
+            <div class="chart-card" data-field="${escapeHtml(fieldKey)}">
                 <div class="chart-header">
                     <h3>${escapeHtml(field.icon)} ${escapeHtml(field.name)}</h3>
-                    <span class="chart-stats" id="stats_${fieldKey}"></span>
+                    <span class="chart-stats" id="stats_${escapeHtml(fieldKey)}"></span>
                 </div>
                 <div class="chart-container">
-                    <canvas id="chart_${fieldKey}" role="img" aria-label="Gràfica de ${escapeHtml(field.name)} (${escapeHtml(field.unit)})"></canvas>
+                    <canvas id="chart_${escapeHtml(fieldKey)}" role="img" aria-label="Gràfica de ${escapeHtml(field.name)} (${escapeHtml(field.unit)})"></canvas>
                 </div>
             </div>
         `;

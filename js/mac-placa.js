@@ -4,6 +4,7 @@
     const ESPTOOL_URL = 'https://cdn.jsdelivr.net/npm/esptool-js@0.6.0/+esm';
     const MAC_RE = /([0-9a-f]{2}(?::[0-9a-f]{2}){5})/i;
 
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const $ = (id) => document.getElementById(id);
     const btn = $('macLlegeix');
     const out = $('macResultat');
@@ -18,12 +19,12 @@
     }
 
     function mostra(mac, xip) {
-        const m = mac.toUpperCase();
+        const m = String(mac ?? '').toUpperCase();
         out.innerHTML =
             '<div class="guia-caixa guia-caixa--objectiu"><p class="guia-caixa-titol">Adreça MAC trobada</p>' +
-            '<p class="mac-valor"><code id="macValor">' + m + '</code></p>' +
+            '<p class="mac-valor"><code id="macValor">' + esc(m) + '</code></p>' +
             '<p><button type="button" class="btn btn-primary" id="macCopia">Copia l\'adreça</button></p>' +
-            '<p class="guia-caixa-sub">Xip detectat: ' + (xip || 'ESP32') + '. Apunta-la a la fila d\'aquesta placa al full de càlcul d\'ATOM (columna «Host @MAC»).</p></div>';
+            '<p class="guia-caixa-sub">Xip detectat: ' + esc(xip || 'ESP32') + '. Apunta-la a la fila d\'aquesta placa al full de càlcul d\'ATOM (columna «Host @MAC»).</p></div>';
         $('macCopia').addEventListener('click', async (e) => {
             try { await navigator.clipboard.writeText(m); e.target.textContent = 'Copiada ✓'; }
             catch (_) { e.target.textContent = 'Selecciona-la i copia-la manualment'; }
@@ -82,7 +83,7 @@
                 error('No has triat cap port. Torna-ho a provar i selecciona el dispositiu de la placa.');
             } else {
                 error('Comprova que el cable transmet dades (no només corrent), que la placa és una ESP32 i que no hi ha cap altre programa (monitor sèrie, MakeCode…) fent servir el port. ' +
-                    'Si no connecta, mantén premut el botó <strong>BOOT</strong> de la placa mentre prems de nou «Llegeix la MAC». <small>(' + (e && e.message ? e.message : e) + ')</small>');
+                    'Si no connecta, mantén premut el botó <strong>BOOT</strong> de la placa mentre prems de nou «Llegeix la MAC». <small>(' + esc(e && e.message ? e.message : e) + ')</small>');
             }
         } finally {
             try { if (transport) await transport.disconnect(); } catch (_) {}
