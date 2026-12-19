@@ -36,6 +36,7 @@ const elements = {
     loadingState: document.getElementById('loadingState'),
     errorState: document.getElementById('errorState'),
     errorMessage: document.getElementById('errorMessage'),
+    truncatedNotice: document.getElementById('truncatedNotice'),
     currentWeather: document.getElementById('currentWeather'),
     chartsGrid: document.getElementById('chartsGrid'),
     noDataState: document.getElementById('noDataState'),
@@ -231,10 +232,12 @@ async function loadData({ silent = false } = {}) {
         
         if (!data.feeds || data.feeds.length === 0) {
             showNoData(true);
+            showTruncated(false);
             return;
         }
         
         // Actualitzar UI
+        showTruncated(!!data.truncated);
         updateCurrentWeather(data);
         updateCharts(data);
         updateLastUpdateTime();
@@ -500,7 +503,14 @@ function showLoading(show) {
 function showError(message) {
     elements.errorMessage.textContent = message;
     elements.errorState.style.display = '';
+    showTruncated(false);
     showLoading(false);
+}
+
+function showTruncated(show) {
+    if (elements.truncatedNotice) {
+        elements.truncatedNotice.style.display = show ? '' : 'none';
+    }
 }
 
 function hideError() {

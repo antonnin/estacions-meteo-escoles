@@ -527,23 +527,62 @@ function publicStations_() {
   return out;
 }
 
+/** Primera posició on timestamps[i] >= target (cerca binària; timestamps ordenats) */
+function lowerBound_(timestamps, target) {
+  var lo = 0, hi = timestamps.length;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (timestamps[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Primera posició on timestamps[i] > target (cerca binària; timestamps ordenats) */
+function upperBound_(timestamps, target) {
+  var lo = 0, hi = timestamps.length;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (timestamps[mid] <= target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 function history_(id, from, to) {
   var st = readStations_().filter(function (s) { return s.id === id && s.estat === STATUS.APPROVED; })[0];
   if (!st) throw new Error('Estació desconeguda o no aprovada');
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DATA_PREFIX + id);
-  if (!sh || sh.getLastRow() < 2) return { id: id, rows: [] };
+  if (!sh || sh.getLastRow() < 2) return { id: id, rows: [], truncated: false };
 
-  var fromIso = from || '0000', toIso = to || '9999';
-  var values = sh.getRange(2, 1, sh.getLastRow() - 1, DATA_COLS.length).getValues();
-  var rows = [];
-  for (var i = 0; i < values.length; i++) {
-    var ts = String(values[i][0]);
-    if (ts < fromIso || ts > toIso) continue;
-    var o = { created_at: ts };
-    for (var j = 1; j <= 8; j++) o['field' + j] = values[i][j] === '' ? null : values[i][j];
-    rows.push(o);
+  // El client envia ISO amb mil·lisegons i la fulla guarda segons: normalitzem per comparar text ISO
+  var fromIso = String(from || '0000').replace(/\.\d+Z$/, 'Z');
+  var toIso = String(to || '9999').replace(/\.\d+Z$/, 'Z');
+
+  // Només llegim la columna A per localitzar el rang amb cerca binària (les files estan ordenades)
+  var timestamps = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) {
+    return String(r[0]);
+  });
+  var startIdx = lowerBound_(timestamps, fromIso);
+  var endIdx = upperBound_(timestamps, toIso);
+  var count = endIdx - startIdx;
+  if (count <= 0) return { id: id, rows: [], truncated: false };
+
+  var truncated = count > MAX_HISTORY_ROWS;
+  if (truncated) {
+    startIdx = endIdx - MAX_HISTORY_ROWS;
+    count = MAX_HISTORY_ROWS;
   }
-  var truncated = rows.length > MAX_HISTORY_ROWS;
-  if (truncated) rows = rows.slice(rows.length - MAX_HISTORY_ROWS);
+
+  // Llegim només el bloc de files dins del rang
+  var values = sh.getRange(2 + startIdx, 1, count, DATA_COLS.length).getValues();
+  var rows = values.map(function (row) {
+    var o = { created_at: String(row[0]) };
+    for (var j = 1; j <= 8; j++) {
+      var v = row[j];
+      o['field' + j] = (v === '' || v === null || v === undefined) ? null : v;
+    }
+    return o;
+  });
   return { id: id, rows: rows, truncated: truncated };
 }

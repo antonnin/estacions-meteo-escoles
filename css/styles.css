@@ -1232,6 +1232,18 @@ body {
     font-size: 2rem;
 }
 
+/* Truncated History Notice */
+.truncated-notice {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 14px 20px;
+    color: #92400E;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    margin: 16px 0 24px;
+}
+
 /* No Data State */
 .no-data {
     text-align: center;

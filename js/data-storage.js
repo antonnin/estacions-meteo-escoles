@@ -103,7 +103,17 @@ class DataStorage {
     }
 
     /**
-     * Exporta les dades a CSV
+     * Escapa una cel·la CSV segons RFC 4180 (cometes dobles si conté , " o salts de línia)
+     * @param {*} value - Valor de la cel·la
+     * @returns {string}
+     */
+    escapeCsvCell(value) {
+        const text = value === null || value === undefined ? '' : String(value);
+        return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    /**
+     * Exporta les dades a CSV (UTF-8 amb BOM i salts CRLF per a Excel)
      * @param {Object} data - Dades a exportar
      * @param {string} filename - Nom del fitxer
      */
@@ -121,14 +131,14 @@ class DataStorage {
             headers.push(school.fields[key].name);
         });
 
-        let csv = headers.join(',') + '\n';
+        let csv = '\uFEFF' + headers.map(h => this.escapeCsvCell(h)).join(',') + '\r\n';
 
         data.feeds.forEach(feed => {
             const row = [feed.timestamp.toISOString()];
             fieldKeys.forEach(key => {
                 row.push(feed[key] !== null && feed[key] !== undefined ? feed[key] : '');
             });
-            csv += row.join(',') + '\n';
+            csv += row.map(v => this.escapeCsvCell(v)).join(',') + '\r\n';
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

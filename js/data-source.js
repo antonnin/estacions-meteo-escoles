@@ -24,7 +24,7 @@ class DataSource {
 
         try {
             await Stations.ensureFields(station);
-            const rows = await historyService.fetch(stationId, start, end);
+            const { rows, truncated } = await historyService.fetch(stationId, start, end);
             const feeds = rows.map(r => thingSpeakService.processEntry(r, station));
             feeds.sort((a, b) => a.timestamp - b.timestamp);
 
@@ -40,7 +40,9 @@ class DataSource {
                 }
             }
             if (!feeds.length) return thingSpeakService.fetchChannelData(stationId, start, end);
-            return thingSpeakService.buildDataset(station, feeds, {});
+            const dataset = thingSpeakService.buildDataset(station, feeds, {});
+            dataset.truncated = truncated;
+            return dataset;
         } catch (e) {
             console.warn('Històric no disponible, uso ThingSpeak', e);
             return thingSpeakService.fetchChannelData(stationId, start, end);
