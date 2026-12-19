@@ -20,10 +20,8 @@
 var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
 var DATA_PREFIX = 'd_';
-// Nota: 'readApiKey' és una columna heretada (sempre buida) que es manté per no desplaçar
-// les columnes del full existent; ja no s'admeten canals privats.
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
-  'channelId', 'readApiKey', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
+  'channelId', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
 var DATA_COLS = ['created_at', 'field1', 'field2', 'field3', 'field4', 'field5', 'field6', 'field7', 'field8'];
 var TS_BASE = 'https://api.thingspeak.com';
 var MAX_HISTORY_ROWS = 20000;
@@ -269,7 +267,7 @@ function onFormSubmit(e) {
   var row = {
     id: id, name: name, location: pick_(nv, ['municipi', 'localitat']), comarca: pick_(nv, ['comarca']),
     lat: coords.lat, lng: coords.lng,
-    website: pick_(nv, ['web']), profile: profile, channelId: channelId, readApiKey: '',
+    website: pick_(nv, ['web']), profile: profile, channelId: channelId,
     fields: fields, estat: estat, contacte: pick_(nv, ['correu', 'contacte', 'email']),
     dataAlta: new Date(), ultimaRecollida: '', notes: notes, placa: placa
   };

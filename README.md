@@ -128,7 +128,7 @@ npm run check        # comprova la sintaxi dels JS
 ## Privadesa i seguretat
 
 - Les estacions **no recullen dades personals**.
-- L'aplicació només admet canals de ThingSpeak **públics**, sense claus de lectura. Les claus d'**escriptura** no han de passar mai per la web ni per aquest repositori.
+- L'aplicació només admet canals de ThingSpeak **públics** i no demana cap clau de lectura. Les claus d'**escriptura** no han de passar mai per la web ni per aquest repositori.
 - No pugis a git cap fitxer amb credencials de les plaques (`secrets.h`, `secrets.py`: ja són a `.gitignore`).
 
 ## Mode local
