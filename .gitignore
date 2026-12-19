@@ -36,3 +36,6 @@ opencode.jsonc
 
 # Seguiment local (generat pels agents)
 docs/seguiment/
+
+# Safata local: documents del Drive o altres per analitzar (no versionar)
+safata/
