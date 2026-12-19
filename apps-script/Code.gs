@@ -9,7 +9,9 @@
  *  2. Cada hora copia al full de càlcul la MITJANA HORÀRIA de cada estació
  *     aprovada (una fulla "d_<id>" per estació) → històric independent de ThingSpeak.
  *  3. Rep els missatges del formulari de contacte de la web (POST → fulla "contactes").
- *  4. Serveix a la web (aplicació web, GET):
+ *  4. Avisa per correu (només les estacions aprovades) si no arriben dades, si els valors
+ *     són dispars respecte a l'històric o si arriben valors no numèrics (fulla "avisos").
+ *  5. Serveix a la web (aplicació web, GET):
  *       ?action=stations                       → registre d'estacions aprovades
  *       ?action=history&id=X&from=ISO&to=ISO   → històric d'una estació
  *
@@ -19,7 +21,9 @@
 // ---------- Constants ----------
 var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
+var SHEET_ALERTS = 'avisos';
 var DATA_PREFIX = 'd_';
+var ALERT_COLS = ['id', 'tipus', 'actiu', 'data_inici', 'data_fi'];
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
   'channelId', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
 var DATA_COLS = ['created_at', 'field1', 'field2', 'field3', 'field4', 'field5', 'field6', 'field7', 'field8'];
@@ -65,6 +69,8 @@ function setup() {
     cs.setFrozenRows(1);
   }
 
+  alertsSheet_(); // fulla d'estat dels avisos per correu (id + tipus)
+
   // Activadors: recollida horària + procés del formulari
   ScriptApp.getProjectTriggers().forEach(function (t) {
     var fn = t.getHandlerFunction();
@@ -75,7 +81,7 @@ function setup() {
 
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('ARCHIVE_FROM')) props.setProperty('ARCHIVE_FROM', '2025-01-01T00:00:00Z');
-  SpreadsheetApp.getUi().alert('Configuració feta.\n\nSegüents passos: desplega com a aplicació web (vegeu README) i,\nopcionalment, defineix la propietat ADMIN_EMAIL per rebre avisos d\'altes.');
+  SpreadsheetApp.getUi().alert('Configuració feta.\n\nSegüents passos: desplega com a aplicació web (vegeu README) i,\nopcionalment, defineix la propietat ADMIN_EMAIL per rebre avisos d\'altes i d\'estacions.');
 }
 
 /** Marca com a aprovades les files seleccionades de la fulla "estacions" */
@@ -131,6 +137,7 @@ function deleteSelected() {
   if (ui.alert('Eliminar estació', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
 
   if (dataSh) SpreadsheetApp.getActiveSpreadsheet().deleteSheet(dataSh);
+  deleteStationAlerts_(id);
   sh.deleteRow(row);
   clearCache_();
   ui.alert('Estació eliminada.\n\nSi vols, esborra també la seva resposta a la fulla del formulari (conté el correu de contacte).');
@@ -336,6 +343,11 @@ function isoUtc_(date) {
   return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
 }
 
+/** Inici de l'hora UTC (p. ex. 2026-12-19T14:00:00Z) */
+function isoHourUtc_(date) {
+  return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'");
+}
+
 /** Instant (ms) d'un valor de data del full; buit o no vàlid → 0 (van primer) */
 function timestamp_(value) {
   if (value === '' || value === null || value === undefined) return 0;
@@ -360,16 +372,25 @@ function collectAll() {
     var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_STATIONS);
     var colLast = STATION_COLS.indexOf('ultimaRecollida') + 1;
     var colNotes = STATION_COLS.indexOf('notes') + 1;
+    var alertCtx = readAlertState_();
+    var alertHours = noDataHours_();
     for (var i = 0; i < stations.length; i++) {
       if (Date.now() - t0 > RUN_BUDGET_MS) { console.warn('Temps esgotat; la resta, a la propera execució'); break; }
       var st = stations[i];
+      var collected = { rows: [], nonNumeric: {} };
       try {
-        collectStation_(st, t0);
+        collected = collectStation_(st, t0);
         sh.getRange(st._row, colLast).setValue(new Date());
       } catch (err) {
         console.error(st.id + ': ' + err);
         var prev = sh.getRange(st._row, colNotes).getValue();
         sh.getRange(st._row, colNotes).setValue(addNote_(String(prev || ''), 'Última recollida fallida: ' + err));
+      }
+      if (Date.now() - t0 > RUN_BUDGET_MS) { console.warn('Temps esgotat; la resta, a la propera execució'); break; }
+      try {
+        checkStationAlerts_(st, collected, alertCtx, alertHours);
+      } catch (err2) {
+        console.error(st.id + ' (avisos): ' + err2);
       }
     }
   } finally {
@@ -391,7 +412,12 @@ function dataSheet_(id) {
   return sh;
 }
 
-/** Descarrega mitjanes horàries noves i les afegeix a la fulla de l'estació */
+/**
+ * Descarrega els feeds crus (sense average) i calcula la mitjana horària pròpia:
+ * per a cada camp, mitjana dels valors numèrics presents (ignora buits, nuls,
+ * NaN i INF), de manera que les entrades disperses no dilueixen la mitjana.
+ * Una fila per hora UTC; les cel·les sense cap valor numèric queden buides.
+ */
 function collectStation_(st, t0) {
   var sh = dataSheet_(st.id);
   var archiveFrom = PropertiesService.getScriptProperties().getProperty('ARCHIVE_FROM') || '2025-01-01T00:00:00Z';
@@ -406,29 +432,55 @@ function collectStation_(st, t0) {
     if (start < archiveFrom) start = archiveFrom;
   }
 
-  var rows = [];
+  var buckets = {};
+  var nonNumeric = {}; // camps amb valor present però no numèric (p. ex. INF) → primer exemple
   var cursor = start;
   for (var page = 0; page < 20; page++) {
     if (Date.now() - t0 > RUN_BUDGET_MS) break;
     var url = tsUrl_('/channels/' + st.channelId + '/feeds.json',
-      'average=60&round=2&results=8000&start=' + encodeURIComponent(cursor));
+      'results=8000&start=' + encodeURIComponent(cursor));
     var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('ThingSpeak HTTP ' + res.getResponseCode());
     var feeds = JSON.parse(res.getContentText()).feeds || [];
     if (!feeds.length) break;
     feeds.forEach(function (f) {
-      var row = [f.created_at], any = false;
-      for (var i = 1; i <= 8; i++) {
-        var v = f['field' + i];
-        if (v === null || v === undefined || v === '') row.push('');
-        else { row.push(parseFloat(v)); any = true; }
+      var date = new Date(f.created_at);
+      if (isNaN(date.getTime())) return;
+      var hour = isoHourUtc_(date);
+      var b = buckets[hour];
+      if (!b) {
+        b = { sums: [0, 0, 0, 0, 0, 0, 0, 0], counts: [0, 0, 0, 0, 0, 0, 0, 0], any: false };
+        buckets[hour] = b;
       }
-      if (any) rows.push(row);
+      for (var i = 1; i <= 8; i++) {
+        var fieldKey = 'field' + i;
+        var v = f[fieldKey];
+        if (v === null || v === undefined || String(v).trim() === '') continue;
+        var num = parseFloat(v);
+        if (!isFinite(num)) {
+          if (!Object.prototype.hasOwnProperty.call(nonNumeric, fieldKey)) nonNumeric[fieldKey] = String(v);
+          continue;
+        }
+        b.sums[i - 1] += num;
+        b.counts[i - 1]++;
+        b.any = true;
+      }
     });
     if (feeds.length < 8000) break;
     cursor = isoUtc_(new Date(new Date(feeds[feeds.length - 1].created_at).getTime() + 1000));
   }
-  if (!rows.length) return;
+
+  var rows = [];
+  Object.keys(buckets).sort().forEach(function (hour) {
+    var b = buckets[hour];
+    if (!b.any) return;
+    var row = [hour];
+    for (var i = 0; i < 8; i++) {
+      row.push(b.counts[i] ? Math.round((b.sums[i] / b.counts[i]) * 100) / 100 : '');
+    }
+    rows.push(row);
+  });
+  if (!rows.length) return { rows: [], nonNumeric: nonNumeric };
 
   // Upsert: reconstruïm el bloc final (files anteriors a "start" + noves) i l'escrivim
   // abans d'esborrar res, perquè un error d'escriptura no faci perdre l'última hora.
@@ -450,6 +502,366 @@ function collectStation_(st, t0) {
   // Només després d'escriure bé, esborrem les files antigues que sobren
   var extra = existing.length - combined.length;
   if (extra > 0) sh.deleteRows(2 + combined.length, extra);
+
+  return { rows: rows, nonNumeric: nonNumeric };
+}
+
+// ============================================================
+// 2b. AVISOS PER CORREU (només estacions aprovades)
+// ============================================================
+
+// Tipus d'episodi i etiquetes per al correu
+var ALERT_TYPES = { NO_DATA: 'sense-dades', OUTLIER: 'valors-dispars', NON_NUMERIC: 'no-numerics' };
+var ALERT_LABELS = {
+  'sense-dades': 'Sense dades',
+  'valors-dispars': 'Valors dispars',
+  'no-numerics': 'Valors no numèrics'
+};
+var ALERT_NO_DATA_DEFAULT_HOURS = 6; // es pot sobreescriure amb la propietat ALERT_NO_DATA_HOURS
+var ALERT_FRESH_MS = 3 * 3600 * 1000; // només valorem dispars si l'última fila és d'aquestes últimes 3 h
+var ALERT_MEDIAN_WINDOW_MS = 24 * 3600 * 1000; // finestra per calcular la mediana
+// Rangs físics i salt màxim respecte la mediana de les últimes 24 h (delta opcional; generic sense mediana)
+var ALERT_LIMITS = {
+  temperature: { label: 'Temperatura', unit: '°C', min: -40, max: 60, delta: 8 },
+  humidity: { label: 'Humitat', unit: '%', min: 0, max: 100, delta: 30 },
+  pressure: { label: 'Pressió', unit: 'hPa', min: 800, max: 1100, delta: 15 },
+  wind: { label: 'Vent', unit: 'km/h', min: 0, max: 150 },
+  rain: { label: 'Pluja', unit: 'mm', min: 0, max: 100 },
+  light: { label: 'Lluminositat', unit: '%', min: 0, max: 100 },
+  uv: { label: 'Índex UV', unit: '', min: 0, max: 20 },
+  dust: { label: 'Pols', unit: 'µg/m³', min: 0, max: 2000 },
+  altitude: { label: 'Altitud', unit: 'm', min: 0, max: 3000 },
+  battery: { label: 'Bateria', unit: 'V', min: 0, max: 5 },
+  signal: { label: 'Senyal Wi-Fi', unit: 'dBm', min: -120, max: 0 },
+  generic: { label: 'Valor', unit: '' }
+};
+
+/** Retorna la fulla "avisos" i, si cal, la crea amb la capçalera */
+function alertsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_ALERTS) || ss.insertSheet(SHEET_ALERTS);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, ALERT_COLS.length).setValues([ALERT_COLS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** Llegeix l'estat dels episodis per id + tipus (fulla "avisos") */
+function readAlertState_() {
+  var sh = alertsSheet_();
+  var state = {};
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var values = sh.getRange(2, 1, last - 1, ALERT_COLS.length).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var id = String(values[i][0] || '').trim();
+      var tipus = String(values[i][1] || '').trim();
+      if (!id || !tipus) continue;
+      if (!state[id]) state[id] = {};
+      state[id][tipus] = {
+        row: i + 2,
+        actiu: isAlertActive_(values[i][2]),
+        data_inici: values[i][3],
+        data_fi: values[i][4]
+      };
+    }
+  }
+  return { sheet: sh, state: state };
+}
+
+function isAlertActive_(v) {
+  if (v === true || v === 1) return true;
+  var s = norm_(v === null || v === undefined ? '' : v);
+  return s === 'true' || s === '1';
+}
+
+/** Obre un episodi nou (o reobre la fila existent) amb actiu = true i data_inici = ara */
+function startAlert_(ctx, id, tipus) {
+  var now = new Date();
+  var current = ctx.state[id] && ctx.state[id][tipus];
+  if (current && current.row) {
+    ctx.sheet.getRange(current.row, 3, 1, 3).setValues([[true, now, '']]);
+    current.actiu = true;
+    current.data_inici = now;
+    current.data_fi = '';
+  } else {
+    ctx.sheet.appendRow([id, tipus, true, now, '']);
+    var row = ctx.sheet.getLastRow();
+    if (!ctx.state[id]) ctx.state[id] = {};
+    ctx.state[id][tipus] = { row: row, actiu: true, data_inici: now, data_fi: '' };
+  }
+}
+
+/** Tanca silenciosament un episodi actiu amb data_fi = ara */
+function closeAlert_(ctx, id, tipus) {
+  var current = ctx.state[id] && ctx.state[id][tipus];
+  if (!current || !current.row || !current.actiu) return;
+  var now = new Date();
+  ctx.sheet.getRange(current.row, 3).setValue(false);
+  ctx.sheet.getRange(current.row, 5).setValue(now);
+  current.actiu = false;
+  current.data_fi = now;
+}
+
+/** Elimina les files d'avisos d'una estació esborrada */
+function deleteStationAlerts_(id) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_ALERTS);
+  if (!sh || sh.getLastRow() < 2) return;
+  var values = sh.getRange(2, 1, sh.getLastRow() - 1, ALERT_COLS.length).getValues();
+  var keep = [];
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]) !== String(id)) keep.push(values[i]);
+  }
+  if (keep.length === values.length) return;
+  if (keep.length) sh.getRange(2, 1, keep.length, ALERT_COLS.length).setValues(keep);
+  sh.deleteRows(2 + keep.length, values.length - keep.length);
+}
+
+/** Hores sense dades abans d'avisar (propietat ALERT_NO_DATA_HOURS o 6 per defecte) */
+function noDataHours_() {
+  var raw = PropertiesService.getScriptProperties().getProperty('ALERT_NO_DATA_HOURS');
+  var h = parseFloat(String(raw === null || raw === undefined ? '' : raw).replace(',', '.'));
+  return (isFinite(h) && h > 0) ? h : ALERT_NO_DATA_DEFAULT_HOURS;
+}
+
+/** Formata un número amb coma decimal per als correus */
+function fmtNum_(v) {
+  var n = Math.round(Number(v) * 100) / 100;
+  return String(n).replace('.', ',');
+}
+
+function median_(values) {
+  var a = values.slice().sort(function (x, y) { return x - y; });
+  var n = a.length;
+  return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+}
+
+function stationFields_(st) {
+  if (!st || !st.fields) return null;
+  if (typeof st.fields === 'object') return st.fields;
+  try {
+    var parsed = JSON.parse(String(st.fields));
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+/**
+ * Comprova si l'última lectura de ThingSpeak (feeds/last.json) té més de les hores
+ * indicades. Si la consulta falla, fa servir l'última fila de la fulla d_<id>.
+ * Retorna el text del problema o null si tot va bé (o no hi ha cap referència).
+ */
+function detectNoData_(st, hours) {
+  var cutoffMs = hours * 3600 * 1000;
+  var lastTs = 0;
+  var fromSheet = false;
+  try {
+    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + encodeURIComponent(String(st.channelId)) + '/feeds/last.json'), { muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) {
+      var data = JSON.parse(res.getContentText());
+      if (data && data.created_at) {
+        var t = new Date(data.created_at).getTime();
+        if (!isNaN(t)) lastTs = t;
+      }
+    }
+  } catch (err) {
+    // continuem amb l'alternativa de l'última fila del full
+  }
+  if (!lastTs) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DATA_PREFIX + st.id);
+    if (sh && sh.getLastRow() > 1) {
+      var ts = timestamp_(sh.getRange(sh.getLastRow(), 1).getValue());
+      if (ts) { lastTs = ts; fromSheet = true; }
+    }
+  }
+  if (!lastTs) return null;
+  var age = Date.now() - lastTs;
+  if (age <= cutoffMs) return null;
+  var hores = Math.round(age / 3600000 * 10) / 10;
+  return 'No arriben dades des de fa ' + fmtNum_(hores) + ' hores (última lectura: ' +
+    isoUtc_(new Date(lastTs)) + (fromSheet ? ', segons l\'històric del full' : '') + ').';
+}
+
+/**
+ * Llegeix les últimes 25 files de la fulla d_<id> i, si l'última és fresca (≤ 3 h),
+ * detecta valors fora de rang físic o lluny de la mediana de les últimes 24 h.
+ * Retorna una llista de textos llegibles (buida si no hi ha res estrany).
+ */
+function detectOutliers_(st) {
+  var specs = stationFields_(st);
+  if (!specs) return [];
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DATA_PREFIX + st.id);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var lastRowNum = sh.getLastRow();
+  var startRow = Math.max(2, lastRowNum - 24);
+  var count = lastRowNum - startRow + 1;
+  var values = sh.getRange(startRow, 1, count, DATA_COLS.length).getValues();
+  if (!values.length) return [];
+  var last = values[values.length - 1];
+  var lastTs = timestamp_(last[0]);
+  if (!lastTs || Math.abs(Date.now() - lastTs) > ALERT_FRESH_MS) return [];
+
+  var problems = [];
+  for (var i = 1; i <= 8; i++) {
+    var key = 'field' + i;
+    var spec = specs[key];
+    if (!spec) continue;
+    var type = spec.type || 'generic';
+    var limit = ALERT_LIMITS[type] || ALERT_LIMITS.generic;
+    var rawValue = last[i];
+    if (rawValue === '' || rawValue === null || rawValue === undefined) continue;
+    var value = parseFloat(String(rawValue).replace(',', '.'));
+    if (!isFinite(value)) continue;
+
+    var outOfRange = (limit.min !== undefined && value < limit.min) ||
+      (limit.max !== undefined && value > limit.max);
+    var median = null;
+    var farFromMedian = false;
+    if (limit.delta !== undefined) {
+      var history = [];
+      for (var r = 0; r < values.length - 1; r++) {
+        var rowTs = timestamp_(values[r][0]);
+        if (!rowTs || lastTs - rowTs > ALERT_MEDIAN_WINDOW_MS) continue;
+        var hv = values[r][i];
+        if (hv === '' || hv === null || hv === undefined) continue;
+        var num = parseFloat(String(hv).replace(',', '.'));
+        if (isFinite(num)) history.push(num);
+      }
+      if (history.length >= 3) {
+        median = median_(history);
+        farFromMedian = Math.abs(value - median) > limit.delta;
+      }
+    }
+    if (!outOfRange && !farFromMedian) continue;
+
+    var label = spec.name ? String(spec.name) : limit.label;
+    var unit = spec.unit || limit.unit || '';
+    var unitTxt = unit ? ' ' + unit : '';
+    var reasons = [];
+    if (outOfRange) reasons.push('fora de rang físic (' + fmtNum_(limit.min) + '..' + fmtNum_(limit.max) + unitTxt + ')');
+    if (farFromMedian && median !== null) reasons.push('lluny de la mediana de les últimes 24 h (' + fmtNum_(median) + unitTxt + ')');
+    problems.push(label + ': ' + fmtNum_(value) + unitTxt + ' (' + reasons.join(' i ') + ')');
+  }
+  return problems;
+}
+
+/** Converteix els camps no numèrics detectats en textos llegibles */
+function nonNumericProblems_(st, nonNumeric) {
+  if (!nonNumeric) return [];
+  var specs = stationFields_(st) || {};
+  var out = [];
+  for (var i = 1; i <= 8; i++) {
+    var key = 'field' + i;
+    if (!Object.prototype.hasOwnProperty.call(nonNumeric, key)) continue;
+    var spec = specs[key];
+    var label = spec && spec.name ? String(spec.name) + ' (' + key + ')' : key;
+    out.push(label + ': valor no numèric «' + String(nonNumeric[key]) + '»');
+  }
+  return out;
+}
+
+function isEmail_(e) {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || '').trim());
+}
+
+/** Destinataris: contacte com a to i ADMIN_EMAIL com a cc (si és diferent); si no, només admin */
+function alertRecipients_(st) {
+  var admin = String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL') || '').trim();
+  var contact = String((st && st.contacte) || '').trim();
+  var adminValid = isEmail_(admin) ? admin : '';
+  var contactValid = isEmail_(contact) ? contact : '';
+  if (contactValid) {
+    var cc = (adminValid && adminValid.toLowerCase() !== contactValid.toLowerCase()) ? adminValid : '';
+    return { to: contactValid, cc: cc, admin: adminValid };
+  }
+  if (adminValid) return { to: adminValid, cc: '', admin: adminValid };
+  return null;
+}
+
+/** Cos del correu d'avís amb els problemes nous, l'enllaç a l'estació i recomanacions */
+function alertEmailBody_(st, newTypes, details, admin) {
+  var lines = [];
+  lines.push('Hola,');
+  lines.push('');
+  lines.push('La vostra estació meteorològica «' + String(st.name || st.id) + '» (id: ' + st.id + ') ha detectat un o més problemes:');
+  lines.push('');
+  for (var i = 0; i < newTypes.length; i++) {
+    var type = newTypes[i];
+    lines.push('• ' + (ALERT_LABELS[type] || type) + ':');
+    var items = details[type] || [];
+    for (var j = 0; j < items.length; j++) lines.push('  - ' + items[j]);
+  }
+  lines.push('');
+  lines.push('Podeu consultar l\'estació a:');
+  lines.push('https://meteoescoles.cat/estacio.html?id=' + encodeURIComponent(String(st.id)));
+  lines.push('');
+  lines.push('Recomanació: comproveu l\'alimentació (pila o cable), la connexió Wi-Fi i que la placa estigui encesa i enviant dades correctament.');
+  if (admin) {
+    lines.push('Si el problema continua, podeu respondre a aquest correu o escriure a ' + admin + '.');
+  } else {
+    lines.push('Si el problema continua, podeu respondre a aquest correu.');
+  }
+  lines.push('');
+  lines.push('Aquest avís s\'envia una sola vegada per episodi; no rebreu recordatoris mentre el problema continuï.');
+  lines.push('');
+  lines.push('Equip d\'Estacions Meteorològiques en Xarxa');
+  return lines.join('\n');
+}
+
+/**
+ * Avalua els 3 tipus d'avís per a una estació aprovada. Tanca els episodis que
+ * s'han normalitzat i, si hi ha tipus nous, envia UN sol correu i els obre.
+ * Si l'enviament falla (o no hi ha destinataris), no els marca actius per reintentar-ho.
+ */
+function checkStationAlerts_(st, collected, ctx, noDataHours) {
+  var conditions = {};
+  var details = {};
+
+  var noData = detectNoData_(st, noDataHours);
+  details[ALERT_TYPES.NO_DATA] = noData ? [noData] : [];
+  conditions[ALERT_TYPES.NO_DATA] = !!noData;
+
+  var outliers = detectOutliers_(st);
+  details[ALERT_TYPES.OUTLIER] = outliers;
+  conditions[ALERT_TYPES.OUTLIER] = outliers.length > 0;
+
+  var nonNumeric = nonNumericProblems_(st, collected && collected.nonNumeric);
+  details[ALERT_TYPES.NON_NUMERIC] = nonNumeric;
+  conditions[ALERT_TYPES.NON_NUMERIC] = nonNumeric.length > 0;
+
+  var types = [ALERT_TYPES.NO_DATA, ALERT_TYPES.OUTLIER, ALERT_TYPES.NON_NUMERIC];
+  var newTypes = [];
+  for (var i = 0; i < types.length; i++) {
+    var type = types[i];
+    var current = ctx.state[st.id] && ctx.state[st.id][type];
+    var active = !!(current && current.actiu);
+    if (conditions[type]) {
+      if (!active) newTypes.push(type);
+    } else if (active) {
+      closeAlert_(ctx, st.id, type);
+    }
+  }
+
+  if (!newTypes.length) return;
+  var recipients = alertRecipients_(st);
+  if (!recipients) {
+    console.warn('Avís de ' + st.id + ' (' + newTypes.join(', ') + ') sense destinataris vàlids; no s\'envia.');
+    return;
+  }
+  var subject = 'Estacions en xarxa — avís: ' + String(st.name || st.id) + ' (' + st.id + ')';
+  var body = alertEmailBody_(st, newTypes, details, recipients.admin);
+  var options = { to: recipients.to, subject: subject, body: body };
+  if (recipients.cc) options.cc = recipients.cc;
+  if (recipients.admin) options.replyTo = recipients.admin;
+  try {
+    MailApp.sendEmail(options);
+    for (var k = 0; k < newTypes.length; k++) startAlert_(ctx, st.id, newTypes[k]);
+  } catch (err) {
+    console.error('No s\'ha pogut enviar l\'avís de ' + st.id + ': ' + err);
+  }
 }
 
 // ============================================================

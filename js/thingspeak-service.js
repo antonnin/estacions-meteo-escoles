@@ -71,8 +71,8 @@ class ThingSpeakService {
     /**
      * Decideix la mitjana (en minuts) segons l'interval demanat.
      * ThingSpeak torna màxim 8000 registres per petició; amb una estació
-     * que escriu cada ~20 s això són uns 2 dies. Per a rangs llargs demanem
-     * mitjanes i evitem baixar centenars de milers de punts.
+     * que escriu cada ~20 s això són uns 2 dies. Per a rangs llargs agregem
+     * els feeds al client i evitem baixar centenars de milers de punts.
      * @returns {number|null} minuts de mitjana o null per dades crues
      */
     getAverageMinutes(startDate, endDate) {
@@ -87,10 +87,62 @@ class ThingSpeakService {
     }
 
     /**
+     * Agrega feeds crus en finestres de `minutes` minuts: per a cada camp,
+     * mitjana dels valors numèrics presents (ignora buits, nuls, NaN i INF).
+     * Retorna una entrada per finestra amb algun valor numèric, amb
+     * `created_at` = inici de la finestra ISO UTC i valors a 2 decimals.
+     * @private
+     */
+    _aggregateFeeds(feeds, minutes) {
+        const windowMs = minutes * 60000;
+        const buckets = new Map();
+        for (const feed of feeds || []) {
+            const ts = new Date(feed && feed.created_at).getTime();
+            if (!Number.isFinite(ts)) continue;
+            const start = Math.floor(ts / windowMs) * windowMs;
+            let bucket = buckets.get(start);
+            if (!bucket) {
+                bucket = {
+                    sums: new Array(8).fill(0),
+                    counts: new Array(8).fill(0),
+                    any: false
+                };
+                buckets.set(start, bucket);
+            }
+            for (let i = 1; i <= 8; i++) {
+                const raw = feed['field' + i];
+                if (raw === null || raw === undefined || raw === '') continue;
+                const value = parseFloat(raw);
+                if (!Number.isFinite(value)) continue;
+                bucket.sums[i - 1] += value;
+                bucket.counts[i - 1]++;
+                bucket.any = true;
+            }
+        }
+
+        const result = [];
+        for (const start of Array.from(buckets.keys()).sort((a, b) => a - b)) {
+            const bucket = buckets.get(start);
+            if (!bucket.any) continue;
+            const entry = { created_at: new Date(start).toISOString() };
+            for (let i = 1; i <= 8; i++) {
+                const count = bucket.counts[i - 1];
+                entry['field' + i] = count
+                    ? Math.round((bucket.sums[i - 1] / count) * 100) / 100
+                    : null;
+            }
+            result.push(entry);
+        }
+        return result;
+    }
+
+    /**
      * Obté les dades del canal. Si cal més d'una pàgina, pagina cap
      * endavant fent servir `start` = últim timestamp rebut.
      * (El paràmetre `offset` de ThingSpeak és un desplaçament horari, no
-     * serveix per paginar.)
+     * serveix per paginar.) Sempre demana feeds crus a ThingSpeak: si cal
+     * mitjana, s'agrega aquí ignorant els valors buits/no numèrics (l'`average`
+     * de ThingSpeak divideix entre totes les entrades i distorsiona els canals dispersos).
      * @private
      */
     async _fetchAllChannelFeeds(school, startDate, endDate, forceAverage = null) {
@@ -100,7 +152,7 @@ class ThingSpeakService {
         const maxPages = CONFIG.thingspeak.maxPages || 10;
         const average = forceAverage || this.getAverageMinutes(startDate, endDate);
 
-        const allFeeds = [];
+        const rawFeeds = [];
         let channel = {};
         let cursor = startDate;
         const seen = new Set();
@@ -108,10 +160,6 @@ class ThingSpeakService {
         for (let page = 0; page < maxPages; page++) {
             const params = new URLSearchParams();
             params.append('results', pageSize);
-            if (average) {
-                params.append('average', average);
-                params.append('round', 2);
-            }
             if (cursor) params.append('start', this.formatDateForApi(cursor));
             if (endDate) params.append('end', this.formatDateForApi(endDate));
 
@@ -129,11 +177,10 @@ class ThingSpeakService {
 
             let added = 0;
             for (const feed of feeds) {
-                // Amb mitjanes no hi ha entry_id: la clau és el timestamp
                 const key = feed.entry_id ?? feed.created_at;
                 if (seen.has(key)) continue;
                 seen.add(key);
-                allFeeds.push(this.processEntry(feed, school));
+                rawFeeds.push(feed);
                 added++;
             }
 
@@ -145,6 +192,8 @@ class ThingSpeakService {
             await new Promise(resolve => setTimeout(resolve, 100));
         }
 
+        const sourceFeeds = average ? this._aggregateFeeds(rawFeeds, average) : rawFeeds;
+        const allFeeds = sourceFeeds.map(feed => this.processEntry(feed, school));
         allFeeds.sort((a, b) => a.timestamp - b.timestamp);
         return { channel, feeds: allFeeds, average };
     }
