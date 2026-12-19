@@ -61,10 +61,19 @@ class DataStorage {
                 .filter(v => v !== null && v !== undefined && !isNaN(v));
             
             if (values.length > 0) {
+                // Bucle en lloc de Math.min/max(...values): el spread pot desbordar la pila amb 80.000 valors
+                let min = Infinity;
+                let max = -Infinity;
+                let sum = 0;
+                for (const v of values) {
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                    sum += v;
+                }
                 stats[fieldKey] = {
-                    min: Math.min(...values),
-                    max: Math.max(...values),
-                    avg: values.reduce((a, b) => a + b, 0) / values.length,
+                    min,
+                    max,
+                    avg: sum / values.length,
                     count: values.length,
                     current: values[values.length - 1]
                 };

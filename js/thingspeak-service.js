@@ -116,7 +116,7 @@ class ThingSpeakService {
             if (cursor) params.append('start', this.formatDateForApi(cursor));
             if (endDate) params.append('end', this.formatDateForApi(endDate));
 
-            const response = await fetch(`${baseUrl}?${params.toString()}`);
+            const response = await fetch(`${baseUrl}?${params.toString()}`, { signal: Stations._timeout(15000) });
             if (!response.ok) {
                 if (page === 0) throw new Error(`Error HTTP: ${response.status}`);
                 console.warn(`⚠️ Error HTTP ${response.status} a la pàgina ${page}`);
@@ -167,7 +167,7 @@ class ThingSpeakService {
         const url = `${this.baseUrl}/channels/${channelId}/feeds/last.json${this.keyQuery(readApiKey)}`;
 
         try {
-            const response = await fetch(url);
+            const response = await fetch(url, { signal: Stations._timeout(10000) });
             if (!response.ok) {
                 throw new Error(`Error HTTP: ${response.status}`);
             }
@@ -304,10 +304,19 @@ class ThingSpeakService {
                 .filter(v => v !== null && v !== undefined && !isNaN(v));
             
             if (values.length > 0) {
+                // Bucle en lloc de Math.min/max(...values): el spread pot desbordar la pila amb 80.000 valors
+                let min = Infinity;
+                let max = -Infinity;
+                let sum = 0;
+                for (const v of values) {
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                    sum += v;
+                }
                 stats[fieldKey] = {
-                    min: Math.min(...values),
-                    max: Math.max(...values),
-                    avg: values.reduce((a, b) => a + b, 0) / values.length,
+                    min,
+                    max,
+                    avg: sum / values.length,
                     count: values.length,
                     current: values[values.length - 1]
                 };

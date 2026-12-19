@@ -24,7 +24,7 @@ class HistoryService {
             from: startDate.toISOString(),
             to: endDate.toISOString(),
         });
-        const res = await fetch(`${CONFIG.api.url}?${params}`);
+        const res = await fetch(`${CONFIG.api.url}?${params}`, { signal: Stations._timeout(15000) });
         if (!res.ok) throw new Error(`Històric: HTTP ${res.status}`);
         const json = await res.json();
         if (json.error) throw new Error(`Històric: ${json.error}`);
