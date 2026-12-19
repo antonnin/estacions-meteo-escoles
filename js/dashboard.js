@@ -113,6 +113,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         showError('Aquesta estació no té camps amb nom a ThingSpeak. Cal que el centre posi nom als camps del canal per poder mostrar dades.');
         return;
     }
+
+    // Control de fallada: sense Chart.js no es poden dibuixar les gràfiques
+    if (typeof Chart === 'undefined') {
+        showError('No s\'han pogut carregar les llibreries de les gràfiques. Comprova la connexió i recarrega la pàgina.');
+        return;
+    }
     
     // Inicialitzar UI
     initializeUI();
@@ -193,7 +199,7 @@ function generateChartContainers() {
                     <span class="chart-stats" id="stats_${fieldKey}"></span>
                 </div>
                 <div class="chart-container">
-                    <canvas id="chart_${fieldKey}"></canvas>
+                    <canvas id="chart_${fieldKey}" role="img" aria-label="Gràfica de ${escapeHtml(field.name)} (${escapeHtml(field.unit)})"></canvas>
                 </div>
             </div>
         `;

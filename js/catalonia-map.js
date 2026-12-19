@@ -381,7 +381,7 @@ class CataloniaMap {
                 </div>
                 <div class="sensor-selector">
                     ${Object.entries(this.sensorConfig).map(([type, c]) => `
-                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}" title="${c.name}" aria-label="${c.name}"><span>${c.icon}</span><span class="sensor-btn-nom">${c.name}</span></button>`).join('')}
+                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}" title="${c.name}" aria-label="${c.name}" aria-pressed="${type === this.currentSensor ? 'true' : 'false'}"><span>${c.icon}</span><span class="sensor-btn-nom">${c.name}</span></button>`).join('')}
                 </div>
                 <p class="map-pista">👆 Clica una estació del mapa per veure'n les dades actuals. Des d'allà podràs obrir-ne l'històric i els gràfics.</p>
                 <div class="map-container">
@@ -405,8 +405,12 @@ class CataloniaMap {
         const sensorBtns = this.container.querySelectorAll('.sensor-btn');
         sensorBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
-                sensorBtns.forEach(b => b.classList.remove('active'));
+                sensorBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
                 btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
                 this.currentSensor = btn.dataset.sensor;
                 this.updateMarkers();
             });
@@ -643,6 +647,8 @@ class CataloniaMap {
         
         markersGroup.innerHTML = '';
         this.markers = [];
+        const reducedMotion = typeof window !== 'undefined' && window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         
         for (const station of Stations.list()) {
             if (!station.coordinates) continue;
@@ -650,14 +656,19 @@ class CataloniaMap {
             const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             marker.setAttribute('class', 'map-marker');
             marker.setAttribute('data-station', station.id);
+            marker.setAttribute('tabindex', '0');
+            marker.setAttribute('role', 'button');
+            marker.setAttribute('aria-label', 'Estació: ' + station.name);
+            marker.setAttribute('focusable', 'true');
             marker.setAttribute('transform', `translate(${x}, ${y})`);
             marker.setAttribute('data-base-transform', `translate(${x}, ${y})`);
-            marker.innerHTML = `
-                <g class="marker-content">
+            const pulseHtml = reducedMotion ? '' : `
                     <circle class="marker-pulse" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5">
                         <animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/>
                         <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
-                    </circle>
+                    </circle>`;
+            marker.innerHTML = `
+                <g class="marker-content">${pulseHtml}
                     <circle class="marker-bg" r="16" fill="currentColor" filter="url(#markerShadow)"/>
                     <circle class="marker-inner" r="13" fill="white"/>
                     <text class="marker-value" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">--</text>
@@ -666,6 +677,12 @@ class CataloniaMap {
             `;
             marker.querySelector('.marker-label').textContent = station.name;
             marker.addEventListener('click', () => this.showStationInfo(station.id));
+            marker.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.showStationInfo(station.id);
+                }
+            });
             marker.style.cursor = 'pointer';
             markersGroup.appendChild(marker);
             this.markers.push({ element: marker, stationId: station.id });

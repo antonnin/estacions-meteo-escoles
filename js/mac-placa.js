@@ -37,10 +37,12 @@
     btn.addEventListener('click', async () => {
         out.innerHTML = '';
         let transport = null;
+        let fase = 'cdn';
         try {
             estat.textContent = 'Carregant l\'eina…';
             btn.disabled = true;
             const { ESPLoader, Transport } = await import(ESPTOOL_URL);
+            fase = 'port';
 
             estat.textContent = 'Tria el port de la placa a la finestra del navegador…';
             const port = await navigator.serial.requestPort();
@@ -74,7 +76,9 @@
             estat.textContent = '';
         } catch (e) {
             estat.textContent = '';
-            if (e && e.name === 'NotFoundError') {
+            if (fase === 'cdn') {
+                error('No s\'ha pogut carregar l\'eina de lectura des del CDN. Comprova la connexió a Internet i torna-ho a provar.');
+            } else if (e && e.name === 'NotFoundError') {
                 error('No has triat cap port. Torna-ho a provar i selecciona el dispositiu de la placa.');
             } else {
                 error('Comprova que el cable transmet dades (no només corrent), que la placa és una ESP32 i que no hi ha cap altre programa (monitor sèrie, MakeCode…) fent servir el port. ' +

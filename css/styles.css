@@ -60,6 +60,7 @@
 }
 
 #school-list-header {
+    font: inherit;
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.1em;
@@ -71,6 +72,10 @@
     cursor: pointer;
     color: var(--text-primary);
     transition: background var(--transition);
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
 }
 
 #school-list-header:hover {
@@ -505,6 +510,7 @@ body {
     margin-bottom: 60px;
 }
 
+.section-title h1,
 .section-title h2 {
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 4vw, 2.5rem);
@@ -1619,6 +1625,7 @@ body {
         font-size: 2.5rem;
     }
     
+    .section-title h1,
     .section-title h2 {
         font-size: 2rem;
     }
@@ -1662,6 +1669,28 @@ body {
 :focus-visible {
     outline: 2px solid var(--sky-deep);
     outline-offset: 2px;
+}
+
+/* Marcadors del mapa enfocables amb teclat */
+#catalonia-svg .map-marker:focus {
+    outline: none;
+}
+#catalonia-svg .map-marker:focus-visible .marker-bg {
+    stroke: #111;
+    stroke-width: 3;
+}
+
+/* Moviment reduït: atura animacions i transicions decoratives */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .animated-bg, .clouds {
+        display: none;
+    }
 }
 
 /* Print Styles */

@@ -59,10 +59,10 @@
             </div>
             <!-- Estacions below map -->
             <div class="school-list-panel" id="school-list-panel">
-                <div id="school-list-header">
+                <button type="button" id="school-list-header" aria-expanded="true" aria-controls="school-list">
                     <span>Estacions</span>
-                    <span id="school-list-toggle">▼</span>
-                </div>
+                    <span id="school-list-toggle" aria-hidden="true">▼</span>
+                </button>
                 <ul id="school-list"><li>Carregant estacions…</li></ul>
             </div>
         </div>
@@ -100,6 +100,7 @@
                 header.addEventListener('click', () => {
                     const open = list.style.display !== 'none';
                     list.style.display = open ? 'none' : 'block';
+                    header.setAttribute('aria-expanded', String(!open));
                     toggle.textContent = open ? '▲' : '▼';
                 });
             }
