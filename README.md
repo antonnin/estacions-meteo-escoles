@@ -89,8 +89,9 @@ api: {
 
 ### 3. Desenvolupament local
 ```bash
-npm run serve        # http://localhost:8000
-npm run check        # comprova la sintaxi dels JS
+npm run serve          # servidor local amb Node (http://localhost:8000)
+npm run serve:python   # alternativa amb Python, si el tens instal·lat
+npm run check          # comprova la sintaxi dels JS
 ```
 
 ## Duplicar el projecte per a una altra xarxa
