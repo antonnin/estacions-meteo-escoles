@@ -36,6 +36,7 @@ const elements = {
     loadingState: document.getElementById('loadingState'),
     errorState: document.getElementById('errorState'),
     errorMessage: document.getElementById('errorMessage'),
+    truncatedNotice: document.getElementById('truncatedNotice'),
     currentWeather: document.getElementById('currentWeather'),
     chartsGrid: document.getElementById('chartsGrid'),
     noDataState: document.getElementById('noDataState'),
@@ -107,6 +108,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         showError(`No s'ha pogut llegir el canal de ThingSpeak (${e.message}). Comprova que és públic.`);
         return;
     }
+
+    if (!currentSchool.fields || !Object.keys(currentSchool.fields).length) {
+        showError('Aquesta estació no té camps amb nom a ThingSpeak. Cal que el centre posi nom als camps del canal per poder mostrar dades.');
+        return;
+    }
+
+    // Control de fallada: sense Chart.js no es poden dibuixar les gràfiques
+    if (typeof Chart === 'undefined') {
+        showError('No s\'han pogut carregar les llibreries de les gràfiques. Comprova la connexió i recarrega la pàgina.');
+        return;
+    }
     
     // Inicialitzar UI
     initializeUI();
@@ -157,11 +169,11 @@ function generateWeatherCards() {
     for (const [fieldKey, field] of Object.entries(fields)) {
         const iconClass = field.type || 'temp';
         html += `
-            <div class="weather-card" data-field="${fieldKey}">
+            <div class="weather-card" data-field="${escapeHtml(fieldKey)}">
                 <div class="weather-card-icon ${escapeHtml(iconClass)}">${escapeHtml(field.icon)}</div>
                 <div class="weather-card-content">
                     <h3>${escapeHtml(field.name)}</h3>
-                    <div class="weather-card-value" id="current_${fieldKey}">
+                    <div class="weather-card-value" id="current_${escapeHtml(fieldKey)}">
                         -- <span>${escapeHtml(field.unit)}</span>
                     </div>
                 </div>
@@ -181,13 +193,13 @@ function generateChartContainers() {
     
     for (const [fieldKey, field] of Object.entries(fields)) {
         html += `
-            <div class="chart-card" data-field="${fieldKey}">
+            <div class="chart-card" data-field="${escapeHtml(fieldKey)}">
                 <div class="chart-header">
                     <h3>${escapeHtml(field.icon)} ${escapeHtml(field.name)}</h3>
-                    <span class="chart-stats" id="stats_${fieldKey}"></span>
+                    <span class="chart-stats" id="stats_${escapeHtml(fieldKey)}"></span>
                 </div>
                 <div class="chart-container">
-                    <canvas id="chart_${fieldKey}"></canvas>
+                    <canvas id="chart_${escapeHtml(fieldKey)}" role="img" aria-label="Gràfica de ${escapeHtml(field.name)} (${escapeHtml(field.unit)})"></canvas>
                 </div>
             </div>
         `;
@@ -226,10 +238,12 @@ async function loadData({ silent = false } = {}) {
         
         if (!data.feeds || data.feeds.length === 0) {
             showNoData(true);
+            showTruncated(false);
             return;
         }
         
         // Actualitzar UI
+        showTruncated(!!data.truncated);
         updateCurrentWeather(data);
         updateCharts(data);
         updateLastUpdateTime();
@@ -495,7 +509,14 @@ function showLoading(show) {
 function showError(message) {
     elements.errorMessage.textContent = message;
     elements.errorState.style.display = '';
+    showTruncated(false);
     showLoading(false);
+}
+
+function showTruncated(show) {
+    if (elements.truncatedNotice) {
+        elements.truncatedNotice.style.display = show ? '' : 'none';
+    }
 }
 
 function hideError() {

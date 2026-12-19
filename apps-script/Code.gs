@@ -21,12 +21,20 @@ var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
 var DATA_PREFIX = 'd_';
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
-  'channelId', 'readApiKey', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
+  'channelId', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
 var DATA_COLS = ['created_at', 'field1', 'field2', 'field3', 'field4', 'field5', 'field6', 'field7', 'field8'];
 var TS_BASE = 'https://api.thingspeak.com';
 var MAX_HISTORY_ROWS = 20000;
 var RUN_BUDGET_MS = 4.5 * 60 * 1000; // l'script té 6 min; parem abans i continuem la propera hora
 var STATUS = { PENDING: 'pendent', APPROVED: 'aprovada', REJECTED: 'rebutjada', INACTIVE: 'inactiva', ERROR: 'error' };
+// Opcions exactes del select #cTopic de contacte.html (qualsevol altre valor es desa com a 'Altres')
+var CONTACT_TOPICS = [
+  'Dubte sobre l\'alta d\'una estació',
+  'Problema tècnic amb una estació',
+  'Proposta de col·laboració',
+  'Altres'
+];
+var CONTACT_MAX_PER_HOUR = 5; // màxim de missatges per hora i per correu
 
 // ============================================================
 // INSTAL·LACIÓ I MENÚ
@@ -139,8 +147,8 @@ function clearCache_() {
 /** Busca en les respostes la primera pregunta que contingui algun dels textos (sense accents/majúscules) */
 function pick_(namedValues, needles) {
   // Les paraules clau es proven per ordre (de la més específica a la més general) i, per a cadascuna,
-  // totes les preguntes. Així "nom de l'estació" guanya a "nom", que també apareix dins de
-  // "només si el canal és privat" (la pregunta de la Read API Key).
+  // totes les preguntes. Així "nom de l'estació" guanya a "nom" (que també apareix, p. ex., a
+  // "Nom del centre" o "Municipi").
   for (var i = 0; i < needles.length; i++) {
     var needle = norm_(needles[i]);
     for (var key in namedValues) {
@@ -199,11 +207,8 @@ function detectType_(name) {
   return 'generic';
 }
 
-function tsUrl_(path, apiKey, extra) {
-  var q = [];
-  if (apiKey) q.push('api_key=' + encodeURIComponent(apiKey));
-  if (extra) q.push(extra);
-  return TS_BASE + path + (q.length ? '?' + q.join('&') : '');
+function tsUrl_(path, extra) {
+  return TS_BASE + path + (extra ? '?' + extra : '');
 }
 
 /** Activador del formulari: valida el canal i afegeix la fila "pendent" */
@@ -220,7 +225,6 @@ function onFormSubmit(e) {
   while (existing.indexOf(id) !== -1) id = base + '-' + (n++);
 
   var channelId = pick_(nv, ['channel id', 'id del canal']).replace(/\D/g, '');
-  var readKey = pick_(nv, ['read api key', 'clau de lectura']);
   var placaLabel = pick_(nv, ['tipus de placa', 'placa']);
   var profile = profileFromLabel_(placaLabel);
   var placa = boardFromLabel_(placaLabel);
@@ -228,10 +232,10 @@ function onFormSubmit(e) {
 
   // Validació contra ThingSpeak
   try {
-    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', readKey, 'results=1'), { muteHttpExceptions: true });
+    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', 'results=1'), { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) {
       estat = 'error';
-      notes = 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.';
+      notes = addNote_(notes, 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.');
     } else {
       var info = JSON.parse(res.getContentText()).channel || {}; // feeds.json porta els noms dels camps a 'channel'
       // Sempre es desen els camps pel nom que tenen a ThingSpeak (sense mapa fix per posició)
@@ -246,25 +250,32 @@ function onFormSubmit(e) {
         if (type === 'generic' && um) def.unit = um[1];
         spec['field' + i] = def;
       }
-      if (Object.keys(spec).length) fields = JSON.stringify(spec);
-      else notes = 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.';
-      if (readKey) notes = 'Canal privat: la Read API Key serà pública a la web.';
+      if (Object.keys(spec).length) {
+        fields = JSON.stringify(spec);
+      } else {
+        estat = STATUS.ERROR;
+        notes = addNote_(notes, 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.');
+      }
     }
   } catch (err) {
     estat = 'error';
-    notes = 'No s\'ha pogut validar el canal: ' + err;
+    notes = addNote_(notes, 'No s\'ha pogut validar el canal: ' + err);
   }
 
   var coords = parseCoords_(pick_(nv, ['coordenades', 'latitud']), pick_(nv, ['longitud']));
-  if (coords.lat === '' || coords.lng === '') {
-    estat = 'error';
-    notes = (notes ? notes + ' ' : '') + 'Coordenades no vàlides: cal "latitud, longitud" (p. ex. 41.3416, 1.6356).';
+  var validCoords = typeof coords.lat === 'number' && isFinite(coords.lat) &&
+    typeof coords.lng === 'number' && isFinite(coords.lng) &&
+    coords.lat >= 40.5 && coords.lat <= 42.9 && coords.lng >= 0.1 && coords.lng <= 3.4;
+  if (!validCoords) {
+    estat = STATUS.ERROR;
+    notes = addNote_(notes, 'Coordenades no vàlides: cal "latitud, longitud" dins de Catalunya (p. ex. 41.3416, 1.6356).');
+    coords = { lat: '', lng: '' };
   }
 
   var row = {
     id: id, name: name, location: pick_(nv, ['municipi', 'localitat']), comarca: pick_(nv, ['comarca']),
     lat: coords.lat, lng: coords.lng,
-    website: pick_(nv, ['web']), profile: profile, channelId: channelId, readApiKey: readKey,
+    website: pick_(nv, ['web']), profile: profile, channelId: channelId,
     fields: fields, estat: estat, contacte: pick_(nv, ['correu', 'contacte', 'email']),
     dataAlta: new Date(), ultimaRecollida: '', notes: notes, placa: placa
   };
@@ -284,10 +295,20 @@ function safe_(v) {
   return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
 }
 
+/** Concatena una nota a les existents sense sobreescriure-les */
+function addNote_(notes, text) {
+  return notes ? notes + ' ' + text : text;
+}
+
 /** Accepta "41.3416, 1.6356" (còpia directa de Google Maps) o, per compatibilitat, latitud i longitud separades */
 function parseCoords_(first, second) {
-  var nums = String(first).match(/-?\d+(?:\.\d+)?/g) || [];
-  if (nums.length >= 2) return { lat: parseFloat(nums[0]), lng: parseFloat(nums[1]) };
+  var nums = String(first).match(/-?\d+(?:[.,]\d+)?/g) || [];
+  if (nums.length >= 2) {
+    return {
+      lat: parseFloat(nums[0].replace(',', '.')),
+      lng: parseFloat(nums[1].replace(',', '.'))
+    };
+  }
   return { lat: toNumber_(first), lng: toNumber_(second) };
 }
 
@@ -315,6 +336,13 @@ function isoUtc_(date) {
   return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
 }
 
+/** Instant (ms) d'un valor de data del full; buit o no vàlid → 0 (van primer) */
+function timestamp_(value) {
+  if (value === '' || value === null || value === undefined) return 0;
+  var t = new Date(value).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
 /** Activador horari: arxiva totes les estacions aprovades (amb límit de temps) */
 function collectAll() {
   var lock = LockService.getScriptLock();
@@ -322,8 +350,13 @@ function collectAll() {
   var t0 = Date.now();
   try {
     var stations = readStations_().filter(function (s) { return s.estat === STATUS.APPROVED; });
-    // Les que fa més temps que no es recullen, primer (així cap no es queda sense torn)
-    stations.sort(function (a, b) { return String(a.ultimaRecollida).localeCompare(String(b.ultimaRecollida)); });
+    // Les que fa més temps que no es recullen, primer (així cap no es queda sense torn).
+    // timestamp_ compara dates reals (no text) i posa les buides al davant.
+    stations.sort(function (a, b) {
+      var ta = timestamp_(a.ultimaRecollida), tb = timestamp_(b.ultimaRecollida);
+      if (ta !== tb) return ta - tb;
+      return String(a.id).localeCompare(String(b.id));
+    });
     var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_STATIONS);
     var colLast = STATION_COLS.indexOf('ultimaRecollida') + 1;
     var colNotes = STATION_COLS.indexOf('notes') + 1;
@@ -335,7 +368,8 @@ function collectAll() {
         sh.getRange(st._row, colLast).setValue(new Date());
       } catch (err) {
         console.error(st.id + ': ' + err);
-        sh.getRange(st._row, colNotes).setValue('Última recollida fallida: ' + err);
+        var prev = sh.getRange(st._row, colNotes).getValue();
+        sh.getRange(st._row, colNotes).setValue(addNote_(String(prev || ''), 'Última recollida fallida: ' + err));
       }
     }
   } finally {
@@ -376,7 +410,7 @@ function collectStation_(st, t0) {
   var cursor = start;
   for (var page = 0; page < 20; page++) {
     if (Date.now() - t0 > RUN_BUDGET_MS) break;
-    var url = tsUrl_('/channels/' + st.channelId + '/feeds.json', st.readApiKey,
+    var url = tsUrl_('/channels/' + st.channelId + '/feeds.json',
       'average=60&round=2&results=8000&start=' + encodeURIComponent(cursor));
     var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('ThingSpeak HTTP ' + res.getResponseCode());
@@ -396,16 +430,26 @@ function collectStation_(st, t0) {
   }
   if (!rows.length) return;
 
-  // Upsert: esborrem les files ja arxivades des de "start" i afegim les noves
-  if (lastRow > 1) {
-    var existing = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-    var firstDup = -1;
-    for (var k = 0; k < existing.length; k++) {
-      if (String(existing[k][0]) >= start) { firstDup = k; break; }
-    }
-    if (firstDup !== -1) sh.deleteRows(firstDup + 2, existing.length - firstDup);
+  // Upsert: reconstruïm el bloc final (files anteriors a "start" + noves) i l'escrivim
+  // abans d'esborrar res, perquè un error d'escriptura no faci perdre l'última hora.
+  var existing = lastRow > 1
+    ? sh.getRange(2, 1, lastRow - 1, DATA_COLS.length).getValues()
+    : [];
+  var firstDup = existing.length;
+  for (var k = 0; k < existing.length; k++) {
+    if (String(existing[k][0]) >= start) { firstDup = k; break; }
   }
-  sh.getRange(sh.getLastRow() + 1, 1, rows.length, DATA_COLS.length).setValues(rows);
+  var combined = existing.slice(0, firstDup).concat(rows);
+
+  // Ampliem la fulla si cal abans d'escriure (si no, quedaria a mitges per límit de files)
+  var neededRows = combined.length + 1;
+  if (sh.getMaxRows() < neededRows) sh.insertRowsAfter(sh.getMaxRows(), neededRows - sh.getMaxRows());
+
+  sh.getRange(2, 1, combined.length, DATA_COLS.length).setValues(combined);
+
+  // Només després d'escriure bé, esborrem les files antigues que sobren
+  var extra = existing.length - combined.length;
+  if (extra > 0) sh.deleteRows(2 + combined.length, extra);
 }
 
 // ============================================================
@@ -447,14 +491,17 @@ function clip_(t, n) {
 /** Desa un missatge del formulari de contacte i avisa l'administrador (ADMIN_EMAIL) */
 function saveContact_(d) {
   if (d.website) return { ok: true }; // camp parany: és un robot, ho ignorem sense avisar
-  var name = clip_(d.name, 100), email = clip_(d.email, 150), topic = clip_(d.topic, 80), msg = clip_(d.message, 3000);
+  var name = clip_(d.name, 100), email = clip_(d.email, 150), msg = clip_(d.message, 3000);
+  var topic = clip_(String(d.topic == null ? '' : d.topic).replace(/[\r\n]+/g, ' '), 80);
+  if (CONTACT_TOPICS.indexOf(topic) === -1) topic = 'Altres';
   if (!name || !msg || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Dades incompletes');
 
-  // Límit simple anti-spam: 30 missatges per hora en total
+  // Anti-spam per correu: màxim 5 missatges per hora per remitent
   var cache = CacheService.getScriptCache();
-  var n = parseInt(cache.get('contact_n') || '0', 10);
-  if (n >= 30) throw new Error('Massa missatges; torna-ho a provar més tard');
-  cache.put('contact_n', String(n + 1), 3600);
+  var emailKey = 'contact_' + email.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 120);
+  var n = parseInt(cache.get(emailKey) || '0', 10);
+  if (n >= CONTACT_MAX_PER_HOUR) throw new Error('Massa missatges; torna-ho a provar més tard');
+  cache.put(emailKey, String(n + 1), 3600);
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET_CONTACTS) || ss.insertSheet(SHEET_CONTACTS);
@@ -484,7 +531,6 @@ function publicStations_() {
       lat: s.lat === '' ? null : s.lat, lng: s.lng === '' ? null : s.lng,
       website: s.website, profile: s.profile, channelId: String(s.channelId), board: s.placa || ''
     };
-    if (s.readApiKey) o.readApiKey = String(s.readApiKey);
     if (s.fields) { try { o.fields = JSON.parse(s.fields); } catch (err) { /* ignora JSON mal format */ } }
     return o;
   }) };
@@ -492,23 +538,62 @@ function publicStations_() {
   return out;
 }
 
+/** Primera posició on timestamps[i] >= target (cerca binària; timestamps ordenats) */
+function lowerBound_(timestamps, target) {
+  var lo = 0, hi = timestamps.length;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (timestamps[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Primera posició on timestamps[i] > target (cerca binària; timestamps ordenats) */
+function upperBound_(timestamps, target) {
+  var lo = 0, hi = timestamps.length;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (timestamps[mid] <= target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 function history_(id, from, to) {
   var st = readStations_().filter(function (s) { return s.id === id && s.estat === STATUS.APPROVED; })[0];
   if (!st) throw new Error('Estació desconeguda o no aprovada');
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DATA_PREFIX + id);
-  if (!sh || sh.getLastRow() < 2) return { id: id, rows: [] };
+  if (!sh || sh.getLastRow() < 2) return { id: id, rows: [], truncated: false };
 
-  var fromIso = from || '0000', toIso = to || '9999';
-  var values = sh.getRange(2, 1, sh.getLastRow() - 1, DATA_COLS.length).getValues();
-  var rows = [];
-  for (var i = 0; i < values.length; i++) {
-    var ts = String(values[i][0]);
-    if (ts < fromIso || ts > toIso) continue;
-    var o = { created_at: ts };
-    for (var j = 1; j <= 8; j++) o['field' + j] = values[i][j] === '' ? null : values[i][j];
-    rows.push(o);
+  // El client envia ISO amb mil·lisegons i la fulla guarda segons: normalitzem per comparar text ISO
+  var fromIso = String(from || '0000').replace(/\.\d+Z$/, 'Z');
+  var toIso = String(to || '9999').replace(/\.\d+Z$/, 'Z');
+
+  // Només llegim la columna A per localitzar el rang amb cerca binària (les files estan ordenades)
+  var timestamps = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) {
+    return String(r[0]);
+  });
+  var startIdx = lowerBound_(timestamps, fromIso);
+  var endIdx = upperBound_(timestamps, toIso);
+  var count = endIdx - startIdx;
+  if (count <= 0) return { id: id, rows: [], truncated: false };
+
+  var truncated = count > MAX_HISTORY_ROWS;
+  if (truncated) {
+    startIdx = endIdx - MAX_HISTORY_ROWS;
+    count = MAX_HISTORY_ROWS;
   }
-  var truncated = rows.length > MAX_HISTORY_ROWS;
-  if (truncated) rows = rows.slice(rows.length - MAX_HISTORY_ROWS);
+
+  // Llegim només el bloc de files dins del rang
+  var values = sh.getRange(2 + startIdx, 1, count, DATA_COLS.length).getValues();
+  var rows = values.map(function (row) {
+    var o = { created_at: String(row[0]) };
+    for (var j = 1; j <= 8; j++) {
+      var v = row[j];
+      o['field' + j] = (v === '' || v === null || v === undefined) ? null : v;
+    }
+    return o;
+  });
   return { id: id, rows: rows, truncated: truncated };
 }

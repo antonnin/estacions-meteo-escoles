@@ -16,8 +16,8 @@
     <link rel="stylesheet" href="css/styles.css">
     
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js" integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws" crossorigin="anonymous"></script>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>">
@@ -97,6 +97,11 @@
             <div class="error-message" id="errorState" style="display: none;">
                 <span>⚠️</span>
                 <span id="errorMessage">Error en carregar les dades</span>
+            </div>
+
+            <!-- Truncated History Notice -->
+            <div class="truncated-notice" id="truncatedNotice" role="status" style="display: none;">
+                ⚠️ Només es mostren les dades més recents del període (límit de 20.000 registres).
             </div>
 
             <!-- Weather Summary Hero -->

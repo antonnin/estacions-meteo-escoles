@@ -106,7 +106,12 @@ function renderFilter() {
 
 /** Els enllaços #guia-… obren la guia ràpida corresponent (<details>) i hi fan scroll. */
 function openGuideFromHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  let id = location.hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch (_) {
+    // Hash mal format (p. ex. %ZZ): es fa servir el text literal sense llançar URIError
+  }
   const el = id && document.getElementById(id);
   if (el && el.tagName === "DETAILS") {
     el.open = true;

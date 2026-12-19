@@ -94,7 +94,7 @@ class ThingSpeakService {
      * @private
      */
     async _fetchAllChannelFeeds(school, startDate, endDate, forceAverage = null) {
-        const { channelId, readApiKey } = school.thingspeak;
+        const { channelId } = school.thingspeak;
         const baseUrl = `${this.baseUrl}/channels/${channelId}/feeds.json`;
         const pageSize = CONFIG.thingspeak.resultsPerRequest;
         const maxPages = CONFIG.thingspeak.maxPages || 10;
@@ -107,7 +107,6 @@ class ThingSpeakService {
 
         for (let page = 0; page < maxPages; page++) {
             const params = new URLSearchParams();
-            if (readApiKey && !readApiKey.startsWith('YOUR_')) params.append('api_key', readApiKey);
             params.append('results', pageSize);
             if (average) {
                 params.append('average', average);
@@ -116,7 +115,7 @@ class ThingSpeakService {
             if (cursor) params.append('start', this.formatDateForApi(cursor));
             if (endDate) params.append('end', this.formatDateForApi(endDate));
 
-            const response = await fetch(`${baseUrl}?${params.toString()}`);
+            const response = await fetch(`${baseUrl}?${params.toString()}`, { signal: Stations._timeout(15000) });
             if (!response.ok) {
                 if (page === 0) throw new Error(`Error HTTP: ${response.status}`);
                 console.warn(`⚠️ Error HTTP ${response.status} a la pàgina ${page}`);
@@ -163,11 +162,11 @@ class ThingSpeakService {
 
         await Stations.ensureFields(school);
 
-        const { channelId, readApiKey } = school.thingspeak;
-        const url = `${this.baseUrl}/channels/${channelId}/feeds/last.json${this.keyQuery(readApiKey)}`;
+        const { channelId } = school.thingspeak;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds/last.json`;
 
         try {
-            const response = await fetch(url);
+            const response = await fetch(url, { signal: Stations._timeout(10000) });
             if (!response.ok) {
                 throw new Error(`Error HTTP: ${response.status}`);
             }
@@ -188,13 +187,46 @@ class ThingSpeakService {
         const school = Stations.get(schoolId);
         if (!school) throw new Error(`Estació no trobada: ${schoolId}`);
         await Stations.ensureFields(school);
-        const { channelId, readApiKey } = school.thingspeak;
-        const key = this.keyQuery(readApiKey);
-        const url = `${this.baseUrl}/channels/${channelId}/feeds.json${key ? key + '&' : '?'}results=${count}`;
-        const response = await fetch(url, { signal: Stations._timeout(10000) });
+
+        // Caché curta (compartida amb la resta de peticions) per no repetir peticions seguides
+        const cacheKey = `recent_${schoolId}_${count}`;
+        const cached = this.getFromCache(cacheKey);
+        if (cached) return cached;
+
+        const { channelId } = school.thingspeak;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=${count}`;
+        const response = await this._fetchWithRetry(url);
         if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
         const data = await response.json();
-        return (data.feeds || []).map(f => this.processEntry(f, school));
+        const entries = (data.feeds || []).map(f => this.processEntry(f, school));
+        this.saveToCache(cacheKey, entries);
+        return entries;
+    }
+
+    /**
+     * Fetch amb timeout per intent i reintents davant de 429 (respecta Retry-After).
+     * Els reintents tenen una espera màxima per no bloquejar la interfície.
+     */
+    async _fetchWithRetry(url, { timeoutMs = 10000, retries = 2, baseDelayMs = 1000, maxDelayMs = 8000 } = {}) {
+        for (let attempt = 0; ; attempt++) {
+            const response = await fetch(url, { signal: Stations._timeout(timeoutMs) });
+            if (response.status !== 429 || attempt >= retries) return response;
+            const retryAfter = this._retryAfterMs(response.headers.get('Retry-After'));
+            const delay = retryAfter !== null
+                ? Math.min(retryAfter, maxDelayMs)
+                : Math.min(baseDelayMs * Math.pow(2, attempt), maxDelayMs);
+            console.warn(`⚠️ ThingSpeak 429; reintent en ${delay} ms (${attempt + 1}/${retries})`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+
+    /** Converteix Retry-After (segons o data HTTP) a mil·lisegons; null si no és vàlid */
+    _retryAfterMs(value) {
+        if (!value) return null;
+        const seconds = Number(value);
+        if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+        const date = Date.parse(value);
+        return isNaN(date) ? null : Math.max(0, date - Date.now());
     }
 
     /**
@@ -208,9 +240,9 @@ class ThingSpeakService {
             throw new Error(`Estació no trobada: ${schoolId}`);
         }
 
-        const { channelId, readApiKey } = school.thingspeak;
+        const { channelId } = school.thingspeak;
         // /channels/ID.json no porta els noms dels camps; feeds.json?results=1 els dona dins de "channel"
-        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1${readApiKey ? `&api_key=${encodeURIComponent(readApiKey)}` : ''}`;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1`;
 
         try {
             const response = await fetch(url, { signal: Stations._timeout(10000) });
@@ -270,10 +302,19 @@ class ThingSpeakService {
                 .filter(v => v !== null && v !== undefined && !isNaN(v));
             
             if (values.length > 0) {
+                // Bucle en lloc de Math.min/max(...values): el spread pot desbordar la pila amb 80.000 valors
+                let min = Infinity;
+                let max = -Infinity;
+                let sum = 0;
+                for (const v of values) {
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                    sum += v;
+                }
                 stats[fieldKey] = {
-                    min: Math.min(...values),
-                    max: Math.max(...values),
-                    avg: values.reduce((a, b) => a + b, 0) / values.length,
+                    min,
+                    max,
+                    avg: sum / values.length,
                     count: values.length,
                     current: values[values.length - 1]
                 };
@@ -283,11 +324,6 @@ class ThingSpeakService {
         });
 
         return stats;
-    }
-
-    /** Cadena `?api_key=` només si hi ha clau (els canals públics no la necessiten) */
-    keyQuery(readApiKey) {
-        return readApiKey && !readApiKey.startsWith('YOUR_') ? `?api_key=${readApiKey}` : '';
     }
 
     /** Un canal està configurat si té un channelId real */

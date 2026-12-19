@@ -213,6 +213,26 @@ class CataloniaMap {
         }, 150);
     }
     
+    /** Analitza un SVG i el valida abans d'inserir-lo al DOM (retorna el node <svg>) */
+    static parseSvgSegur(svgText) {
+        const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+        const root = doc.documentElement;
+        if (!root || root.localName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) {
+            throw new Error('L\'SVG del mapa no és vàlid.');
+        }
+        if (doc.querySelector('script, foreignObject, image')) {
+            throw new Error('L\'SVG del mapa conté elements no permesos.');
+        }
+        for (const el of doc.querySelectorAll('*')) {
+            for (const attr of el.attributes) {
+                if (/^on/i.test(attr.name)) {
+                    throw new Error('L\'SVG del mapa conté atributs no permesos.');
+                }
+            }
+        }
+        return root;
+    }
+
     async loadCatalunyaMap() {
         try {
             console.log('Loading Catalunya map...');
@@ -231,7 +251,11 @@ class CataloniaMap {
                 return;
             }
             
-            container.innerHTML = svgText;
+            // Es valida abans d'inserir: només un <svg> sense scripts, foreignObject,
+            // imatges ni atributs on* (si no, llança error i es mostra el missatge de fallback)
+            const svgEl = CataloniaMap.parseSvgSegur(svgText);
+            container.textContent = '';
+            container.appendChild(document.importNode(svgEl, true));
             console.log('SVG inserted into container');
             
             // Get the SVG element and apply our styles
@@ -381,7 +405,7 @@ class CataloniaMap {
                 </div>
                 <div class="sensor-selector">
                     ${Object.entries(this.sensorConfig).map(([type, c]) => `
-                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}" title="${c.name}" aria-label="${c.name}"><span>${c.icon}</span><span class="sensor-btn-nom">${c.name}</span></button>`).join('')}
+                    <button class="sensor-btn${type === this.currentSensor ? ' active' : ''}" data-sensor="${type}" title="${c.name}" aria-label="${c.name}" aria-pressed="${type === this.currentSensor ? 'true' : 'false'}"><span>${c.icon}</span><span class="sensor-btn-nom">${c.name}</span></button>`).join('')}
                 </div>
                 <p class="map-pista">👆 Clica una estació del mapa per veure'n les dades actuals. Des d'allà podràs obrir-ne l'històric i els gràfics.</p>
                 <div class="map-container">
@@ -405,8 +429,12 @@ class CataloniaMap {
         const sensorBtns = this.container.querySelectorAll('.sensor-btn');
         sensorBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
-                sensorBtns.forEach(b => b.classList.remove('active'));
+                sensorBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
                 btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
                 this.currentSensor = btn.dataset.sensor;
                 this.updateMarkers();
             });
@@ -423,20 +451,27 @@ class CataloniaMap {
             Object.entries(this.stationData || {}).filter(([id]) => ids.has(id)));
         this.renderStationList(stations);
 
-        // Una sola petició lleugera per estació (última lectura), totes en paral·lel;
-        // cada estació es pinta quan arriba la seva resposta, sense esperar les altres.
-        await Promise.all(stations.map(async (station) => {
-            try {
-                const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
-                if (feeds.length) this.stationData[station.id] = { feeds };
-                else delete this.stationData[station.id];
-            } catch (e) {
-                console.warn(`Sense dades de ${station.id}:`, e.message);
-                delete this.stationData[station.id];
-            } finally {
-                if (onProgress) onProgress();
+        // Una petició lleugera per estació, però amb una cua limitada (3 en paral·lel)
+        // per no superar els límits de ThingSpeak; cada estació es pinta quan arriba
+        // la seva resposta, sense esperar les altres.
+        const queue = stations.slice();
+        const concurrency = Math.min(3, queue.length);
+        const worker = async () => {
+            while (queue.length) {
+                const station = queue.shift();
+                try {
+                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
+                    if (feeds.length) this.stationData[station.id] = { feeds };
+                    else delete this.stationData[station.id];
+                } catch (e) {
+                    console.warn(`Sense dades de ${station.id}:`, e.message);
+                    delete this.stationData[station.id];
+                } finally {
+                    if (onProgress) onProgress();
+                }
             }
-        }));
+        };
+        await Promise.all(Array.from({ length: concurrency }, worker));
     }
 
     /** Refresca dades i marcadors (refresc periòdic de la portada) */
@@ -636,6 +671,8 @@ class CataloniaMap {
         
         markersGroup.innerHTML = '';
         this.markers = [];
+        const reducedMotion = typeof window !== 'undefined' && window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         
         for (const station of Stations.list()) {
             if (!station.coordinates) continue;
@@ -643,14 +680,19 @@ class CataloniaMap {
             const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             marker.setAttribute('class', 'map-marker');
             marker.setAttribute('data-station', station.id);
+            marker.setAttribute('tabindex', '0');
+            marker.setAttribute('role', 'button');
+            marker.setAttribute('aria-label', 'Estació: ' + station.name);
+            marker.setAttribute('focusable', 'true');
             marker.setAttribute('transform', `translate(${x}, ${y})`);
             marker.setAttribute('data-base-transform', `translate(${x}, ${y})`);
-            marker.innerHTML = `
-                <g class="marker-content">
+            const pulseHtml = reducedMotion ? '' : `
                     <circle class="marker-pulse" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5">
                         <animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/>
                         <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
-                    </circle>
+                    </circle>`;
+            marker.innerHTML = `
+                <g class="marker-content">${pulseHtml}
                     <circle class="marker-bg" r="16" fill="currentColor" filter="url(#markerShadow)"/>
                     <circle class="marker-inner" r="13" fill="white"/>
                     <text class="marker-value" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">--</text>
@@ -659,6 +701,12 @@ class CataloniaMap {
             `;
             marker.querySelector('.marker-label').textContent = station.name;
             marker.addEventListener('click', () => this.showStationInfo(station.id));
+            marker.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.showStationInfo(station.id);
+                }
+            });
             marker.style.cursor = 'pointer';
             markersGroup.appendChild(marker);
             this.markers.push({ element: marker, stationId: station.id });
@@ -669,6 +717,10 @@ class CataloniaMap {
     /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació */
     latestValue(stationId, type) {
         const station = Stations.get(stationId);
+        // Encara no sabem quins camps té (registre pendent o sense fields): hasField null
+        if (!station || !station.fields || station.fieldsPending) {
+            return { value: null, timestamp: null, hasField: null };
+        }
         const feeds = this.stationData[stationId]?.feeds || [];
         const key = Stations.fieldKeyFor(station, type);
         if (!key) return { value: null, timestamp: null, hasField: false };
@@ -731,6 +783,8 @@ class CataloniaMap {
                         span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${escapeHtml(config.unit)}</span> <span class="st-date">(${d})</span>`;
                     } else if (this._carregant && !this.stationData[stationId]) {
                         span.innerHTML = '<span class="st-muted">carregant…</span>';
+                    } else if (hasField === null || Stations.get(stationId)?.fieldsPending) {
+                        span.innerHTML = '<span class="st-muted">carregant…</span>';
                     } else if (!hasField) {
                         span.innerHTML = '<span class="st-muted">no mesura aquesta magnitud</span>';
                     } else if (!this.stationData[stationId]) {
@@ -777,7 +831,7 @@ class CataloniaMap {
             gradient.style.background = `linear-gradient(to right, ${config.colorScale.join(', ')})`;
         }
         
-        const decimals = this.currentSensor === 'field2' || this.currentSensor === 'field3' ? 0 : 1;
+        const decimals = config.decimals ?? 1;
         if (minLabel) {
             minLabel.textContent = `${this.formatNumber(min, decimals)}${config.unit}`;
         }

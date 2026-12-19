@@ -12,8 +12,9 @@
  *
  * Els títols de les preguntes contenen els textos que Code.gs reconeix
  * («Nom de l'estació», «Centre educatiu», «Municipi», «Comarca», «Coordenades»,
- * «Web del centre», «Tipus de placa», «Channel ID», «Read API Key»,
- * «Correu de contacte»). No els canviïs sense actualitzar Code.gs.
+ * «Web del centre», «Tipus de placa», «Channel ID», «Correu de contacte»).
+ * No els canviïs sense actualitzar Code.gs. El formulari només admet canals
+ * públics de ThingSpeak (no s'admeten canals privats).
  */
 function crearFormulari() {
   var form = FormApp.create('Alta d\'una estació meteorològica a la xarxa');
@@ -34,8 +35,8 @@ function crearFormulari() {
     .requireNumber()
     .build();
   var coordenades = FormApp.createTextValidation()
-    .setHelpText('Format: latitud, longitud (p. ex. 41.3416, 1.6356).')
-    .requireTextMatchesPattern('^\\s*-?\\d{1,2}(\\.\\d+)?\\s*,\\s*-?\\d{1,3}(\\.\\d+)?\\s*$')
+    .setHelpText('Format: latitud, longitud amb punt decimal (p. ex. 41.3416, 1.6356), dins de Catalunya.')
+    .requireTextMatchesPattern('^\\s*4[0-2](\\.\\d+)?\\s*,\\s*[0-3](\\.\\d+)?\\s*$')
     .build();
   var enter = FormApp.createTextValidation()
     .setHelpText('Introdueix només el número del canal.')
@@ -75,14 +76,9 @@ function crearFormulari() {
 
   form.addTextItem()
     .setTitle('Channel ID de ThingSpeak')
-    .setHelpText('Número del canal (el trobaràs a ThingSpeak → Channels → My Channels).')
+    .setHelpText('Número del canal (el trobaràs a ThingSpeak → Channels → My Channels). El canal ha de ser públic.')
     .setValidation(enter)
     .setRequired(true);
-
-  form.addTextItem()
-    .setTitle('Read API Key (només si el canal és privat)')
-    .setHelpText('Deixa-ho en blanc si el canal és públic. Mai no posis aquí la clau d\'ESCRIPTURA (Write API Key).')
-    .setRequired(false);
 
   // --- Contacte i consentiment ---
   form.addSectionHeaderItem().setTitle('Contacte i consentiment');

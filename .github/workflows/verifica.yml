@@ -1,0 +1,18 @@
+name: Verificacio
+
+on:
+  push:
+    branches: [main, paula]
+  pull_request:
+    branches: [main, paula]
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verificacio del projecte
+        run: node tools/verificacio/verifica.mjs

@@ -14,7 +14,8 @@ class HistoryService {
     }
 
     /**
-     * @returns {Promise<Array>} entrades { created_at, field1.. } (mitjanes horàries)
+     * @returns {Promise<{rows: Array, truncated: boolean}>} entrades { created_at, field1.. }
+     *   (mitjanes horàries) i si l'històric s'ha retallat pel límit de files
      */
     async fetch(stationId, startDate, endDate) {
         if (!this.enabled) throw new Error('Històric no configurat');
@@ -24,11 +25,11 @@ class HistoryService {
             from: startDate.toISOString(),
             to: endDate.toISOString(),
         });
-        const res = await fetch(`${CONFIG.api.url}?${params}`);
+        const res = await fetch(`${CONFIG.api.url}?${params}`, { signal: Stations._timeout(15000) });
         if (!res.ok) throw new Error(`Històric: HTTP ${res.status}`);
         const json = await res.json();
         if (json.error) throw new Error(`Històric: ${json.error}`);
-        return json.rows || [];
+        return { rows: json.rows || [], truncated: !!json.truncated };
     }
 }
 

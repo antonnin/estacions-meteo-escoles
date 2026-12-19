@@ -22,8 +22,6 @@ const CONFIG = {
         url: 'https://script.google.com/macros/s/AKfycbxc3ABXa7gEGNISD2muJ3c-zPvfkczqpE2cefziiH-uGTHvYRIRGy3Rh1hrC-SyicOa/exec',
         // URL del Google Form d'alta d'estacions (la de "incrustar", amb ?embedded=true)
         formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSczdOsUD-_hBLeXFSfCbdwRawMCyGHwxrtDB2ZTwSuyWIlFpw/viewform?embedded=true',
-        // Cache local del registre d'estacions (ms)
-        registryCacheTtl: 10 * 60 * 1000,
     },
 
     // ==========================================
@@ -120,40 +118,6 @@ const CONFIG = {
                 }
             }
         }
-    },
-
-    // ==========================================
-    // TEXTOS EN CATALÀ
-    // ==========================================
-    i18n: {
-        title: 'Estació Meteorològica Escolar',
-        subtitle: 'Projecte mentoria 4.0',
-        schools: 'Escoles',
-        viewData: 'Veure Dades',
-        temperature: 'Temperatura',
-        humidity: 'Humitat',
-        pressure: 'Pressió',
-        altitude: 'Altitud',
-        light: 'Lluminositat',
-        noise: 'Soroll',
-        uv: 'Índex UV',
-        rain: 'Pluja',
-        wind: 'Vent',
-        startDate: 'Data d\'inici',
-        endDate: 'Data de fi',
-        update: 'Actualitzar',
-        loading: 'Carregant dades...',
-        noData: 'No hi ha dades disponibles per aquest període',
-        error: 'Error en carregar les dades',
-        lastUpdate: 'Última actualització',
-        online: 'En línia',
-        offline: 'Fora de línia',
-        today: 'Avui',
-        yesterday: 'Ahir',
-        last7days: 'Últims 7 dies',
-        last30days: 'Últims 30 dies',
-        thisMonth: 'Aquest mes',
-        backToHome: '← Tornar a l\'inici',
     }
 };
 
