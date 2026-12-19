@@ -336,6 +336,11 @@ function isoUtc_(date) {
   return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
 }
 
+/** Inici de l'hora UTC (p. ex. 2026-12-19T14:00:00Z) */
+function isoHourUtc_(date) {
+  return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'");
+}
+
 /** Instant (ms) d'un valor de data del full; buit o no vàlid → 0 (van primer) */
 function timestamp_(value) {
   if (value === '' || value === null || value === undefined) return 0;
@@ -391,7 +396,12 @@ function dataSheet_(id) {
   return sh;
 }
 
-/** Descarrega mitjanes horàries noves i les afegeix a la fulla de l'estació */
+/**
+ * Descarrega els feeds crus (sense average) i calcula la mitjana horària pròpia:
+ * per a cada camp, mitjana dels valors numèrics presents (ignora buits, nuls,
+ * NaN i INF), de manera que les entrades disperses no dilueixen la mitjana.
+ * Una fila per hora UTC; les cel·les sense cap valor numèric queden buides.
+ */
 function collectStation_(st, t0) {
   var sh = dataSheet_(st.id);
   var archiveFrom = PropertiesService.getScriptProperties().getProperty('ARCHIVE_FROM') || '2025-01-01T00:00:00Z';
@@ -406,28 +416,49 @@ function collectStation_(st, t0) {
     if (start < archiveFrom) start = archiveFrom;
   }
 
-  var rows = [];
+  var buckets = {};
   var cursor = start;
   for (var page = 0; page < 20; page++) {
     if (Date.now() - t0 > RUN_BUDGET_MS) break;
     var url = tsUrl_('/channels/' + st.channelId + '/feeds.json',
-      'average=60&round=2&results=8000&start=' + encodeURIComponent(cursor));
+      'results=8000&start=' + encodeURIComponent(cursor));
     var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('ThingSpeak HTTP ' + res.getResponseCode());
     var feeds = JSON.parse(res.getContentText()).feeds || [];
     if (!feeds.length) break;
     feeds.forEach(function (f) {
-      var row = [f.created_at], any = false;
+      var date = new Date(f.created_at);
+      if (isNaN(date.getTime())) return;
+      var hour = isoHourUtc_(date);
+      var b = buckets[hour];
+      if (!b) {
+        b = { sums: [0, 0, 0, 0, 0, 0, 0, 0], counts: [0, 0, 0, 0, 0, 0, 0, 0], any: false };
+        buckets[hour] = b;
+      }
       for (var i = 1; i <= 8; i++) {
         var v = f['field' + i];
-        if (v === null || v === undefined || v === '') row.push('');
-        else { row.push(parseFloat(v)); any = true; }
+        if (v === null || v === undefined || v === '') continue;
+        var num = parseFloat(v);
+        if (!isFinite(num)) continue;
+        b.sums[i - 1] += num;
+        b.counts[i - 1]++;
+        b.any = true;
       }
-      if (any) rows.push(row);
     });
     if (feeds.length < 8000) break;
     cursor = isoUtc_(new Date(new Date(feeds[feeds.length - 1].created_at).getTime() + 1000));
   }
+
+  var rows = [];
+  Object.keys(buckets).sort().forEach(function (hour) {
+    var b = buckets[hour];
+    if (!b.any) return;
+    var row = [hour];
+    for (var i = 0; i < 8; i++) {
+      row.push(b.counts[i] ? Math.round((b.sums[i] / b.counts[i]) * 100) / 100 : '');
+    }
+    rows.push(row);
+  });
   if (!rows.length) return;
 
   // Upsert: reconstruïm el bloc final (files anteriors a "start" + noves) i l'escrivim

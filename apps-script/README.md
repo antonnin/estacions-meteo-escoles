@@ -6,7 +6,7 @@ Aquest script converteix un **full de càlcul de Google** en el «cervell» de l
 |---|---|
 | Alta d'estacions | Un **Google Form** escriu a la fulla `estacions`; l'script valida el canal de ThingSpeak i deixa la fila en estat `pendent`. |
 | Aprovació | Una persona responsable canvia `estat` a `aprovada` (o fa servir el menú **Estacions en xarxa → Aprovar les files seleccionades**). |
-| Històric | Cada hora l'script copia la mitjana horària de cada estació aprovada a una fulla `d_<id>`. Es pot graficar directament al full. |
+| Històric | Cada hora l'script copia la mitjana horària de cada estació aprovada a una fulla `d_<id>` (1 fila per hora UTC). La mitjana es calcula a partir dels feeds crus de ThingSpeak ignorant valors buits/no numèrics, tant per a canals multipublish com per als que envien un camp per actualització. Es pot graficar directament al full. |
 | Contacte | El formulari de `contacte.html` envia el missatge a la fulla `contactes` i, si hi ha `ADMIN_EMAIL`, te'l reenvia per correu (pots respondre directament). |
 | API per a la web | `?action=stations` (registre) i `?action=history` (històric). Mai exposa el correu de contacte. |
 
@@ -84,6 +84,7 @@ Per esborrar del tot una estació (p. ex. una alta de prova): a la fulla `estaci
 ## Dades i límits
 
 - Una fulla per estació amb la mitjana horària: unes 8.800 files/any (el límit d'un full és de 10 milions de cel·les).
+- La mitjana horària es calcula amb els feeds crus de ThingSpeak (no s'usa `average=60`, que divideix entre totes les entrades incloses les buides): per a cada camp es fa la mitjana només dels valors numèrics presents a l'hora, ignorant buits, nuls, `NaN` i `INF`; si un camp no té cap valor numèric, la cel·la queda buida. Sempre es desa **1 fila per hora** (hora UTC) i l'última hora parcial es refà a cada recollida amb l'upsert atòmic.
 - `ARCHIVE_FROM` (Propietats de l'script) fixa des de quan s'arxiva en donar d'alta una estació (per defecte `2025-01-01`).
 - `ADMIN_EMAIL` (Propietats de l'script, opcional): rep un correu a cada alta i a cada missatge de contacte.
 - Formulari de contacte: màxim 5 missatges per hora i per correu; el motiu es valida contra les opcions del formulari (`Altres` si no coincideix) i es netegen els salts de línia.
