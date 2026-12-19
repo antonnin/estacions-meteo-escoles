@@ -315,6 +315,13 @@ function isoUtc_(date) {
   return Utilities.formatDate(date, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
 }
 
+/** Instant (ms) d'un valor de data del full; buit o no vàlid → 0 (van primer) */
+function timestamp_(value) {
+  if (value === '' || value === null || value === undefined) return 0;
+  var t = new Date(value).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
 /** Activador horari: arxiva totes les estacions aprovades (amb límit de temps) */
 function collectAll() {
   var lock = LockService.getScriptLock();
@@ -322,8 +329,13 @@ function collectAll() {
   var t0 = Date.now();
   try {
     var stations = readStations_().filter(function (s) { return s.estat === STATUS.APPROVED; });
-    // Les que fa més temps que no es recullen, primer (així cap no es queda sense torn)
-    stations.sort(function (a, b) { return String(a.ultimaRecollida).localeCompare(String(b.ultimaRecollida)); });
+    // Les que fa més temps que no es recullen, primer (així cap no es queda sense torn).
+    // timestamp_ compara dates reals (no text) i posa les buides al davant.
+    stations.sort(function (a, b) {
+      var ta = timestamp_(a.ultimaRecollida), tb = timestamp_(b.ultimaRecollida);
+      if (ta !== tb) return ta - tb;
+      return String(a.id).localeCompare(String(b.id));
+    });
     var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_STATIONS);
     var colLast = STATION_COLS.indexOf('ultimaRecollida') + 1;
     var colNotes = STATION_COLS.indexOf('notes') + 1;
@@ -396,16 +408,26 @@ function collectStation_(st, t0) {
   }
   if (!rows.length) return;
 
-  // Upsert: esborrem les files ja arxivades des de "start" i afegim les noves
-  if (lastRow > 1) {
-    var existing = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-    var firstDup = -1;
-    for (var k = 0; k < existing.length; k++) {
-      if (String(existing[k][0]) >= start) { firstDup = k; break; }
-    }
-    if (firstDup !== -1) sh.deleteRows(firstDup + 2, existing.length - firstDup);
+  // Upsert: reconstruïm el bloc final (files anteriors a "start" + noves) i l'escrivim
+  // abans d'esborrar res, perquè un error d'escriptura no faci perdre l'última hora.
+  var existing = lastRow > 1
+    ? sh.getRange(2, 1, lastRow - 1, DATA_COLS.length).getValues()
+    : [];
+  var firstDup = existing.length;
+  for (var k = 0; k < existing.length; k++) {
+    if (String(existing[k][0]) >= start) { firstDup = k; break; }
   }
-  sh.getRange(sh.getLastRow() + 1, 1, rows.length, DATA_COLS.length).setValues(rows);
+  var combined = existing.slice(0, firstDup).concat(rows);
+
+  // Ampliem la fulla si cal abans d'escriure (si no, quedaria a mitges per límit de files)
+  var neededRows = combined.length + 1;
+  if (sh.getMaxRows() < neededRows) sh.insertRowsAfter(sh.getMaxRows(), neededRows - sh.getMaxRows());
+
+  sh.getRange(2, 1, combined.length, DATA_COLS.length).setValues(combined);
+
+  // Només després d'escriure bé, esborrem les files antigues que sobren
+  var extra = existing.length - combined.length;
+  if (extra > 0) sh.deleteRows(2 + combined.length, extra);
 }
 
 // ============================================================
