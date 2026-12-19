@@ -423,20 +423,27 @@ class CataloniaMap {
             Object.entries(this.stationData || {}).filter(([id]) => ids.has(id)));
         this.renderStationList(stations);
 
-        // Una sola petició lleugera per estació (última lectura), totes en paral·lel;
-        // cada estació es pinta quan arriba la seva resposta, sense esperar les altres.
-        await Promise.all(stations.map(async (station) => {
-            try {
-                const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
-                if (feeds.length) this.stationData[station.id] = { feeds };
-                else delete this.stationData[station.id];
-            } catch (e) {
-                console.warn(`Sense dades de ${station.id}:`, e.message);
-                delete this.stationData[station.id];
-            } finally {
-                if (onProgress) onProgress();
+        // Una petició lleugera per estació, però amb una cua limitada (3 en paral·lel)
+        // per no superar els límits de ThingSpeak; cada estació es pinta quan arriba
+        // la seva resposta, sense esperar les altres.
+        const queue = stations.slice();
+        const concurrency = Math.min(3, queue.length);
+        const worker = async () => {
+            while (queue.length) {
+                const station = queue.shift();
+                try {
+                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
+                    if (feeds.length) this.stationData[station.id] = { feeds };
+                    else delete this.stationData[station.id];
+                } catch (e) {
+                    console.warn(`Sense dades de ${station.id}:`, e.message);
+                    delete this.stationData[station.id];
+                } finally {
+                    if (onProgress) onProgress();
+                }
             }
-        }));
+        };
+        await Promise.all(Array.from({ length: concurrency }, worker));
     }
 
     /** Refresca dades i marcadors (refresc periòdic de la portada) */

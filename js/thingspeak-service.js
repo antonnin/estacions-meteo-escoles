@@ -188,13 +188,47 @@ class ThingSpeakService {
         const school = Stations.get(schoolId);
         if (!school) throw new Error(`Estació no trobada: ${schoolId}`);
         await Stations.ensureFields(school);
+
+        // Caché curta (compartida amb la resta de peticions) per no repetir peticions seguides
+        const cacheKey = `recent_${schoolId}_${count}`;
+        const cached = this.getFromCache(cacheKey);
+        if (cached) return cached;
+
         const { channelId, readApiKey } = school.thingspeak;
         const key = this.keyQuery(readApiKey);
         const url = `${this.baseUrl}/channels/${channelId}/feeds.json${key ? key + '&' : '?'}results=${count}`;
-        const response = await fetch(url, { signal: Stations._timeout(10000) });
+        const response = await this._fetchWithRetry(url);
         if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
         const data = await response.json();
-        return (data.feeds || []).map(f => this.processEntry(f, school));
+        const entries = (data.feeds || []).map(f => this.processEntry(f, school));
+        this.saveToCache(cacheKey, entries);
+        return entries;
+    }
+
+    /**
+     * Fetch amb timeout per intent i reintents davant de 429 (respecta Retry-After).
+     * Els reintents tenen una espera màxima per no bloquejar la interfície.
+     */
+    async _fetchWithRetry(url, { timeoutMs = 10000, retries = 2, baseDelayMs = 1000, maxDelayMs = 8000 } = {}) {
+        for (let attempt = 0; ; attempt++) {
+            const response = await fetch(url, { signal: Stations._timeout(timeoutMs) });
+            if (response.status !== 429 || attempt >= retries) return response;
+            const retryAfter = this._retryAfterMs(response.headers.get('Retry-After'));
+            const delay = retryAfter !== null
+                ? Math.min(retryAfter, maxDelayMs)
+                : Math.min(baseDelayMs * Math.pow(2, attempt), maxDelayMs);
+            console.warn(`⚠️ ThingSpeak 429; reintent en ${delay} ms (${attempt + 1}/${retries})`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+
+    /** Converteix Retry-After (segons o data HTTP) a mil·lisegons; null si no és vàlid */
+    _retryAfterMs(value) {
+        if (!value) return null;
+        const seconds = Number(value);
+        if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+        const date = Date.parse(value);
+        return isNaN(date) ? null : Math.max(0, date - Date.now());
     }
 
     /**
