@@ -6,8 +6,8 @@
   "scripts": {
     "check": "node tools/verificacio/verifica.mjs",
     "check:ps": "powershell -ExecutionPolicy Bypass -File tools/verificacio/verifica.ps1",
-    "serve": "python -m http.server 8000",
-    "serve:py3": "python3 -m http.server 8000"
+    "serve": "node tools/serve.mjs 8000",
+    "serve:python": "python -m http.server 8000"
   },
   "keywords": [
     "weather",
