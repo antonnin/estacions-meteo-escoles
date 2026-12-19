@@ -139,8 +139,10 @@ function clearCache_() {
 /** Busca en les respostes la primera pregunta que contingui algun dels textos (sense accents/majúscules) */
 function pick_(namedValues, needles) {
   // Les paraules clau es proven per ordre (de la més específica a la més general) i, per a cadascuna,
-  // totes les preguntes. Així "nom de l'estació" guanya a "nom", que també apareix dins de
-  // "només si el canal és privat" (la pregunta de la Read API Key).
+  // totes les preguntes. Així "nom de l'estació" guanya a "nom" (que també apareix, p. ex., a
+  // "Nom del centre" o "Municipi").
+  // Nota: la pregunta de la Read API Key ja no existeix al formulari, però es continua llegint
+  // ("read api key" / "clau de lectura") per compatibilitat amb respostes antigues i canals privats.
   for (var i = 0; i < needles.length; i++) {
     var needle = norm_(needles[i]);
     for (var key in namedValues) {

@@ -27,9 +27,10 @@ La web només **llegeix** d'aquí; les plaques continuen enviant a ThingSpeak (c
    | **Web del centre** | Text curt | No |
    | **Tipus de placa** | Llista: `micro:bit amb kit IoT`, `ESP32`, `Personalitzada` | Sí |
    | **Channel ID** de ThingSpeak | Text curt | Sí |
-   | **Read API Key** (només si el canal és privat) | Text curt | No |
    | **Correu de contacte** | Text curt | Sí |
    | Accepto que les dades siguin públiques i que l'estació no recull dades personals | Casella | Sí |
+
+   > **Nota:** el formulari només admet canals **públics** de ThingSpeak. Si cal donar d'alta un canal privat, s'ha d'afegir manualment a la fulla `estacions` (la columna `readApiKey` es manté per compatibilitat amb estacions privades existents i respostes antigues).
 
 2. A la pestanya **Respostes** del formulari, prem **Enllaça amb Fulls de càlcul** i crea un full nou. Aquest és el full de càlcul del projecte.
 
@@ -51,11 +52,13 @@ La web només **llegeix** d'aquí; les plaques continuen enviant a ThingSpeak (c
 
 ## Fulla `estacions`
 
-`id, name, location, comarca, lat, lng, website, profile, channelId, readApiKey, fields, estat, contacte, dataAlta, ultimaRecollida, notes`
+`id, name, location, comarca, lat, lng, website, profile, placa, channelId, readApiKey, fields, estat, contacte, dataAlta, ultimaRecollida, notes`
 
 - `estat`: `pendent` → `aprovada` (visible a la web), `rebutjada` o `inactiva`. `error` = canal no validat (mira `notes`).
 - `profile`: `estandard` o `personalitzat` (`microbit-iot` i `esp32` són identificadors antics equivalents a `estandard`) (vegeu `js/boards.js`).
-- `fields`: només perfil personalitzat; JSON amb el tipus de cada camp detectat pels noms de ThingSpeak. Es pot editar a mà.
+- `placa`: etiqueta de la placa (`micro:bit`, `ESP32`, `Personalitzada`…) per mostrar-la a la web i fer estadística.
+- `fields`: per a tots els perfils; JSON amb el tipus de cada camp detectat pels noms de ThingSpeak. Es pot editar a mà.
+- `readApiKey`: es manté per compatibilitat amb estacions privades existents; les altes del formulari només admeten canals públics.
 - `contacte` i `notes` **no** surten mai per l'API.
 
 ## Donar de baixa una estació inoperativa

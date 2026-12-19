@@ -27,23 +27,21 @@ function ageText(date) {
 async function checkChannel() {
     const out = document.getElementById('chResult');
     const id = document.getElementById('chId').value.trim();
-    const key = document.getElementById('chKey').value.trim();
     if (!/^\d+$/.test(id)) { out.innerHTML = '<p>⚠️ El Channel ID són només xifres.</p>'; return; }
     out.innerHTML = '<p>Comprovant…</p>';
-    const q = key ? `?api_key=${encodeURIComponent(key)}` : '';
     const lines = [];
     try {
         // feeds.json (results=1) porta l'objecte "channel" amb els noms dels camps i l'última lectura;
         // /channels/ID.json només dona un resum del canal, sense els noms dels camps.
-        const infoRes = await fetch(`https://api.thingspeak.com/channels/${id}/feeds.json?results=1${key ? `&api_key=${encodeURIComponent(key)}` : ''}`, { signal: timeoutSignal(10000) });
+        const infoRes = await fetch(`https://api.thingspeak.com/channels/${id}/feeds.json?results=1`, { signal: timeoutSignal(10000) });
         if (!infoRes.ok) {
-            out.innerHTML = `<p>❌ No es pot llegir el canal (HTTP ${infoRes.status}). Comprova l'ID i que el canal sigui <strong>públic</strong> (o posa la Read API Key).</p>`;
+            out.innerHTML = `<p>❌ No es pot llegir el canal (HTTP ${infoRes.status}). Comprova l'ID i que el canal sigui <strong>públic</strong>.</p>`;
             return;
         }
         const data = await infoRes.json();
         const info = data.channel || {};
         lines.push(`✅ Canal trobat: <strong>${esc(info.name || id)}</strong>`);
-        lines.push(key ? '⚠️ Canal privat: la Read API Key quedarà visible a la web. És millor fer el canal públic.' : '✅ Canal públic (no cal cap clau).');
+        lines.push('✅ Canal públic (no cal cap clau).');
 
         const fields = [];
         for (let i = 1; i <= 8; i++) if (info[`field${i}`]) fields.push([`field${i}`, info[`field${i}`]]);
