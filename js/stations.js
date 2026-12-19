@@ -136,7 +136,7 @@ const Stations = {
                 ? { lat: Number(raw.lat), lng: Number(raw.lng) } : null,
             profile,
             board: String(raw.board || ''),
-            thingspeak: { channelId: String(raw.channelId), readApiKey: raw.readApiKey || '' },
+            thingspeak: { channelId: String(raw.channelId) },
             active: raw.active !== false && raw.active !== 'FALSE' && raw.active !== 'no',
             fields: null,
             fieldsPending: false,

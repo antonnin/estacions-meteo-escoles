@@ -20,6 +20,8 @@
 var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
 var DATA_PREFIX = 'd_';
+// Nota: 'readApiKey' és una columna heretada (sempre buida) que es manté per no desplaçar
+// les columnes del full existent; ja no s'admeten canals privats.
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
   'channelId', 'readApiKey', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
 var DATA_COLS = ['created_at', 'field1', 'field2', 'field3', 'field4', 'field5', 'field6', 'field7', 'field8'];
@@ -141,8 +143,6 @@ function pick_(namedValues, needles) {
   // Les paraules clau es proven per ordre (de la més específica a la més general) i, per a cadascuna,
   // totes les preguntes. Així "nom de l'estació" guanya a "nom" (que també apareix, p. ex., a
   // "Nom del centre" o "Municipi").
-  // Nota: la pregunta de la Read API Key ja no existeix al formulari, però es continua llegint
-  // ("read api key" / "clau de lectura") per compatibilitat amb respostes antigues i canals privats.
   for (var i = 0; i < needles.length; i++) {
     var needle = norm_(needles[i]);
     for (var key in namedValues) {
@@ -201,11 +201,8 @@ function detectType_(name) {
   return 'generic';
 }
 
-function tsUrl_(path, apiKey, extra) {
-  var q = [];
-  if (apiKey) q.push('api_key=' + encodeURIComponent(apiKey));
-  if (extra) q.push(extra);
-  return TS_BASE + path + (q.length ? '?' + q.join('&') : '');
+function tsUrl_(path, extra) {
+  return TS_BASE + path + (extra ? '?' + extra : '');
 }
 
 /** Activador del formulari: valida el canal i afegeix la fila "pendent" */
@@ -222,7 +219,6 @@ function onFormSubmit(e) {
   while (existing.indexOf(id) !== -1) id = base + '-' + (n++);
 
   var channelId = pick_(nv, ['channel id', 'id del canal']).replace(/\D/g, '');
-  var readKey = pick_(nv, ['read api key', 'clau de lectura']);
   var placaLabel = pick_(nv, ['tipus de placa', 'placa']);
   var profile = profileFromLabel_(placaLabel);
   var placa = boardFromLabel_(placaLabel);
@@ -230,7 +226,7 @@ function onFormSubmit(e) {
 
   // Validació contra ThingSpeak
   try {
-    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', readKey, 'results=1'), { muteHttpExceptions: true });
+    var res = UrlFetchApp.fetch(tsUrl_('/channels/' + channelId + '/feeds.json', 'results=1'), { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) {
       estat = 'error';
       notes = addNote_(notes, 'Canal no accessible (HTTP ' + res.getResponseCode() + '). Comprova l\'ID i que sigui públic.');
@@ -254,7 +250,6 @@ function onFormSubmit(e) {
         estat = STATUS.ERROR;
         notes = addNote_(notes, 'El canal no té camps amb nom: posa nom a cada camp a ThingSpeak.');
       }
-      if (readKey) notes = addNote_(notes, 'Canal privat: la Read API Key serà pública a la web.');
     }
   } catch (err) {
     estat = 'error';
@@ -274,7 +269,7 @@ function onFormSubmit(e) {
   var row = {
     id: id, name: name, location: pick_(nv, ['municipi', 'localitat']), comarca: pick_(nv, ['comarca']),
     lat: coords.lat, lng: coords.lng,
-    website: pick_(nv, ['web']), profile: profile, channelId: channelId, readApiKey: readKey,
+    website: pick_(nv, ['web']), profile: profile, channelId: channelId, readApiKey: '',
     fields: fields, estat: estat, contacte: pick_(nv, ['correu', 'contacte', 'email']),
     dataAlta: new Date(), ultimaRecollida: '', notes: notes, placa: placa
   };
@@ -409,7 +404,7 @@ function collectStation_(st, t0) {
   var cursor = start;
   for (var page = 0; page < 20; page++) {
     if (Date.now() - t0 > RUN_BUDGET_MS) break;
-    var url = tsUrl_('/channels/' + st.channelId + '/feeds.json', st.readApiKey,
+    var url = tsUrl_('/channels/' + st.channelId + '/feeds.json',
       'average=60&round=2&results=8000&start=' + encodeURIComponent(cursor));
     var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('ThingSpeak HTTP ' + res.getResponseCode());
@@ -527,7 +522,6 @@ function publicStations_() {
       lat: s.lat === '' ? null : s.lat, lng: s.lng === '' ? null : s.lng,
       website: s.website, profile: s.profile, channelId: String(s.channelId), board: s.placa || ''
     };
-    if (s.readApiKey) o.readApiKey = String(s.readApiKey);
     if (s.fields) { try { o.fields = JSON.parse(s.fields); } catch (err) { /* ignora JSON mal format */ } }
     return o;
   }) };

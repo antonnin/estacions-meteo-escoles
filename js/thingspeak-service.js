@@ -94,7 +94,7 @@ class ThingSpeakService {
      * @private
      */
     async _fetchAllChannelFeeds(school, startDate, endDate, forceAverage = null) {
-        const { channelId, readApiKey } = school.thingspeak;
+        const { channelId } = school.thingspeak;
         const baseUrl = `${this.baseUrl}/channels/${channelId}/feeds.json`;
         const pageSize = CONFIG.thingspeak.resultsPerRequest;
         const maxPages = CONFIG.thingspeak.maxPages || 10;
@@ -107,7 +107,6 @@ class ThingSpeakService {
 
         for (let page = 0; page < maxPages; page++) {
             const params = new URLSearchParams();
-            if (readApiKey && !readApiKey.startsWith('YOUR_')) params.append('api_key', readApiKey);
             params.append('results', pageSize);
             if (average) {
                 params.append('average', average);
@@ -163,8 +162,8 @@ class ThingSpeakService {
 
         await Stations.ensureFields(school);
 
-        const { channelId, readApiKey } = school.thingspeak;
-        const url = `${this.baseUrl}/channels/${channelId}/feeds/last.json${this.keyQuery(readApiKey)}`;
+        const { channelId } = school.thingspeak;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds/last.json`;
 
         try {
             const response = await fetch(url, { signal: Stations._timeout(10000) });
@@ -194,9 +193,8 @@ class ThingSpeakService {
         const cached = this.getFromCache(cacheKey);
         if (cached) return cached;
 
-        const { channelId, readApiKey } = school.thingspeak;
-        const key = this.keyQuery(readApiKey);
-        const url = `${this.baseUrl}/channels/${channelId}/feeds.json${key ? key + '&' : '?'}results=${count}`;
+        const { channelId } = school.thingspeak;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=${count}`;
         const response = await this._fetchWithRetry(url);
         if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
         const data = await response.json();
@@ -242,9 +240,9 @@ class ThingSpeakService {
             throw new Error(`Estació no trobada: ${schoolId}`);
         }
 
-        const { channelId, readApiKey } = school.thingspeak;
+        const { channelId } = school.thingspeak;
         // /channels/ID.json no porta els noms dels camps; feeds.json?results=1 els dona dins de "channel"
-        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1${readApiKey ? `&api_key=${encodeURIComponent(readApiKey)}` : ''}`;
+        const url = `${this.baseUrl}/channels/${channelId}/feeds.json?results=1`;
 
         try {
             const response = await fetch(url, { signal: Stations._timeout(10000) });
@@ -326,11 +324,6 @@ class ThingSpeakService {
         });
 
         return stats;
-    }
-
-    /** Cadena `?api_key=` només si hi ha clau (els canals públics no la necessiten) */
-    keyQuery(readApiKey) {
-        return readApiKey && !readApiKey.startsWith('YOUR_') ? `?api_key=${readApiKey}` : '';
     }
 
     /** Un canal està configurat si té un channelId real */

@@ -14,7 +14,7 @@
  * («Nom de l'estació», «Centre educatiu», «Municipi», «Comarca», «Coordenades»,
  * «Web del centre», «Tipus de placa», «Channel ID», «Correu de contacte»).
  * No els canviïs sense actualitzar Code.gs. El formulari només admet canals
- * públics de ThingSpeak (els canals privats s'han d'afegir manualment al full).
+ * públics de ThingSpeak (no s'admeten canals privats).
  */
 function crearFormulari() {
   var form = FormApp.create('Alta d\'una estació meteorològica a la xarxa');
