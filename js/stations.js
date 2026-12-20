@@ -122,6 +122,8 @@ const Stations = {
         // El perfil estàndard només és de reserva si el canal no es pot llegir.
         if (!fieldsSpec || !Object.keys(fieldsSpec).length) fieldsSpec = null;
 
+        const lat = (raw.lat === '' || raw.lat == null) ? NaN : Number(raw.lat);
+        const lng = (raw.lng === '' || raw.lng == null) ? NaN : Number(raw.lng);
         const station = {
             id: String(raw.id),
             name: raw.name || raw.id,
@@ -132,8 +134,7 @@ const Stations = {
             icon: raw.icon || '🌦️',
             color,
             gradient: `linear-gradient(135deg, ${color} 0%, ${this.shade(color)} 100%)`,
-            coordinates: (raw.lat !== '' && raw.lat != null && raw.lng !== '' && raw.lng != null)
-                ? { lat: Number(raw.lat), lng: Number(raw.lng) } : null,
+            coordinates: (Number.isFinite(lat) && Number.isFinite(lng)) ? { lat, lng } : null,
             profile,
             board: String(raw.board || ''),
             thingspeak: { channelId: String(raw.channelId) },
@@ -173,8 +174,15 @@ const Stations = {
      */
     async ensureFields(station) {
         if (!station || station.fields) return station;
+        station.fieldsError = null;
         let info = {};
-        try { info = await thingSpeakService.fetchChannelInfo(station.id); } catch (e) { info = {}; }
+        try {
+            info = await thingSpeakService.fetchChannelInfo(station.id);
+        } catch (e) {
+            // No amaguem l'error: el dashboard el mostra en lloc de dir que el canal no té noms
+            station.fieldsError = (e && e.message) || String(e);
+            info = {};
+        }
         const spec = {};
         for (let i = 1; i <= 8; i++) {
             const label = info[`field${i}`];

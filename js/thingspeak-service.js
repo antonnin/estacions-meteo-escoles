@@ -168,7 +168,7 @@ class ThingSpeakService {
             if (cursor) params.append('start', this.formatDateForApi(cursor));
             if (endDate) params.append('end', this.formatDateForApi(endDate));
 
-            const response = await fetch(`${baseUrl}?${params.toString()}`, { signal: Stations._timeout(15000) });
+            const response = await this._fetchWithRetry(`${baseUrl}?${params.toString()}`, { timeoutMs: 15000 });
             if (!response.ok) {
                 if (page === 0) throw new Error(`Error HTTP: ${response.status}`);
                 console.warn(`⚠️ Error HTTP ${response.status} a la pàgina ${page}`);
@@ -242,8 +242,10 @@ class ThingSpeakService {
     /**
      * Últimes N lectures (més recent al final). Serveix perquè cada magnitud
      * trobi el seu últim valor encara que la placa no envii tots els camps a cada escriptura.
+     * Per defecte 200 entrades: en una placa que publica cada ~20 s cobreix més d'1 h,
+     * i el mapa filtra igualment els valors per la finestra de 24 h (latestValue).
      */
-    async fetchRecentEntries(schoolId, count = 30) {
+    async fetchRecentEntries(schoolId, count = 200) {
         const school = Stations.get(schoolId);
         if (!school) throw new Error(`Estació no trobada: ${schoolId}`);
         await Stations.ensureFields(school);

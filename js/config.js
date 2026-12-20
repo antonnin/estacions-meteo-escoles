@@ -33,7 +33,7 @@ const CONFIG = {
         updateInterval: 60000,   // Refresc automàtic del dashboard (ms)
         cacheTtl: 30000,         // Cache en memòria de peticions (ms); < updateInterval
         maxPages: 10,            // Límit de seguretat de pàgines per petició
-        // Mitjanes de ThingSpeak segons la durada del rang (hores → minuts de mitjana).
+        // Finestres d'agregació al client segons la durada del rang (hores → minuts de mitjana).
         averageTiers: [
             { maxHours: 36,  average: null },  // fins a 1,5 dies: dades crues
             { maxHours: 96,  average: 10 },

@@ -460,7 +460,7 @@ class CataloniaMap {
             while (queue.length) {
                 const station = queue.shift();
                 try {
-                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
+                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 200);
                     if (feeds.length) this.stationData[station.id] = { feeds };
                     else delete this.stationData[station.id];
                 } catch (e) {
@@ -714,7 +714,7 @@ class CataloniaMap {
         this.updateMarkerScales();
     }
     
-    /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació */
+    /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació (sobre les últimes 200 entrades) */
     latestValue(stationId, type) {
         const station = Stations.get(stationId);
         // Encara no sabem quins camps té (registre pendent o sense fields): hasField null
@@ -775,9 +775,15 @@ class CataloniaMap {
         // Llista d'estacions: valor actual o motiu per què no n'hi ha
         const listElem = document.getElementById('school-list');
         if (listElem) {
+            // Indexem els estats pel data-station-id (evita querySelector amb IDs sense escapar)
+            const statusEls = new Map();
+            listElem.querySelectorAll('li[data-station-id]').forEach(li => {
+                const span = li.querySelector('.school-status-value');
+                if (span) statusEls.set(li.dataset.stationId, span);
+            });
             values.concat(Stations.list().filter(st => !st.coordinates).map(st => ({ stationId: st.id, ...this.latestValue(st.id, type) })))
                 .forEach(({ stationId, value, timestamp, hasField }) => {
-                    const span = listElem.querySelector(`li[data-station-id="${stationId}"] .school-status-value`);
+                    const span = statusEls.get(stationId);
                     if (!span) return;
                     if (Number.isFinite(value)) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });

@@ -1597,6 +1597,7 @@ body {
         gap: 12px;
         transform: translateY(-100%);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         transition: all var(--transition);
         border-top: 1px solid var(--border-color);
@@ -1605,6 +1606,7 @@ body {
     .nav.open {
         transform: translateY(0);
         opacity: 1;
+        visibility: visible;
         pointer-events: all;
     }
     

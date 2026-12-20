@@ -21,8 +21,12 @@ function escapeHtml(t) {
     return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function toggleMenu() {
-    document.getElementById('mainNav').classList.toggle('open');
+function toggleMenu(btn) {
+    const nav = document.getElementById('mainNav');
+    if (!nav) return;
+    const open = nav.classList.toggle('open');
+    const button = btn || document.querySelector('.mobile-menu-btn');
+    if (button) button.setAttribute('aria-expanded', String(open));
 }
 
 (function renderLayout() {
@@ -41,7 +45,7 @@ function toggleMenu() {
                         <span>${SITE.tagline}</span>
                     </div>
                 </a>
-                <button class="mobile-menu-btn" onclick="toggleMenu()" aria-label="Menú">☰</button>
+                <button type="button" class="mobile-menu-btn" onclick="toggleMenu(this)" aria-label="Menú" aria-controls="mainNav" aria-expanded="false">☰</button>
                 <nav class="nav" id="mainNav">
                     ${SITE.nav.map(n => `<a href="${n.href}" class="nav-link${n.id === page ? ' active' : ''}"${n.id === page ? ' aria-current="page"' : ''}>${n.label}</a>`).join('\n                    ')}
                 </nav>

@@ -105,7 +105,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         await Stations.ensureFields(currentSchool);
     } catch (e) {
-        showError(`No s'ha pogut llegir el canal de ThingSpeak (${e.message}). Comprova que és públic.`);
+        showError(`No s'ha pogut llegir el canal de ThingSpeak (${e.message}). Comprova que el Channel ID és correcte i que el canal és públic.`);
+        return;
+    }
+    if (currentSchool.fieldsError) {
+        showError(`No s'ha pogut llegir el canal de ThingSpeak (${currentSchool.fieldsError}). Comprova que el Channel ID és correcte i que el canal és públic.`);
         return;
     }
 
@@ -258,7 +262,7 @@ async function loadData({ silent = false } = {}) {
         console.error('Error carregant dades:', error);
         // En un refresc automàtic no tapem les dades ja mostrades amb un error passatger
         if (!silent || !currentData) {
-            showError(`Error: ${error.message}. Comprova que el canal és públic o que la clau API és correcta.`);
+            showError(`Error: ${error.message}. Comprova que el canal és públic i la connexió.`);
         }
     } finally {
         if (requestId === lastRequestId) isLoading = false;
