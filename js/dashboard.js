@@ -21,8 +21,8 @@ let lastRequestId = 0;
  * Format number with comma as decimal separator (European format)
  */
 function formatNumber(value, decimals = 1) {
-    if (value === null || value === undefined || isNaN(value)) return '--';
-    return value.toFixed(decimals).replace('.', ',');
+    if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return '--';
+    return Number(value).toFixed(decimals).replace('.', ',');
 }
 
 // Elements DOM

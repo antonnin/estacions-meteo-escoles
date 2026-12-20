@@ -34,7 +34,7 @@ class DataStorage {
                     data: filteredFeeds.map(feed => ({
                         timestamp: feed.timestamp,
                         value: feed[fieldKey]
-                    })).filter(item => item.value !== null && item.value !== undefined)
+                    })).filter(item => Number.isFinite(item.value))
                 };
             });
         }
@@ -58,7 +58,7 @@ class DataStorage {
         Object.keys(school.fields).forEach(fieldKey => {
             const values = feeds
                 .map(f => f[fieldKey])
-                .filter(v => v !== null && v !== undefined && !isNaN(v));
+                .filter(v => Number.isFinite(v));
             
             if (values.length > 0) {
                 // Bucle en lloc de Math.min/max(...values): el spread pot desbordar la pila amb 80.000 valors
