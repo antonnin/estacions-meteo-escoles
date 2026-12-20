@@ -23,6 +23,7 @@ var SHEET_STATIONS = 'estacions';
 var SHEET_CONTACTS = 'contactes';
 var SHEET_ALERTS = 'avisos';
 var DATA_PREFIX = 'd_';
+var ID_RE = /^[a-z0-9-]{1,60}$/;
 var ALERT_COLS = ['id', 'tipus', 'actiu', 'data_inici', 'data_fi'];
 var STATION_COLS = ['id', 'name', 'location', 'comarca', 'lat', 'lng', 'website', 'profile',
   'channelId', 'fields', 'estat', 'contacte', 'dataAlta', 'ultimaRecollida', 'notes', 'placa'];
@@ -227,9 +228,12 @@ function onFormSubmit(e) {
     ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return r[0]; }) : [];
 
   var name = pick_(nv, ['nom de l\'estacio', 'nom estacio', 'nom']);
-  var base = slug_(name) || 'estacio';
+  // Base de l'id: màxim 36 caràcters (deixa lloc al sufix -2, -3…) i mínim 2
+  var base = slug_(name).substring(0, 36).replace(/-+$/, '');
+  if (base.length < 2) base = base ? 'estacio-' + base : 'estacio';
   var id = base, n = 2;
   while (existing.indexOf(id) !== -1) id = base + '-' + (n++);
+  var idValid = ID_RE.test(id);
 
   var channelId = pick_(nv, ['channel id', 'id del canal']).replace(/\D/g, '');
   var placaLabel = pick_(nv, ['tipus de placa', 'placa']);
@@ -277,6 +281,10 @@ function onFormSubmit(e) {
     estat = STATUS.ERROR;
     notes = addNote_(notes, 'Coordenades no vàlides: cal "latitud, longitud" dins de Catalunya (p. ex. 41.3416, 1.6356).');
     coords = { lat: '', lng: '' };
+  }
+  if (!idValid) {
+    estat = STATUS.ERROR;
+    notes = addNote_(notes, 'Identificador no vàlid: «' + id + '». Cal revisar el nom de l\'estació.');
   }
 
   var row = {
@@ -355,6 +363,17 @@ function timestamp_(value) {
   return isNaN(t) ? 0 : t;
 }
 
+/**
+ * Normalitza una cel·la de data de la columna A: si és un objecte Date (cel·la
+ * sense format text) el converteix a ISO UTC; si és text, el retalla.
+ */
+function normalizeTimestampCell_(value) {
+  if (value && Object.prototype.toString.call(value) === '[object Date]') {
+    return isNaN(value.getTime()) ? '' : isoUtc_(value);
+  }
+  return (value === null || value === undefined) ? '' : String(value).trim();
+}
+
 /** Activador horari: arxiva totes les estacions aprovades (amb límit de temps) */
 function collectAll() {
   var lock = LockService.getScriptLock();
@@ -377,7 +396,7 @@ function collectAll() {
     for (var i = 0; i < stations.length; i++) {
       if (Date.now() - t0 > RUN_BUDGET_MS) { console.warn('Temps esgotat; la resta, a la propera execució'); break; }
       var st = stations[i];
-      var collected = { rows: [], nonNumeric: {} };
+      var collected = { rows: [], nonNumeric: {}, lastFeedMs: 0 };
       try {
         collected = collectStation_(st, t0);
         sh.getRange(st._row, colLast).setValue(new Date());
@@ -399,7 +418,7 @@ function collectAll() {
 }
 
 function dataSheet_(id) {
-  if (!/^[a-z0-9-]{2,40}$/.test(id)) throw new Error('Identificador no vàlid: ' + id);
+  if (!ID_RE.test(id)) throw new Error('Identificador no vàlid: ' + id);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var name = DATA_PREFIX + id;
   var sh = ss.getSheetByName(name);
@@ -434,6 +453,7 @@ function collectStation_(st, t0) {
 
   var buckets = {};
   var nonNumeric = {}; // camps amb valor present però no numèric (p. ex. INF) → primer exemple
+  var lastFeedMs = 0; // última marca de temps dels feeds descarregats (per estalviar feeds/last.json)
   var cursor = start;
   for (var page = 0; page < 20; page++) {
     if (Date.now() - t0 > RUN_BUDGET_MS) break;
@@ -446,6 +466,7 @@ function collectStation_(st, t0) {
     feeds.forEach(function (f) {
       var date = new Date(f.created_at);
       if (isNaN(date.getTime())) return;
+      if (date.getTime() > lastFeedMs) lastFeedMs = date.getTime();
       var hour = isoHourUtc_(date);
       var b = buckets[hour];
       if (!b) {
@@ -480,7 +501,7 @@ function collectStation_(st, t0) {
     }
     rows.push(row);
   });
-  if (!rows.length) return { rows: [], nonNumeric: nonNumeric };
+  if (!rows.length) return { rows: [], nonNumeric: nonNumeric, lastFeedMs: lastFeedMs };
 
   // Upsert: reconstruïm el bloc final (files anteriors a "start" + noves) i l'escrivim
   // abans d'esborrar res, perquè un error d'escriptura no faci perdre l'última hora.
@@ -503,7 +524,7 @@ function collectStation_(st, t0) {
   var extra = existing.length - combined.length;
   if (extra > 0) sh.deleteRows(2 + combined.length, extra);
 
-  return { rows: rows, nonNumeric: nonNumeric };
+  return { rows: rows, nonNumeric: nonNumeric, lastFeedMs: lastFeedMs };
 }
 
 // ============================================================
@@ -652,10 +673,13 @@ function stationFields_(st) {
 /**
  * Comprova si l'última lectura de ThingSpeak (feeds/last.json) té més de les hores
  * indicades. Si la consulta falla, fa servir l'última fila de la fulla d_<id>.
- * Retorna el text del problema o null si tot va bé (o no hi ha cap referència).
+ * Si no hi ha cap referència (estació que no ha enviat mai dades), fa servir dataAlta.
+ * Si freshFeedMs (de collectStation_) és fresc, evita la petició feeds/last.json.
+ * Retorna el text del problema o null si tot va bé (o l'alta és recent).
  */
-function detectNoData_(st, hours) {
+function detectNoData_(st, hours, freshFeedMs) {
   var cutoffMs = hours * 3600 * 1000;
+  if (freshFeedMs && Date.now() - freshFeedMs <= cutoffMs) return null;
   var lastTs = 0;
   var fromSheet = false;
   try {
@@ -677,7 +701,15 @@ function detectNoData_(st, hours) {
       if (ts) { lastTs = ts; fromSheet = true; }
     }
   }
-  if (!lastTs) return null;
+  if (!lastTs) {
+    var altaTs = timestamp_(st && st.dataAlta);
+    if (!altaTs) return null;
+    var ageAlta = Date.now() - altaTs;
+    if (ageAlta <= cutoffMs) return null;
+    var horesAlta = Math.round(ageAlta / 3600000 * 10) / 10;
+    return 'No ha enviat cap dada des de l\'alta (fa ' + fmtNum_(horesAlta) + ' hores; data d\'alta: ' +
+      isoUtc_(new Date(altaTs)) + ').';
+  }
   var age = Date.now() - lastTs;
   if (age <= cutoffMs) return null;
   var hores = Math.round(age / 3600000 * 10) / 10;
@@ -820,7 +852,7 @@ function checkStationAlerts_(st, collected, ctx, noDataHours) {
   var conditions = {};
   var details = {};
 
-  var noData = detectNoData_(st, noDataHours);
+  var noData = detectNoData_(st, noDataHours, collected && collected.lastFeedMs);
   details[ALERT_TYPES.NO_DATA] = noData ? [noData] : [];
   conditions[ALERT_TYPES.NO_DATA] = !!noData;
 
@@ -981,31 +1013,69 @@ function history_(id, from, to) {
   // El client envia ISO amb mil·lisegons i la fulla guarda segons: normalitzem per comparar text ISO
   var fromIso = String(from || '0000').replace(/\.\d+Z$/, 'Z');
   var toIso = String(to || '9999').replace(/\.\d+Z$/, 'Z');
+  var isoRe = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
-  // Només llegim la columna A per localitzar el rang amb cerca binària (les files estan ordenades)
-  var timestamps = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) {
-    return String(r[0]);
-  });
-  var startIdx = lowerBound_(timestamps, fromIso);
-  var endIdx = upperBound_(timestamps, toIso);
-  var count = endIdx - startIdx;
-  if (count <= 0) return { id: id, rows: [], truncated: false };
-
-  var truncated = count > MAX_HISTORY_ROWS;
-  if (truncated) {
-    startIdx = endIdx - MAX_HISTORY_ROWS;
-    count = MAX_HISTORY_ROWS;
+  // Normalitzem la columna A (Dates → ISO UTC, text → trim) i comprovem que sigui creixent i homogeni
+  var rawTimestamps = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+  var timestamps = rawTimestamps.map(function (r) { return normalizeTimestampCell_(r[0]); });
+  var ordered = true;
+  for (var i = 0; i < timestamps.length; i++) {
+    if (!isoRe.test(timestamps[i]) || (i > 0 && timestamps[i] < timestamps[i - 1])) {
+      ordered = false;
+      break;
+    }
   }
 
-  // Llegim només el bloc de files dins del rang
-  var values = sh.getRange(2 + startIdx, 1, count, DATA_COLS.length).getValues();
-  var rows = values.map(function (row) {
-    var o = { created_at: String(row[0]) };
-    for (var j = 1; j <= 8; j++) {
-      var v = row[j];
-      o['field' + j] = (v === '' || v === null || v === undefined) ? null : v;
+  var rows = [];
+  var truncated = false;
+  if (ordered) {
+    // Files ordenades i ISO: cerca binària i llegim només el bloc del rang
+    var startIdx = lowerBound_(timestamps, fromIso);
+    var endIdx = upperBound_(timestamps, toIso);
+    var count = endIdx - startIdx;
+    if (count <= 0) return { id: id, rows: [], truncated: false };
+    truncated = count > MAX_HISTORY_ROWS;
+    if (truncated) {
+      startIdx = endIdx - MAX_HISTORY_ROWS;
+      count = MAX_HISTORY_ROWS;
     }
-    return o;
-  });
+    var values = sh.getRange(2 + startIdx, 1, count, DATA_COLS.length).getValues();
+    rows = values.map(function (row) {
+      var o = { created_at: normalizeTimestampCell_(row[0]) };
+      for (var j = 1; j <= 8; j++) {
+        var v = row[j];
+        o['field' + j] = (v === '' || v === null || v === undefined) ? null : v;
+      }
+      return o;
+    });
+  } else {
+    // Files desordenades o amb formats no homogenis: passada lineal sobre tota la fulla
+    var all = sh.getRange(2, 1, sh.getLastRow() - 1, DATA_COLS.length).getValues();
+    var fromMs = new Date(fromIso).getTime();
+    var toMs = new Date(toIso).getTime();
+    for (var k = 0; k < all.length; k++) {
+      var raw = all[k][0];
+      var ts = normalizeTimestampCell_(raw);
+      var include;
+      if (isoRe.test(ts)) {
+        include = ts >= fromIso && ts <= toIso;
+      } else {
+        var t = timestamp_(raw);
+        if (!t) continue;
+        include = (isNaN(fromMs) || t >= fromMs) && (isNaN(toMs) || t <= toMs);
+      }
+      if (!include) continue;
+      var o = { created_at: ts };
+      for (var j = 1; j <= 8; j++) {
+        var v = all[k][j];
+        o['field' + j] = (v === '' || v === null || v === undefined) ? null : v;
+      }
+      rows.push(o);
+    }
+    if (rows.length > MAX_HISTORY_ROWS) {
+      rows = rows.slice(rows.length - MAX_HISTORY_ROWS);
+      truncated = true;
+    }
+  }
   return { id: id, rows: rows, truncated: truncated };
 }

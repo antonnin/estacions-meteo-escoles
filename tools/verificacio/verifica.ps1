@@ -31,8 +31,10 @@ if ($node) {
   Add-Err "Node no trobat: no es pot comprovar la sintaxi JS (instal·la Node o afegeix-lo al PATH)."
 }
 
-# 2) JSON
+# 2) JSON (INC-048: també el fragment de la plantilla de guia si existeix)
 $jsonFiles = @('data/stations.json','data/recursos.json','data/congressos.json','package.json')
+$fragmentJson = 'docs/plantilla-guia/recursos-fragment.json'
+if (Test-Path (Join-Path $root $fragmentJson)) { $jsonFiles += $fragmentJson }
 foreach ($rel in $jsonFiles) {
   $p = Join-Path $root $rel
   if (-not (Test-Path $p)) { Add-Err "JSON manca: $rel"; continue }
@@ -43,7 +45,12 @@ foreach ($rel in $jsonFiles) {
 # 3) Referències locals en HTML/CSS/JS (src/href/url/fetch simples)
 function Check-Ref($fromFile, $ref) {
   if (-not $ref) { return }
-  if ($ref -match '^(https?:|mailto:|data:|#|javascript:)') { return }
+  $ref = $ref.Trim()
+  if ($ref -match '^javascript:') {
+    Add-Err "Referència javascript: no permesa: $([System.IO.Path]::GetFileName($fromFile)) -> $ref"
+    return
+  }
+  if ($ref -match '^(https?:|mailto:|data:|#)') { return }
   $clean = $ref.Split('#')[0].Split('?')[0]
   if (-not $clean) { return }
   $base = Split-Path $fromFile -Parent
@@ -72,7 +79,8 @@ foreach ($f in $cssFiles) {
   foreach ($m in $matches) {
     $ref = ($m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value).Trim()
     if (-not $ref) { continue }
-    if ($ref -match '^(https?:|data:|#|javascript:|mailto:)') { continue }
+    if ($ref -match '^javascript:') { Add-Err "Referència javascript: no permesa: css/$($f.Name) -> url($ref)"; continue }
+    if ($ref -match '^(https?:|data:|#|mailto:)') { continue }
     $clean = $ref.Split('#')[0].Split('?')[0]
     if (-not $clean) { continue }
     if (-not (Test-Path (Join-Path $root $clean)) -and -not (Test-Path (Join-Path (Split-Path $f.FullName -Parent) $clean))) {
@@ -152,12 +160,132 @@ if ($null -ne $rulesBoards -and $null -ne $rulesCodegs) {
   if (-not $divergent) { Add-Ok "Paritat real de regles detectFieldType / detectType_ ($($rulesBoards.Count) regles)" }
 }
 
+# 5b) Paritat CONTACT_TOPICS <-> contacte.html (INC-048)
+function Get-JsStringArray($src, $name) {
+  $bm = [regex]::Match($src, "$name\s*=\s*\[([\s\S]*?)\];")
+  if (-not $bm.Success) { return $null }
+  $list = New-Object System.Collections.Generic.List[string]
+  foreach ($m in [regex]::Matches($bm.Groups[1].Value, "'((?:\\.|[^'\\])*)'")) {
+    $val = $m.Groups[1].Value -replace "\\'", "'" -replace '\\\\', '\'
+    $list.Add($val)
+  }
+  return ,$list
+}
+$topicsGs = Get-JsStringArray $codegs 'CONTACT_TOPICS'
+$contact = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'contacte.html')
+$sel = [regex]::Match($contact, "(?is)<select\b[^>]*\bid\s*=\s*[""']cTopic[""'][^>]*>([\s\S]*?)</select>")
+if ($null -eq $topicsGs) {
+  Add-Err "Paritat CONTACT_TOPICS: no s'han pogut extreure de apps-script/Code.gs"
+} elseif (-not $sel.Success) {
+  Add-Err "Paritat CONTACT_TOPICS: no s'ha trobat el select #cTopic a contacte.html"
+} else {
+  $topicsHtml = New-Object System.Collections.Generic.List[string]
+  foreach ($m in [regex]::Matches($sel.Groups[1].Value, "(?is)<option\b([^>]*)>([\s\S]*?)</option>")) {
+    $attrs = $m.Groups[1].Value
+    $valM = [regex]::Match($attrs, "\bvalue\s*=\s*(?:""([^""]*)""|'([^']*)')")
+    if ($valM.Success) {
+      $opt = if ($valM.Groups[1].Success) { $valM.Groups[1].Value } else { $valM.Groups[2].Value }
+    } else {
+      $opt = [System.Net.WebUtility]::HtmlDecode(($m.Groups[2].Value -replace '<[^>]*>', '')).Trim()
+    }
+    $topicsHtml.Add($opt)
+  }
+  $topicsDiff = $topicsGs.Count -ne $topicsHtml.Count
+  if (-not $topicsDiff) {
+    for ($i = 0; $i -lt $topicsGs.Count; $i++) {
+      if ($topicsGs[$i] -ne $topicsHtml[$i]) { $topicsDiff = $true; break }
+    }
+  }
+  if ($topicsDiff) {
+    Add-Err "Paritat CONTACT_TOPICS: Code.gs [$($topicsGs -join ' | ')] no coincideix amb contacte.html [$($topicsHtml -join ' | ')]"
+  } else {
+    Add-Ok "Paritat CONTACT_TOPICS <-> contacte.html ($($topicsGs.Count) opcions)"
+  }
+}
+
+# 5c) Paritat ALERT_LIMITS <-> FIELD_TYPES (INC-048)
+function Get-ObjectKeys($src, $name) {
+  $bm = [regex]::Match($src, "(?:var|const|let)\s+$name\s*=\s*\{([\s\S]*?)\n\};")
+  if (-not $bm.Success) { return $null }
+  $list = New-Object System.Collections.Generic.List[string]
+  foreach ($m in [regex]::Matches($bm.Groups[1].Value, '([a-z][a-z0-9_]*)\s*:\s*\{')) { $list.Add($m.Groups[1].Value) }
+  return ,$list
+}
+$fieldTypeKeys = Get-ObjectKeys $boards 'FIELD_TYPES'
+$alertLimitKeys = Get-ObjectKeys $codegs 'ALERT_LIMITS'
+if ($null -eq $fieldTypeKeys -or $fieldTypeKeys.Count -eq 0) {
+  Add-Err "Paritat ALERT_LIMITS: FIELD_TYPES buit o absent a js/boards.js"
+} elseif ($null -eq $alertLimitKeys) {
+  Add-Err "Paritat ALERT_LIMITS: no s'ha pogut extreure ALERT_LIMITS de apps-script/Code.gs"
+} else {
+  $alertDiff = $false
+  foreach ($k in $fieldTypeKeys) { if ($alertLimitKeys -notcontains $k) { Add-Err "Paritat ALERT_LIMITS: falta '$k' (definit a FIELD_TYPES)"; $alertDiff = $true } }
+  foreach ($k in $alertLimitKeys) { if ($fieldTypeKeys -notcontains $k) { Add-Err "Paritat ALERT_LIMITS: clau desconeguda '$k' (no és a FIELD_TYPES)"; $alertDiff = $true } }
+  if (-not $alertDiff) { Add-Ok "Paritat ALERT_LIMITS <-> FIELD_TYPES ($($fieldTypeKeys.Count) tipus)" }
+}
+
+# 5d) Accessibilitat HTML bàsica (INC-048)
+$a11yFiles = @(Get-ChildItem -Path $root -Filter *.html -File)
+$plantilla = Join-Path $root 'docs/plantilla-guia/plantilla-guia.html'
+if (Test-Path $plantilla) { $a11yFiles += Get-Item $plantilla }
+$a11yErr = $false
+foreach ($f in $a11yFiles) {
+  $rel = $f.FullName.Substring($root.Path.Length + 1)
+  $c = Get-Content -Raw -Encoding UTF8 $f.FullName
+  $h1Count = [regex]::Matches($c, '(?i)<h1\b').Count
+  if ($h1Count -ne 1) { Add-Err "Accessibilitat: $rel ha de tenir exactament un <h1> (té $h1Count)"; $a11yErr = $true }
+  foreach ($im in [regex]::Matches($c, '(?is)<img\b[^>]*>')) {
+    if ($im.Value -notmatch '(?i)\balt\s*=') {
+      $snippet = $im.Value.Substring(0, [Math]::Min(80, $im.Value.Length))
+      Add-Err "Accessibilitat: $rel té un <img> sense alt: $snippet"
+      $a11yErr = $true
+    }
+  }
+}
+$layout = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'js/layout.js')
+$menuBtn = [regex]::Match($layout, '(?is)<button\b[^>]*mobile-menu-btn[^>]*>')
+if (-not $menuBtn.Success) {
+  Add-Err "Accessibilitat: js/layout.js no genera el botó mobile-menu-btn"
+  $a11yErr = $true
+} else {
+  if ($menuBtn.Value -notmatch '(?i)\baria-expanded\b') { Add-Err "Accessibilitat: botó del menú a js/layout.js sense aria-expanded"; $a11yErr = $true }
+  if ($menuBtn.Value -notmatch '(?i)\baria-controls\b') { Add-Err "Accessibilitat: botó del menú a js/layout.js sense aria-controls"; $a11yErr = $true }
+}
+$estacio = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'estacio.html')
+if (($estacio -notmatch '(?i)\brole\s*=\s*["'']alert["'']') -or ($estacio -notmatch '(?i)\baria-live\s*=')) {
+  Add-Err 'Accessibilitat: estacio.html ha de tenir role="alert" i aria-live en els estats'
+  $a11yErr = $true
+}
+if (-not $a11yErr) { Add-Ok "Accessibilitat HTML comprovada ($($a11yFiles.Count) fitxers: h1/alt/menú/estats)" }
+
+# 5e) Ordre de scripts a les pàgines principals (INC-048)
+$expectedScripts = @{
+  'index.html' = @('js/layout.js','js/config.js','js/boards.js','js/stations.js','js/thingspeak-service.js','js/catalonia-map.js')
+  'estacio.html' = @('js/layout.js','js/config.js','js/boards.js','js/stations.js','js/thingspeak-service.js','js/history-service.js','js/data-source.js','js/data-storage.js','js/charts.js','js/dashboard.js')
+  'alta.html' = @('js/layout.js','js/guia-nav.js','js/config.js','js/boards.js','js/alta.js')
+}
+$scriptErr = $false
+foreach ($rel in @('index.html','estacio.html','alta.html')) {
+  $c = Get-Content -Raw -Encoding UTF8 (Join-Path $root $rel)
+  $actual = @()
+  foreach ($m in [regex]::Matches($c, '(?is)<script\b[^>]*\bsrc\s*=\s*["'']([^"'']+)["''][^>]*>')) {
+    $src = $m.Groups[1].Value
+    if ($src -like 'js/*') { $actual += $src }
+  }
+  $expected = $expectedScripts[$rel]
+  if (($actual -join '|') -ne ($expected -join '|')) {
+    Add-Err "Ordre de scripts: $rel té [$($actual -join ', ')], esperat [$($expected -join ', ')]"
+    $scriptErr = $true
+  }
+}
+if (-not $scriptErr) { Add-Ok 'Ordre de scripts comprovat (index, estacio, alta)' }
+
 # 6) Secrets evidents (INC-028, amb exclusions i fals positiu corregit)
 $secretPatterns = @('AIza[0-9A-Za-z\-_]{20,}', 'BEGIN PRIVATE KEY', 'xox[baprs]-', 'ghp_[A-Za-z0-9]{20,}', 'api_key=[A-Za-z0-9]{16}\b')
 $scanFiles = Get-ChildItem -Path $root -Recurse -File | Where-Object {
   $_.FullName -notmatch '\\(\.git|node_modules|\.opencode|docs\\seguiment|safata)\\' -and
   $_.FullName -notmatch '\\tools\\verificacio\\verifica\.(mjs|ps1)$' -and
-  $_.Extension -in '.js','.html','.json','.gs','.md','.yml','.yaml','.ps1','.css'
+  $_.Extension -in '.js','.html','.json','.gs','.md','.yml','.yaml','.ps1','.css','.txt','.py'
 }
 foreach ($f in $scanFiles) {
   $c = Get-Content -Raw -Encoding UTF8 $f.FullName -ErrorAction SilentlyContinue

@@ -34,8 +34,12 @@ for (const rel of ['apps-script/Code.gs', 'apps-script/CrearFormulari.gs']) {
   } catch (e) { err(`GS syntax: ${rel}: ${e.message}`); }
 }
 
-// 2) JSON
-for (const rel of ['data/stations.json','data/recursos.json','data/congressos.json','package.json']) {
+// 2) JSON (INC-048: també el fragment de la plantilla de guia si existeix)
+const jsonFiles = ['data/stations.json','data/recursos.json','data/congressos.json','package.json'];
+if (fs.existsSync(path.join(root, 'docs/plantilla-guia/recursos-fragment.json'))) {
+  jsonFiles.push('docs/plantilla-guia/recursos-fragment.json');
+}
+for (const rel of jsonFiles) {
   const p = path.join(root, rel);
   try { JSON.parse(fs.readFileSync(p, 'utf8')); ok(`JSON vàlid: ${rel}`); }
   catch (e) { err(`JSON invàlid: ${rel}: ${e.message}`); }
@@ -46,8 +50,9 @@ const htmlFiles = fs.readdirSync(root).filter(f => f.endsWith('.html'));
 for (const f of htmlFiles) {
   const c = fs.readFileSync(path.join(root, f), 'utf8');
   for (const m of c.matchAll(/(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)')/g)) {
-    const ref = m[1] ?? m[2];
-    if (/^(https?:|mailto:|data:|#|javascript:)/.test(ref)) continue;
+    const ref = (m[1] ?? m[2]).trim();
+    if (/^javascript:/i.test(ref)) { err(`Referència javascript: no permesa: ${f} -> ${ref}`); continue; }
+    if (/^(https?:|mailto:|data:|#)/.test(ref)) continue;
     const clean = ref.split('#')[0].split('?')[0];
     if (!clean) continue;
     const p1 = path.join(root, clean);
@@ -65,7 +70,9 @@ if (fs.existsSync(cssDir)) {
     const c = fs.readFileSync(path.join(cssDir, f), 'utf8');
     for (const m of c.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"\s]+))\s*\)/g)) {
       const ref = (m[1] ?? m[2] ?? m[3] ?? '').trim();
-      if (!ref || /^(https?:|data:|#|javascript:|mailto:)/.test(ref)) continue;
+      if (!ref) continue;
+      if (/^javascript:/i.test(ref)) { err(`Referència javascript: no permesa: css/${f} -> url(${ref})`); continue; }
+      if (/^(https?:|data:|#|mailto:)/.test(ref)) continue;
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
       if (!fs.existsSync(path.join(cssDir, clean)) && !fs.existsSync(path.join(root, clean))) {
@@ -238,6 +245,119 @@ if (boardsMod && gsCtx) {
   if (!profileErrors) ok('Paritat de perfils (Code.gs profileFromLabel_ ↔ boards.js PROFILES)');
 }
 
+// 5c) Paritat CONTACT_TOPICS ↔ contacte.html (INC-048)
+function parseJsStringArray(src, name) {
+  const m = new RegExp(`${name}\\s*=\\s*\\[([\\s\\S]*?)\\];`).exec(src);
+  if (!m) return null;
+  const out = [];
+  for (const sm of m[1].matchAll(/'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)"/g)) {
+    const raw = sm[1] ?? sm[2];
+    out.push(raw.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
+  }
+  return out;
+}
+function decodeHtmlText(t) {
+  return String(t)
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0*39;|&#x0*27;|&apos;/gi, "'")
+    .trim();
+}
+const contactSrc = fs.readFileSync(path.join(root, 'contacte.html'), 'utf8');
+const topicsGs = parseJsStringArray(codegsSrc, 'CONTACT_TOPICS');
+const topicSelect = /<select\b[^>]*\bid\s*=\s*["']cTopic["'][^>]*>([\s\S]*?)<\/select>/i.exec(contactSrc);
+const topicsHtml = topicSelect ? [...topicSelect[1].matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/gi)].map(m => {
+  const valAttr = /\bvalue\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[1]);
+  return valAttr ? (valAttr[1] ?? valAttr[2]) : decodeHtmlText(m[2].replace(/<[^>]*>/g, ''));
+}) : null;
+if (!topicsGs) {
+  err('Paritat CONTACT_TOPICS: no s\'ha pogut extreure de apps-script/Code.gs');
+} else if (!topicsHtml) {
+  err('Paritat CONTACT_TOPICS: no s\'ha trobat el select #cTopic a contacte.html');
+} else if (topicsGs.length !== topicsHtml.length || topicsGs.some((t, i) => t !== topicsHtml[i])) {
+  err(`Paritat CONTACT_TOPICS: Code.gs ${JSON.stringify(topicsGs)} ≠ contacte.html ${JSON.stringify(topicsHtml)}`);
+} else {
+  ok(`Paritat CONTACT_TOPICS ↔ contacte.html (${topicsGs.length} opcions)`);
+}
+
+// 5d) Paritat ALERT_LIMITS ↔ FIELD_TYPES (INC-048)
+function extractObjectKeys(src, name) {
+  const m = new RegExp(`(?:var|const|let)\\s+${name}\\s*=\\s*\\{([\\s\\S]*?)\\n\\};`).exec(src);
+  if (!m) return null;
+  const keys = [];
+  for (const km of m[1].matchAll(/([a-z][a-z0-9_]*)\s*:\s*\{/g)) keys.push(km[1]);
+  return keys;
+}
+const fieldTypeKeys = boardsMod && boardsMod.FIELD_TYPES ? Object.keys(boardsMod.FIELD_TYPES) : [];
+const alertLimitKeys = extractObjectKeys(codegsSrc, 'ALERT_LIMITS');
+if (!fieldTypeKeys.length) {
+  err('Paritat ALERT_LIMITS: FIELD_TYPES buit o absent a js/boards.js');
+} else if (!alertLimitKeys) {
+  err('Paritat ALERT_LIMITS: no s\'ha pogut extreure ALERT_LIMITS de apps-script/Code.gs');
+} else {
+  let alertDiff = 0;
+  for (const k of fieldTypeKeys) {
+    if (!alertLimitKeys.includes(k)) { err(`Paritat ALERT_LIMITS: falta '${k}' (definit a FIELD_TYPES)`); alertDiff++; }
+  }
+  for (const k of alertLimitKeys) {
+    if (!fieldTypeKeys.includes(k)) { err(`Paritat ALERT_LIMITS: clau desconeguda '${k}' (no és a FIELD_TYPES)`); alertDiff++; }
+  }
+  if (!alertDiff) ok(`Paritat ALERT_LIMITS ↔ FIELD_TYPES (${fieldTypeKeys.length} tipus)`);
+}
+
+// 5e) Accessibilitat HTML bàsica (INC-048)
+const a11yFiles = [...htmlFiles];
+if (fs.existsSync(path.join(root, 'docs/plantilla-guia/plantilla-guia.html'))) {
+  a11yFiles.push('docs/plantilla-guia/plantilla-guia.html');
+}
+let a11yErrors = 0;
+for (const rel of a11yFiles) {
+  const c = fs.readFileSync(path.join(root, rel), 'utf8');
+  const h1Count = (c.match(/<h1\b/gi) || []).length;
+  if (h1Count !== 1) {
+    err(`Accessibilitat: ${rel} ha de tenir exactament un <h1> (té ${h1Count})`);
+    a11yErrors++;
+  }
+  for (const im of c.matchAll(/<img\b[^>]*>/gi)) {
+    if (!/\balt\s*=/i.test(im[0])) {
+      err(`Accessibilitat: ${rel} té un <img> sense alt: ${im[0].slice(0, 80)}`);
+      a11yErrors++;
+    }
+  }
+}
+const layoutSrc = fs.readFileSync(path.join(root, 'js/layout.js'), 'utf8');
+const menuBtn = /<button\b[^>]*mobile-menu-btn[^>]*>/i.exec(layoutSrc);
+if (!menuBtn) {
+  err('Accessibilitat: js/layout.js no genera el botó mobile-menu-btn');
+  a11yErrors++;
+} else {
+  if (!/\baria-expanded\b/i.test(menuBtn[0])) { err('Accessibilitat: botó del menú a js/layout.js sense aria-expanded'); a11yErrors++; }
+  if (!/\baria-controls\b/i.test(menuBtn[0])) { err('Accessibilitat: botó del menú a js/layout.js sense aria-controls'); a11yErrors++; }
+}
+const estacioSrc = fs.readFileSync(path.join(root, 'estacio.html'), 'utf8');
+if (!/\brole\s*=\s*["']alert["']/i.test(estacioSrc) || !/\baria-live\s*=/i.test(estacioSrc)) {
+  err('Accessibilitat: estacio.html ha de tenir role="alert" i aria-live en els estats');
+  a11yErrors++;
+}
+if (!a11yErrors) ok(`Accessibilitat HTML comprovada (${a11yFiles.length} fitxers: h1/alt/menú/estats)`);
+
+// 5f) Ordre de scripts a les pàgines principals (INC-048)
+const expectedScripts = {
+  'index.html': ['js/layout.js', 'js/config.js', 'js/boards.js', 'js/stations.js', 'js/thingspeak-service.js', 'js/catalonia-map.js'],
+  'estacio.html': ['js/layout.js', 'js/config.js', 'js/boards.js', 'js/stations.js', 'js/thingspeak-service.js', 'js/history-service.js', 'js/data-source.js', 'js/data-storage.js', 'js/charts.js', 'js/dashboard.js'],
+  'alta.html': ['js/layout.js', 'js/guia-nav.js', 'js/config.js', 'js/boards.js', 'js/alta.js'],
+};
+let scriptErrors = 0;
+for (const [rel, expected] of Object.entries(expectedScripts)) {
+  const c = fs.readFileSync(path.join(root, rel), 'utf8');
+  const actual = [...c.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)]
+    .map(m => m[1]).filter(s => s.startsWith('js/'));
+  if (actual.join('|') !== expected.join('|')) {
+    err(`Ordre de scripts: ${rel} té [${actual.join(', ')}], esperat [${expected.join(', ')}]`);
+    scriptErrors++;
+  }
+}
+if (!scriptErrors) ok('Ordre de scripts comprovat (index, estacio, alta)');
+
 // 6) Secrets (INC-028, amb exclusions i fals positiu corregit)
 const secretPatterns = [
   /AIza[0-9A-Za-z\-_]{20,}/,
@@ -249,7 +369,7 @@ const secretPatterns = [
 const SKIP_DIR_NAMES = new Set(['.git', 'node_modules', '.opencode']);
 const SKIP_DIR_RELS = new Set(['docs/seguiment', 'safata']);
 const SKIP_FILES = new Set(['tools/verificacio/verifica.mjs', 'tools/verificacio/verifica.ps1']);
-const SCAN_EXTS = ['.js', '.html', '.json', '.gs', '.md', '.yml', '.yaml', '.ps1', '.css'];
+const SCAN_EXTS = ['.js', '.html', '.json', '.gs', '.md', '.yml', '.yaml', '.ps1', '.css', '.txt', '.py'];
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
