@@ -24,17 +24,36 @@ class DataSource {
 
         try {
             await Stations.ensureFields(station);
-            const { rows, truncated } = await historyService.fetch(stationId, start, end);
+            const history = await historyService.fetch(stationId, start, end);
+            const rows = history.rows || [];
+            let truncated = !!history.truncated;
             const feeds = rows.map(r => thingSpeakService.processEntry(r, station));
             feeds.sort((a, b) => a.timestamp - b.timestamp);
 
             // Omplim el forat entre l'última hora arxivada i ara amb ThingSpeak (mitjanes horàries)
             const lastArchived = feeds.length ? feeds[feeds.length - 1].timestamp : start;
+            const lastArchivedMs = lastArchived.getTime();
             if (end - lastArchived > 2 * 3600 * 1000) {
                 try {
-                    const recent = await thingSpeakService._fetchAllChannelFeeds(
-                        station, new Date(lastArchived.getTime() + 1000), end, 60);
-                    feeds.push(...recent.feeds);
+                    // Comencem a l'hora següent de lastArchived: _aggregateFeeds arrodoneix a
+                    // l'inici de la finestra de 60 min i, si no, generaria un punt duplicat
+                    // amb el mateix created_at que l'última fila arxivada (INC-035).
+                    const nextHour = new Date(Math.floor(lastArchivedMs / 3600000) * 3600000 + 3600000);
+                    const recent = await thingSpeakService._fetchAllChannelFeeds(station, nextHour, end, 60);
+                    truncated = truncated || !!recent.truncated;
+                    // Deduplicació per timestamp: res anterior o igual a l'últim arxivat ni repetit
+                    const seen = new Set();
+                    for (const f of feeds) {
+                        const t = f.timestamp instanceof Date ? f.timestamp.getTime() : new Date(f.timestamp).getTime();
+                        if (Number.isFinite(t)) seen.add(t);
+                    }
+                    for (const f of recent.feeds || []) {
+                        const t = f.timestamp instanceof Date ? f.timestamp.getTime() : new Date(f.timestamp).getTime();
+                        if (!Number.isFinite(t) || t <= lastArchivedMs || seen.has(t)) continue;
+                        seen.add(t);
+                        feeds.push(f);
+                    }
+                    feeds.sort((a, b) => a.timestamp - b.timestamp);
                 } catch (e) {
                     console.warn('No s\'ha pogut completar l\'últim tram amb ThingSpeak', e);
                 }

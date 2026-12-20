@@ -83,6 +83,20 @@ const server = http.createServer((req, res) => {
 
     // Normalitza separadors i resol dins l'arrel del projecte.
     const relPath = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
+
+    // Rutes sensibles: fitxers/directoris ocults (.git, .env, .opencode…), safata,
+    // eines internes i notes de seguiment. Comparació per segments i sense majúscules.
+    const segments = relPath.split('/').filter(Boolean).map(s => s.toLowerCase());
+    if (
+      segments.some(s => s.startsWith('.')) ||
+      segments[0] === 'safata' ||
+      segments[0] === 'tools' ||
+      (segments[0] === 'docs' && segments[1] === 'seguiment')
+    ) {
+      sendText(res, 403, 'Prohibit');
+      return;
+    }
+
     let filePath = path.resolve(root, relPath);
     if (filePath !== root && !filePath.startsWith(rootPrefix)) {
       sendText(res, 403, 'Prohibit');

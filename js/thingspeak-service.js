@@ -13,6 +13,9 @@ class ThingSpeakService {
         this.cache = new Map();
         // TTL curt: el dashboard s'actualitza cada minut i no ha de quedar-se amb dades velles
         this.cacheExpiry = CONFIG.thingspeak.cacheTtl || 30000;
+        // Límit d'entrades perquè els refrescos automàtics (clau amb endDate = new Date())
+        // no facin créixer la memòria sense límit (INC-034)
+        this.cacheMaxEntries = 100;
     }
 
     /**
@@ -37,6 +40,7 @@ class ThingSpeakService {
         try {
             const allFeeds = await this._fetchAllChannelFeeds(school, startDate, endDate);
             const data = this.buildDataset(school, allFeeds.feeds || [], allFeeds.channel);
+            data.truncated = !!allFeeds.truncated;
             this.saveToCache(cacheKey, data);
             return data;
         } catch (error) {
@@ -56,7 +60,7 @@ class ThingSpeakService {
                 ...school.fields[fieldKey],
                 data: feeds
                     .map(feed => ({ timestamp: feed.timestamp, value: feed[fieldKey] }))
-                    .filter(item => item.value !== null && item.value !== undefined)
+                    .filter(item => Number.isFinite(item.value))
             };
         });
         return {
@@ -155,6 +159,7 @@ class ThingSpeakService {
         const rawFeeds = [];
         let channel = {};
         let cursor = startDate;
+        let truncated = false;
         const seen = new Set();
 
         for (let page = 0; page < maxPages; page++) {
@@ -163,7 +168,7 @@ class ThingSpeakService {
             if (cursor) params.append('start', this.formatDateForApi(cursor));
             if (endDate) params.append('end', this.formatDateForApi(endDate));
 
-            const response = await fetch(`${baseUrl}?${params.toString()}`, { signal: Stations._timeout(15000) });
+            const response = await this._fetchWithRetry(`${baseUrl}?${params.toString()}`, { timeoutMs: 15000 });
             if (!response.ok) {
                 if (page === 0) throw new Error(`Error HTTP: ${response.status}`);
                 console.warn(`⚠️ Error HTTP ${response.status} a la pàgina ${page}`);
@@ -187,6 +192,12 @@ class ThingSpeakService {
             // Última pàgina (o sense res nou): parem
             if (feeds.length < pageSize || added === 0) break;
 
+            // S'ha arribat al límit de pàgines amb una pàgina plena: podria haver-hi més feeds
+            if (page === maxPages - 1) {
+                truncated = true;
+                break;
+            }
+
             // Següent pàgina: just després de l'últim registre rebut
             cursor = new Date(new Date(feeds[feeds.length - 1].created_at).getTime() + 1000);
             await new Promise(resolve => setTimeout(resolve, 100));
@@ -195,7 +206,7 @@ class ThingSpeakService {
         const sourceFeeds = average ? this._aggregateFeeds(rawFeeds, average) : rawFeeds;
         const allFeeds = sourceFeeds.map(feed => this.processEntry(feed, school));
         allFeeds.sort((a, b) => a.timestamp - b.timestamp);
-        return { channel, feeds: allFeeds, average };
+        return { channel, feeds: allFeeds, average, truncated };
     }
 
     /**
@@ -231,8 +242,10 @@ class ThingSpeakService {
     /**
      * Últimes N lectures (més recent al final). Serveix perquè cada magnitud
      * trobi el seu últim valor encara que la placa no envii tots els camps a cada escriptura.
+     * Per defecte 200 entrades: en una placa que publica cada ~20 s cobreix més d'1 h,
+     * i el mapa filtra igualment els valors per la finestra de 24 h (latestValue).
      */
-    async fetchRecentEntries(schoolId, count = 30) {
+    async fetchRecentEntries(schoolId, count = 200) {
         const school = Stations.get(schoolId);
         if (!school) throw new Error(`Estació no trobada: ${schoolId}`);
         await Stations.ensureFields(school);
@@ -326,8 +339,14 @@ class ThingSpeakService {
             
             // Escala configurable per camp (p. ex. un sensor que enviï cm/h → scale 0.01)
             const scale = this.getFieldScale(school.fields[fieldKey]);
-            if (parsed !== null && !isNaN(parsed)) parsed = parsed * scale;
-            
+            if (parsed !== null && Number.isFinite(parsed) && Number.isFinite(scale)) {
+                parsed = parsed * scale;
+            } else {
+                parsed = null;
+            }
+            // Valors no finits (INF de ThingSpeak, escala invàlida...) → null
+            if (parsed !== null && !Number.isFinite(parsed)) parsed = null;
+
             processed[fieldKey] = parsed;
         });
 
@@ -348,7 +367,7 @@ class ThingSpeakService {
         Object.keys(school.fields).forEach(fieldKey => {
             const values = feeds
                 .map(f => f[fieldKey])
-                .filter(v => v !== null && v !== undefined && !isNaN(v));
+                .filter(v => Number.isFinite(v));
             
             if (values.length > 0) {
                 // Bucle en lloc de Math.min/max(...values): el spread pot desbordar la pila amb 80.000 valors
@@ -393,17 +412,43 @@ class ThingSpeakService {
      */
     getFromCache(key) {
         const cached = this.cache.get(key);
-        if (cached && Date.now() - cached.timestamp < this.cacheExpiry) {
+        if (!cached) return null;
+        if (Date.now() - cached.timestamp < this.cacheExpiry) {
             return cached.data;
         }
+        // Entrada caducada: s'esborra per no acumular memòria
+        this.cache.delete(key);
         return null;
     }
 
+    /**
+     * Elimina les entrades caducades i retalla les més antigues (ordre d'inserció)
+     * quan se supera el límit `cacheMaxEntries`.
+     * Nota: la clau amb `endDate` (que el dashboard posa a `new Date()` a cada
+     * refresc) genera una entrada nova cada minut; gràcies a aquesta poda la
+     * memòria es manté acotada.
+     */
+    _pruneCache() {
+        const now = Date.now();
+        for (const [key, entry] of this.cache) {
+            if (now - entry.timestamp >= this.cacheExpiry) {
+                this.cache.delete(key);
+            }
+        }
+        while (this.cache.size > this.cacheMaxEntries) {
+            const oldestKey = this.cache.keys().next().value;
+            this.cache.delete(oldestKey);
+        }
+    }
+
     saveToCache(key, data) {
+        // Es reinserta perquè la clau renovada passi al final de l'ordre d'inserció
+        this.cache.delete(key);
         this.cache.set(key, {
             data: data,
             timestamp: Date.now()
         });
+        this._pruneCache();
     }
 
     clearCache() {

@@ -368,8 +368,8 @@ class CataloniaMap {
     
     // Format number with comma as decimal separator (European format)
     formatNumber(value, decimals = 1) {
-        if (value === null || value === undefined || isNaN(value)) return '--';
-        return value.toFixed(decimals).replace('.', ',');
+        if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return '--';
+        return Number(value).toFixed(decimals).replace('.', ',');
     }
     
     // Get contrasting text color (black or white) based on background
@@ -460,7 +460,7 @@ class CataloniaMap {
             while (queue.length) {
                 const station = queue.shift();
                 try {
-                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 30);
+                    const feeds = await thingSpeakService.fetchRecentEntries(station.id, 200);
                     if (feeds.length) this.stationData[station.id] = { feeds };
                     else delete this.stationData[station.id];
                 } catch (e) {
@@ -714,7 +714,7 @@ class CataloniaMap {
         this.updateMarkerScales();
     }
     
-    /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació */
+    /** Última lectura (≤ 24 h) d'un tipus de magnitud per a una estació (sobre les últimes 200 entrades) */
     latestValue(stationId, type) {
         const station = Stations.get(stationId);
         // Encara no sabem quins camps té (registre pendent o sense fields): hasField null
@@ -730,7 +730,8 @@ class CataloniaMap {
             const feedTime = feed.timestamp || feed.created_at;
             if (!feedTime) continue;
             const v = feed[key];
-            if (Date.now() - new Date(feedTime).getTime() <= DAY_MS && v !== undefined && v !== null) {
+            // Ignorem nuls i valors no finits (NaN/Infinity): continuem buscant l'últim valor numèric vàlid
+            if (Date.now() - new Date(feedTime).getTime() <= DAY_MS && Number.isFinite(v)) {
                 return { value: v, timestamp: feedTime, hasField: true };
             }
         }
@@ -742,7 +743,7 @@ class CataloniaMap {
         const config = this.sensorConfig[type];
 
         const values = this.markers.map(({ stationId }) => ({ stationId, ...this.latestValue(stationId, type) }));
-        const validValues = values.filter(v => v.value !== null && v.value !== undefined);
+        const validValues = values.filter(v => Number.isFinite(v.value));
 
         if (validValues.length === 0) {
             this.markers.forEach(({ element }) => { element.style.display = 'none'; });
@@ -774,11 +775,17 @@ class CataloniaMap {
         // Llista d'estacions: valor actual o motiu per què no n'hi ha
         const listElem = document.getElementById('school-list');
         if (listElem) {
+            // Indexem els estats pel data-station-id (evita querySelector amb IDs sense escapar)
+            const statusEls = new Map();
+            listElem.querySelectorAll('li[data-station-id]').forEach(li => {
+                const span = li.querySelector('.school-status-value');
+                if (span) statusEls.set(li.dataset.stationId, span);
+            });
             values.concat(Stations.list().filter(st => !st.coordinates).map(st => ({ stationId: st.id, ...this.latestValue(st.id, type) })))
                 .forEach(({ stationId, value, timestamp, hasField }) => {
-                    const span = listElem.querySelector(`li[data-station-id="${stationId}"] .school-status-value`);
+                    const span = statusEls.get(stationId);
                     if (!span) return;
-                    if (value !== null && value !== undefined) {
+                    if (Number.isFinite(value)) {
                         const d = new Date(timestamp).toLocaleString('ca-ES', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
                         span.innerHTML = `<span class="st-val">${this.formatNumber(value, config.decimals)} ${escapeHtml(config.unit)}</span> <span class="st-date">(${d})</span>`;
                     } else if (this._carregant && !this.stationData[stationId]) {
@@ -797,6 +804,10 @@ class CataloniaMap {
     }
     
     getColorForValue(value, min, max, colorScale) {
+        // Defensa: no ha de rebre mai valors no finits (trencarien tota l'escala de colors)
+        if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max)) {
+            return '#94A3B8';
+        }
         if (max === min) return colorScale[Math.floor(colorScale.length / 2)];
         
         const ratio = Math.max(0, Math.min(1, (value - min) / (max - min)));
@@ -832,11 +843,12 @@ class CataloniaMap {
         }
         
         const decimals = config.decimals ?? 1;
+        const validRange = Number.isFinite(min) && Number.isFinite(max);
         if (minLabel) {
-            minLabel.textContent = `${this.formatNumber(min, decimals)}${config.unit}`;
+            minLabel.textContent = validRange ? `${this.formatNumber(min, decimals)}${config.unit}` : `--${config.unit}`;
         }
         if (maxLabel) {
-            maxLabel.textContent = `${this.formatNumber(max, decimals)}${config.unit}`;
+            maxLabel.textContent = validRange ? `${this.formatNumber(max, decimals)}${config.unit}` : `--${config.unit}`;
         }
     }
     
@@ -854,7 +866,7 @@ class CataloniaMap {
         const feeds = data?.feeds || [];
         const cards = Object.entries(station.fields || {}).map(([key, f]) => {
             // Últim valor disponible d'aquest camp (la placa pot no enviar-los tots a cada lectura)
-            const feed = [...feeds].reverse().find(x => x[key] !== null && x[key] !== undefined);
+            const feed = [...feeds].reverse().find(x => Number.isFinite(x[key]));
             if (!feed) return '';
             return `
                 <a class="weather-card weather-card--link" href="estacio.html?id=${encodeURIComponent(stationId)}&camp=${encodeURIComponent(key)}" title="Veure el gràfic de ${escapeHtml(f.name)}">

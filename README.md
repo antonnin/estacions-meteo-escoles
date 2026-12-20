@@ -91,7 +91,7 @@ api: {
 ```bash
 npm run serve          # servidor local amb Node (http://localhost:8000)
 npm run serve:python   # alternativa amb Python, si el tens instal·lat
-npm run check          # comprova la sintaxi dels JS
+npm run check          # comprova sintaxi JS/GS, JSON, referències HTML/CSS/fetch, paritat de regles/perfils i secrets
 ```
 
 ## Duplicar el projecte per a una altra xarxa

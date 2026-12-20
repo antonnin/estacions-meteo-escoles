@@ -81,27 +81,27 @@
                 </div>
                 
                 <!-- Last Update -->
-                <div class="last-update" id="lastUpdate">
+                <div class="last-update" id="lastUpdate" aria-live="polite">
                     <span>Última actualització:</span>
                     <span class="update-time" id="updateTime">--</span>
                 </div>
             </div>
 
             <!-- Loading State -->
-            <div class="loading" id="loadingState">
+            <div class="loading" id="loadingState" role="status" aria-live="polite">
                 <div class="loading-spinner"></div>
                 <p>Carregant dades...</p>
             </div>
 
             <!-- Error State -->
-            <div class="error-message" id="errorState" style="display: none;">
+            <div class="error-message" id="errorState" role="alert" style="display: none;">
                 <span>⚠️</span>
                 <span id="errorMessage">Error en carregar les dades</span>
             </div>
 
             <!-- Truncated History Notice -->
             <div class="truncated-notice" id="truncatedNotice" role="status" style="display: none;">
-                ⚠️ Només es mostren les dades més recents del període (límit de 20.000 registres).
+                ⚠️ No s'han pogut carregar totes les dades del període; es mostren les més recents.
             </div>
 
             <!-- Weather Summary Hero -->
@@ -142,7 +142,7 @@
             </div>
 
             <!-- No Data State -->
-            <div class="no-data" id="noDataState" style="display: none;">
+            <div class="no-data" id="noDataState" aria-live="polite" style="display: none;">
                 <div class="no-data-icon">📭</div>
                 <h3>No hi ha dades disponibles</h3>
                 <p>No s'han trobat dades per al període seleccionat.</p>

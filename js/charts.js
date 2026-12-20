@@ -129,7 +129,10 @@ class ChartManager {
      * El forat es detecta com a 3 vegades l'interval habitual (mínim 15 minuts).
      */
     withGaps(fieldData) {
-        const pts = fieldData.map(d => ({ x: new Date(d.timestamp), y: d.value }));
+        // Defensa: ignorem qualsevol punt no finit (NaN/Infinity) o amb data invàlida
+        const pts = (fieldData || [])
+            .filter(d => Number.isFinite(d.value) && Number.isFinite(new Date(d.timestamp).getTime()))
+            .map(d => ({ x: new Date(d.timestamp), y: d.value }));
         if (pts.length < 3) return pts;
 
         const diffs = [];
@@ -168,10 +171,12 @@ class ChartManager {
         
         const datasets = fieldsData.map((field, index) => ({
             label: field.config.name,
-            data: field.data.map(d => ({
-                x: new Date(d.timestamp),
-                y: d.value
-            })),
+            data: (field.data || [])
+                .filter(d => Number.isFinite(d.value) && Number.isFinite(new Date(d.timestamp).getTime()))
+                .map(d => ({
+                    x: new Date(d.timestamp),
+                    y: d.value
+                })),
             borderColor: field.config.color,
             backgroundColor: 'transparent',
             borderWidth: 2,

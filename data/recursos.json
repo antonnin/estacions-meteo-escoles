@@ -114,7 +114,6 @@
     },
     {
       "id": "connector-microbit",
-      "num": 7,
       "board": "microbit-usb",
       "title": "micro:bit",
       "description": "Des de provar els sensors fins a tenir l'estació enviant dades, amb la micro:bit connectada per USB a l'ordinador.",

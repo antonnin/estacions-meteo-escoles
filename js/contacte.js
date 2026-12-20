@@ -4,6 +4,9 @@
  * així que només podem saber si l'enviament s'ha pogut fer, no si s'ha desat;
  * per això el missatge d'èxit ho adverteix i demana tornar-ho a provar si no hi ha resposta.
  */
+// Helper local per tallar peticions penjades (aquesta pàgina no carrega stations.js)
+const timeoutSignal = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactForm');
     const status = document.getElementById('cStatus');
@@ -42,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload),
+                signal: timeoutSignal(15000),
             });
             form.reset();
             say('✅ Missatge enviat. El navegador no pot confirmar la resposta del servidor; si no reps resposta en uns dies, torna-ho a provar.', true);
